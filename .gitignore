@@ -9,4 +9,3 @@ tmp/
 minishell
 *.tmp
 heredoc_*
->>>>>>> 1a1adad (Initial commit: minishell project setup)
