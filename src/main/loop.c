@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/08/05 17:22:02 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/08 15:45:36 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "minishell.h"
- 
+
 /**
  * read_input - Displays a prompt and reads user input from the terminal.
  *
@@ -32,7 +32,7 @@
 
 char *read_input(void)
 {
-    char *line = readline("minishell> ");
+    char *line = readline("minishell$ ");
 
     if (!line)
     {
@@ -46,20 +46,20 @@ char *read_input(void)
     return line;
 }
 
-void shell_loop(void)
+void shell_loop(char **envp)
 {
     char *line;
 
+    t_env *env_list = env_from_envp(envp);
     while (1)
     {
         line = read_input();
         if (!line)
             break;
 
-        printf("%s\n", line);
         // 执行解析和执行逻辑
         // parse_and_execute(line);
-
+        exec_cmd_simple(line, env_list);
         free(line);
     }
     clear_history();
