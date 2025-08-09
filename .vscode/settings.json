@@ -1,6 +1,7 @@
 {
     "files.associations": {
         "signals.h": "c",
-        "env.h": "c"
+        "env.h": "c",
+        "alloca.h": "c"
     }
 }
