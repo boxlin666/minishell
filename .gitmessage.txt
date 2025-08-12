@@ -1,0 +1,14 @@
+# <type>(<scope>): <短描述>
+# 空一行后写详细描述（可选）
+# 如果有 Issue 或任务编号，写在最后（可选）
+#
+# type: feat | fix | refactor | style | docs | test | chore | perf
+# scope: lexer | parser | env | exec | signal | builtin | utils | all
+#
+# 示例:
+# feat(parser): add support for quoted strings
+#
+# Support parsing of single and double quoted strings in minishell.
+# Handles escape sequences and updates tokenizer tests.
+#
+# Closes #42

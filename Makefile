@@ -1,23 +1,30 @@
 NAME = minishell
 
 CC = gcc
-CFLAGS = -Wall -Wextra -Werror -Iinclude
+CFLAGS = -Wall -Wextra -Werror -Iinclude -Ilibft -g
 
 SRCS = $(shell find src -name "*.c") minishell.c
 OBJS = $(SRCS:.c=.o)
 
-LIBS = -lreadline
+LIBFT_DIR = libft
+LIBFT_A = $(LIBFT_DIR)/libft.a
+LIBS = -lreadline -L$(LIBFT_DIR) -lft
 
 all: $(NAME)
 
-$(NAME): $(OBJS)
+$(LIBFT_A):
+	$(MAKE) -C $(LIBFT_DIR)
+
+$(NAME): $(LIBFT_A) $(OBJS)
 	$(CC) $(CFLAGS) -o $(NAME) $(OBJS) $(LIBS)
 
 clean:
 	rm -f $(OBJS)
+	$(MAKE) -C $(LIBFT_DIR) clean
 
 fclean: clean
 	rm -f $(NAME)
+	$(MAKE) -C $(LIBFT_DIR) fclean
 
 re: fclean all
 
