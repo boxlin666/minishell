@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 11:51:57 by helin             #+#    #+#             */
-/*   Updated: 2025/08/08 16:30:14 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/15 18:06:11 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,6 +113,28 @@ char **env_to_envp(t_env *env_list)
 
     envp[i] = NULL;
     return envp;
+}
+
+int env_add_back(t_env **head, char *key, char *value)
+{
+    t_env *new_node;
+    t_env *tmp;
+
+    if (!head) // 链表指针本身为空
+        return (0);
+    new_node = env_new(key, value);
+    if (!new_node)
+        return (0);
+    if (*head == NULL) // 空链表，直接成为第一个节点
+    {
+        *head = new_node;
+        return (1);
+    }
+    tmp = *head;
+    while (tmp->next) // 找到最后一个节点
+        tmp = tmp->next;
+    tmp->next = new_node;
+    return (1);
 }
 
 void env_print(t_env *env_list)

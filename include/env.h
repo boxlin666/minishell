@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 10:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/08/06 16:15:47 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/15 19:11:51 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,7 @@ typedef struct s_env {
 
 t_env   *env_new(char *key, char *value);
 t_env   *env_from_envp(char **envp);
+int env_add_back(t_env **head, char *key, char *value);
 t_env   *env_get(t_env *env_list, const char *key);
 int      env_set(t_env **env_list, const char *key, const char *value);
 int      env_unset(t_env **env_list, const char *key);
