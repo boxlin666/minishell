@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/09 14:42:17 by helin             #+#    #+#             */
-/*   Updated: 2025/08/09 14:45:17 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/12 15:31:57 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@ char	*xgetcwd(char *buf, size_t size)
 	if (ret == NULL)
 	{
 		perror("getcwd failed");
-		exit(EXIT_FAILURE);
+		return (NULL);
 	}
 	return (ret);
 }

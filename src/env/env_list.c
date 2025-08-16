@@ -6,30 +6,34 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 11:51:57 by helin             #+#    #+#             */
-/*   Updated: 2025/08/08 16:30:14 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/16 16:12:58 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "env.h"
 #include "libft.h"
 #include "utils.h"
+#include "xwarp.h"
 
 t_env *env_new(char *key, char *value)
 {
-    t_env *node = malloc(sizeof(t_env));
+    t_env *node = xmalloc(sizeof(t_env));
     if (!node)
         return NULL;
-    node->key = ft_strdup(key);
-    node->value = ft_strdup(value);
-    if (!node->key || !node->value)
+    node->key = xstrdup(key);
+    if(value)
+        node->value = xstrdup(value);
+    if (!node->key)
     {
         // ?
-        free(node->key);
-        free(node->value);
-        free(node);
+        xfree(node->key);
+        if(node->value)
+            xfree(node->value);
+        xfree(node);
         return NULL;
     }
     node->next = NULL;
+    node->exported = 1;
     return node;
 }
 
@@ -113,6 +117,28 @@ char **env_to_envp(t_env *env_list)
 
     envp[i] = NULL;
     return envp;
+}
+
+int env_add_back(t_env **head, char *key, char *value)
+{
+    t_env *new_node;
+    t_env *tmp;
+
+    if (!head) // 链表指针本身为空
+        return (0);
+    new_node = env_new(key, value);
+    if (!new_node)
+        return (0);
+    if (*head == NULL) // 空链表，直接成为第一个节点
+    {
+        *head = new_node;
+        return (1);
+    }
+    tmp = *head;
+    while (tmp->next) // 找到最后一个节点
+        tmp = tmp->next;
+    tmp->next = new_node;
+    return (1);
 }
 
 void env_print(t_env *env_list)
