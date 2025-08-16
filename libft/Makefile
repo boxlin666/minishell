@@ -5,7 +5,7 @@
 NAME        := libft.a
 
 CC          := gcc
-CFLAGS      := -Wall -Wextra -Werror -MMD -MP
+CFLAGS      := -Wall -Wextra -Werror -MMD -MP -g
 AR          := ar rcs
 RM          := rm -f
 

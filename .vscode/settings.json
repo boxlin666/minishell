@@ -2,6 +2,8 @@
     "files.associations": {
         "signals.h": "c",
         "env.h": "c",
-        "alloca.h": "c"
+        "alloca.h": "c",
+        "builtin.h": "c",
+        "executor.h": "c"
     }
 }

@@ -6,30 +6,34 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 11:51:57 by helin             #+#    #+#             */
-/*   Updated: 2025/08/15 18:06:11 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/16 16:12:58 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "env.h"
 #include "libft.h"
 #include "utils.h"
+#include "xwarp.h"
 
 t_env *env_new(char *key, char *value)
 {
-    t_env *node = malloc(sizeof(t_env));
+    t_env *node = xmalloc(sizeof(t_env));
     if (!node)
         return NULL;
-    node->key = ft_strdup(key);
-    node->value = ft_strdup(value);
-    if (!node->key || !node->value)
+    node->key = xstrdup(key);
+    if(value)
+        node->value = xstrdup(value);
+    if (!node->key)
     {
         // ?
-        free(node->key);
-        free(node->value);
-        free(node);
+        xfree(node->key);
+        if(node->value)
+            xfree(node->value);
+        xfree(node);
         return NULL;
     }
     node->next = NULL;
+    node->exported = 1;
     return node;
 }
 

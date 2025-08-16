@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 10:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/08/15 19:11:51 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/16 13:17:43 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,5 +31,5 @@ int      env_unset(t_env **env_list, const char *key);
 char   **env_to_envp(t_env *env_list);
 void     env_clear(t_env **env_list);
 void     env_print(t_env *env_list);
-
+void     env_print_sorted(t_env *env_list);
 # endif
