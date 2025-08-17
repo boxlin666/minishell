@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:23:41 by helin             #+#    #+#             */
-/*   Updated: 2025/08/16 15:43:19 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/17 17:27:46 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,26 +14,7 @@
 #include "libft.h"
 #include "stdio.h"
 #include "xwarp.h"
-
-/**
- * @brief  Check a string whether it is a valid identifier  
- *
- * @param  : The string to check
- * @return Returns 1 if valid, otherwise 0.
- */
-static int is_valid_identifier(char *key)
-{
-    if(!key || *key == '\0' || ((!ft_isalpha(*key) && *key != '_')))
-        return 0;
-    key++;
-    while(*key)
-    {
-        if(!ft_isalnum(*key) && *key != '_')
-            return 0;
-        key++;
-    }
-    return 1;
-}
+#include "utils.h"
 
 int	builtin_export(char **argv, t_env **env_list)
 {
@@ -65,7 +46,7 @@ int	builtin_export(char **argv, t_env **env_list)
 
         if(!is_valid_identifier(key))
         {
-            perror("unvalid identifier");
+            perror("not a valid identifier");
             exit_status = 1;
         }
         else

@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 11:51:57 by helin             #+#    #+#             */
-/*   Updated: 2025/08/16 16:12:58 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/17 15:35:54 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -167,4 +167,59 @@ void env_clear(t_env **env_list)
         free(tmp->value);
         free(tmp);
     }
+}
+
+/**
+ * @brief 释放一个 t_env 节点的内存
+ * @param node 要释放的节点
+ * @docs 我们需要释放 key, value 和节点本身占用的内存。
+ * 假设 key 和 value 是通过 strdup 或 malloc 分配的。
+ */
+void free_env_node(t_env *node)
+{
+    if(!node)
+        return;
+    free(node->key);
+    if(node->value)
+        free(node->value);
+    free(node);
+}
+
+/**
+ * @brief 从链表中移除指定 key 的环境变量节点
+ * @param head 一个指向链表头指针的指针。使用双指针是为了能修改头指针本身。
+ * @param key_to_remove 要删除的变量名 (key)。
+ * @docs
+ * 1. 初始化 current 和 prev 指针。
+ * 2. 处理特殊情况：要删除的是头节点。
+ * 3. 遍历链表查找 key。
+ * 4. 如果找到，将前一个节点的 next 指向当前节点的 next，从而“跳过”当前节点。
+ * 5. 释放被删除节点的内存。
+ */
+void env_remove_key(t_env **head, char *key_to_remove)
+{
+    if(!head || !*head || !key_to_remove)
+        return;
+    
+    t_env *current = *head;
+    t_env *prev = NULL;
+
+    if(ft_strcmp(current->key, key_to_remove) == 0)
+    {
+        *head = current->next;
+        free_env_node(current);
+        return;
+    }
+    
+    while (current != NULL && ft_strcmp(current->key, key_to_remove) != 0)
+    {
+        prev = current;
+        current = current->next;
+    }
+    if(current == NULL)
+    {
+        return;
+    }
+    prev->next = current->next;
+    free_env_node(current);
 }
