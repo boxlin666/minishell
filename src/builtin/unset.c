@@ -6,15 +6,23 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:25:12 by helin             #+#    #+#             */
-/*   Updated: 2025/08/12 19:03:08 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/17 17:27:47 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include"builtin.h"
+#include "builtin.h"
+#include "env.h"
+#include "utils.h"
 
 int	builtin_unset(char **argv, t_env **env_list)
 {
-    (void)argv;
-    (void)env_list;
-    return 0;
+    if(!argv || !env_list)
+        return 0;
+    int i = 1;
+    while (argv[i])
+    {
+        env_remove_key(env_list, argv[i]);
+        i++;       
+    }
+    return 1;
 }

@@ -1,6 +1,7 @@
 # compile_results
 *.o
 *.d
+objs
 
 # temporary files
 tmp/

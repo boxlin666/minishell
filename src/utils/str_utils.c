@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 09:54:40 by helin             #+#    #+#             */
-/*   Updated: 2025/08/09 15:20:27 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/17 16:13:53 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,4 +38,24 @@ char	*ft_strjoin3(char *s1, char *s2, char *s3)
 	tmp = ft_strjoin(s1, s2);
 	res = ft_strjoin(tmp, s3);
 	return (res);
+}
+
+/**
+ * @brief  Check a string whether it is a valid identifier  
+ *
+ * @param  : The string to check
+ * @return Returns 1 if valid, otherwise 0.
+ */
+int is_valid_identifier(char *key)
+{
+    if(!key || *key == '\0' || ((!ft_isalpha(*key) && *key != '_')))
+        return 0;
+    key++;
+    while(*key)
+    {
+        if(!ft_isalnum(*key) && *key != '_')
+            return 0;
+        key++;
+    }
+    return 1;
 }
