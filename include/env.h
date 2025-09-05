@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 10:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/08/17 17:27:36 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/05 19:41:17 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,10 @@
 
 # include <stddef.h>
 
+/**
+ * @struct s_env
+ * @brief the key-value pair of env variable
+ */
 typedef struct s_env
 {
 	char			*key;
