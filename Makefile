@@ -3,14 +3,20 @@ CC = cc
 CFLAGS = -Wall -Wextra -Werror -Iinclude -Ilibft -g
 DEPFLAGS=-MMD -MP
 
-SRCS = $(shell find src -name "*.c") minishell.c
+MAIN_SRC = minishell.c
+SRCS = $(shell find src -name "*.c")
+ALL_SRCS = $(SRCS) $(MAIN_SRC)
+
 OBJS_PATH=./objs
-OBJS = $(patsubst %.c,$(OBJS_PATH)/%.o,$(SRCS))
+OBJS = $(patsubst %.c,$(OBJS_PATH)/%.o,$(ALL_SRCS))
 DEPS = $(OBJS:.o=.d)
 
 LIBFT_DIR = libft
 LIBFT_A = $(LIBFT_DIR)/libft.a
 LIBS = -lreadline -L$(LIBFT_DIR) -lft
+
+UNIT_TEST_NAME = unit_test
+UNIT_TEST_SRC = $(shell find test/unit_test -name "*.c") testkit/testkit.c
 
 all: $(NAME)
 
@@ -34,6 +40,11 @@ fclean: clean
 	rm -f $(NAME)
 	$(MAKE) -C $(LIBFT_DIR) fclean
 
+test:
+	$(CC) $(CFLAGS) -o $(UNIT_TEST_NAME) $(UNIT_TEST_SRC) $(SRCS) $(LIBS)
+	@TK_RUN=1 TK_VERBOSE=1 ./$(UNIT_TEST_NAME)
+	rm -f ./$(UNIT_TEST_NAME)
+
 re: fclean all
 
-.PHONY: all clean fclean re
+.PHONY: all clean fclean re test

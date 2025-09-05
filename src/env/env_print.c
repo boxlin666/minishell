@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/16 13:19:03 by helin             #+#    #+#             */
-/*   Updated: 2025/08/16 16:15:33 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/04 15:56:45 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,12 @@
 #include "utils.h"
 #include "xwarp.h"
 
+/**
+ * @brief  sort env variables
+ *
+ * @param  env node list: 
+ * @param  n: numbers
+ */
 static void bubble_sort_env(t_env **arr, int n)
 {
     int swapped=1;
