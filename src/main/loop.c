@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/08/09 16:08:37 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/17 17:59:40 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,6 +64,8 @@ void	shell_loop(char **envp)
 		// 执行解析和执行逻辑
         // TODO: lexer_line    
     
+		// TODO: Parsing
+		
         // TODO: exec_cmd
 
 		exec_cmd_simple(line, env_list);

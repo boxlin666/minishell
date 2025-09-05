@@ -246,7 +246,7 @@ static void worker_process() {
     // tk_register_hook() creates a forked process to run this.
     // Read the tests array from the pipe and run all test cases.
 
-    ssize_t bytes_read;
+    unsigned long bytes_read;
 
     for (bytes_read = 0; bytes_read < sizeof(tests); ) {
         ssize_t result = read(pipe_read,

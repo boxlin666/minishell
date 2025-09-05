@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 10:08:29 by helin             #+#    #+#             */
-/*   Updated: 2025/08/12 19:03:38 by helin            ###   ########.fr       */
+/*   Updated: 2025/08/17 18:24:00 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,13 +18,16 @@
 #include <stdio.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#include "signals.h"
+
+extern volatile sig_atomic_t g_exit_status;
 
 static char	**split_simple(char *line)
 {
 	return (ft_split(line, ' '));
 }
 
-void	exec_cmd_simple(char *line, t_env *env_list)
+void 	exec_cmd_simple(char *line, t_env *env_list)
 {
 	char	*path;
 	pid_t	pid;
@@ -37,7 +40,7 @@ void	exec_cmd_simple(char *line, t_env *env_list)
 		return ;
 	if (is_builtin(argv[0]))
 	{
-		exec_builtin(argv, &env_list);
+		g_exit_status = exec_builtin(argv, &env_list);
 	}
 	else
 	{
@@ -73,6 +76,7 @@ void	exec_cmd_simple(char *line, t_env *env_list)
 			// 父进程等待子进程结束
 			waitpid(pid, &status, 0);
 			// 可选：更新全局状态码
+			g_exit_status = status;
 		}
 	}
 	// free(path);
