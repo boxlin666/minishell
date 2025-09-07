@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/07 23:19:17 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/08 00:06:17 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,27 +113,5 @@ int		is_double_c_token(char c_cmd_line1, char c_cmd_line2);
 //lexer_cleanup.c
 void	delete_token(void *content);
 void	clean_up_lexer(t_lexer *lexer, char *err_msg);
-
-/*t_list	*ft_lstnew(void *content);
-
-void	ft_lstadd_back(t_list **lst, t_list *new);
-
-char	**ft_split(char const *s, char c);
-
-int		ft_strcmp(const char *s1, const char *s2);
-
-char	*ft_strdup(const char *s);
-
-t_list	*ft_lstlast(t_list *lst);
-
-size_t	ft_strlen(const char *str);
-
-void	*ft_memcpy(void *dest, const void *src, size_t n);
-
-void	ft_putstr_fd(char *s, int fd);
-
-void	ft_lstdelone(t_list *lst, void (*del)(void *));
-
-void	ft_lstclear(t_list **lst, void (*del)(void *));*/
 
 #endif
