@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:28:57 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/07 23:34:12 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/08 22:13:04 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,8 +101,6 @@ int	add_single_c_token(t_lexer *lexer, char c_cmd_line)
 		token_type = LPAREN;
 	else if (c_cmd_line == ')')
 		token_type = RPAREN;
-	else if (c_cmd_line == '*')
-		token_type = WILDCARD;
 	if (!add_token_node(lexer, token_type))
 		return (0);
 	return (1);

@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:26:59 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/07 23:34:28 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/08 22:20:13 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,7 @@ int	lexer_append_char(t_lexer *lexer, char c_cmd_line)
 int	is_single_c_token(char c_cmd_line)
 {
 	if (c_cmd_line == '>' || c_cmd_line == '<' || c_cmd_line == '|'
-		|| c_cmd_line == '(' || c_cmd_line == ')' || c_cmd_line == '*')
+		|| c_cmd_line == '(' || c_cmd_line == ')')
 		return (1);
 	return (0);
 }

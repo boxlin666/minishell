@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:41:15 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/07 23:33:42 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/08 22:23:45 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,13 +28,16 @@
 int	handle_normal_state(t_lexer *lexer, char *cmd_line, int i_cmd)
 {
 	if (cmd_line[i_cmd] == ' '
+		|| cmd_line[i_cmd] == '\t'
+		|| cmd_line[i_cmd] == '\n'
 		|| is_double_c_token(cmd_line[i_cmd], cmd_line[i_cmd + 1])
 		|| is_single_c_token(cmd_line[i_cmd]))
 	{
 		if (!add_token_node(lexer, WORD))
 			return (0);
 		lexer->prev_quoted = 0;
-		if (cmd_line[i_cmd] == ' ')
+		if (cmd_line[i_cmd] == ' '
+			|| cmd_line[i_cmd] == '\t' || cmd_line[i_cmd] == '\n')
 			return (1);
 		else if (is_double_c_token(cmd_line[i_cmd], cmd_line[i_cmd + 1]))
 			return (add_double_c_token

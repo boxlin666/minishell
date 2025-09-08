@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/08 00:06:17 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/08 22:15:15 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,7 +53,6 @@ typedef enum e_type
 	OR_OP,
 	LPAREN,
 	RPAREN,
-	WILDCARD
 }	t_type;
 
 /*Initial size for buffer inside lexer struct*/
