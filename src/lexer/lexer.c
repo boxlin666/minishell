@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:41:15 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/08 22:23:45 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/10 00:06:42 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -125,4 +125,28 @@ t_list	*create_token_list(char *cmd_line)
 	if (!add_token_node(&lexer, WORD))
 		return (NULL);
 	return (free(lexer.buffer), lexer.head);
+}
+
+t_list	*update_token_list(char *cmd_line)
+{
+	t_list	*token_list_head;
+	t_list	*current_token_node;
+	t_token	*current_token;
+
+	token_list_head = create_token_list(cmd_line);
+	if (!token_list_head)
+		return (NULL);
+	current_token_node = token_list_head;
+	while (current_token_node)
+	{
+		current_token = (t_token *)current_token_node->content;
+		if (current_token->type == WORD)
+		{
+			current_token->segments = create_segments(current_token->content);
+			if (!current_token->segments)
+				return (ft_lstclear(&token_list_head, delete_token), NULL);
+		}
+		current_token_node = current_token_node->next;
+	}
+	return (token_list_head);
 }
