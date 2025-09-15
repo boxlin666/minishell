@@ -37,7 +37,7 @@ UnitTest(ft_add_test_basic)
 	tk_assert(ft_add(-5, -5) == -10, "(-5) + (-5) should be -10");
 
 	// Test case 4: Adding zero.
-	tk_assert(ft_add(100, 0) == 100 == 1, "100 + 0 should be 100");
+	tk_assert(ft_add(100, 0) == 100, "100 + 0 should be 100");
 }
 
 /**
