@@ -6,7 +6,7 @@
 /*   By: yanzhao <marvin@42.fr>                     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/16 18:14:35 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/16 22:32:30 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,8 +83,7 @@ void	lexer_test(int argc, char **argv)
 	t_list	*head;
 	
 	if (argc == 2)
-	{	
-		printf("hellllooo lillllouuu\n");
+	{
 		head = refine_token_list(argv[1]);
 		if (!head)
 			return ;
