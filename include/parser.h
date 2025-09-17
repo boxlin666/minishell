@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/09/05 20:20:14 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/17 20:17:45 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ typedef enum e_redir_type
 	REDIR_INPUT,   /**< input redirection < */
 	REDIR_OUTPUT,  /**< output redirection > */
 	REDIR_HEREDOC, /**< heredoc << */
-	REDIR_APPEND   /**< append redirection >> */
+	_REDIR_APPEND   /**< append redirection >> */
 }	t_redir_type;
 
 /**

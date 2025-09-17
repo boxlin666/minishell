@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:15:55 by helin             #+#    #+#             */
-/*   Updated: 2025/09/05 20:08:48 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/07 22:00:48 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 
 #include <stddef.h>
 #include "env.h"
-#include "executor.h"
 #include "signals.h"
 #include <stdbool.h>
 

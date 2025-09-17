@@ -6,11 +6,12 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/08/17 17:59:40 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/07 22:01:18 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
+#include "executor.h"
 #include <readline/history.h>
 #include <readline/readline.h>
 #include <stdio.h>

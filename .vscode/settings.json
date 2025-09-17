@@ -4,6 +4,7 @@
         "env.h": "c",
         "alloca.h": "c",
         "builtin.h": "c",
-        "executor.h": "c"
+        "executor.h": "c",
+        "minishell.h": "c"
     }
 }
