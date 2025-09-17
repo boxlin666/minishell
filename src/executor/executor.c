@@ -5,80 +5,104 @@
 /*                                                    +:+ +:+         +:+     */
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2025/08/06 10:08:29 by helin             #+#    #+#             */
-/*   Updated: 2025/08/17 18:24:00 by helin            ###   ########.fr       */
+/*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
+/*   Updated: 2025/09/08 22:09:47 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "builtin.h"
 #include "executor.h"
-#include "libft.h"
-#include "utils.h"
-#include <fcntl.h>
-#include <stdio.h>
-#include <sys/wait.h>
 #include <unistd.h>
-#include "signals.h"
+#include "xwarp.h"
+#include <stdbool.h>
+#include "libft.h"
+#include "builtin.h"
 
-extern volatile sig_atomic_t g_exit_status;
-
-static char	**split_simple(char *line)
+bool is_parent_builtin(t_cmd *cmd);
+/**
+ * @brief Main entry point for the executor.
+ * It orchestrates the entire execution process from command preparation
+ * to waiting for child processes.
+ * @param cmd_list The head of the command linked list (the pipeline).
+ * @param shell_data The main shell data structure.
+ * @return The exit status of the last command in the pipeline.
+ */
+int	executor(t_cmd *cmd_list, t_shell_data *shell_data)
 {
-	return (ft_split(line, ' '));
+    int status;
+    t_cmd *current_cmd;
+    int pipe_fd[2];
+    int in_fd;
+
+    if(!cmd_list)
+        return 0;
+    if(prepare_heredocs(cmd_list, shell_data) != 0)
+        return (130);
+    if(!cmd_list->next && is_parent_builtin(cmd_list))
+        return execute_parent_builtin(cmd_list, shell_data);
+
+    in_fd = STDIN_FILENO;
+    current_cmd = cmd_list;
+    while(current_cmd)
+    {
+        if(current_cmd->next)
+            xpipe(pipe_fd);
+        current_cmd->pid = xfork();
+        if(current_cmd->pid == 0)
+            child_routine(current_cmd, shell_data, in_fd, pipe_fd);
+        if(in_fd != STDIN_FILENO)
+            xclose(in_fd);
+        if(current_cmd->next)
+        {
+            xclose(pipe_fd[1]);
+            in_fd = pipe_fd[0];
+        }
+        current_cmd = current_cmd->next;
+    }
+    status = wait_for_pipeline(cmd_list);
+    return (status);
 }
 
-void 	exec_cmd_simple(char *line, t_env *env_list)
+bool is_parent_builtin(t_cmd *cmd)
 {
-	char	*path;
-	pid_t	pid;
-	int status;
+    if(!cmd || !cmd->argv || !cmd->argv[0])
+        return false;
+    char *cmd_name = cmd->argv[0];
+    if(ft_strcmp(cmd_name, "cd") == 0 || ft_strcmp(cmd_name, "export") == 0 ||
+        ft_strcmp(cmd_name, "unset") == 0 || ft_strcmp(cmd_name, "exit") == 0)
+        return true;
+    return false;
+}
 
-	if (!line || !*line)
-		return ;
-	char **argv = split_simple(line); // 简单分词
-	if (!argv || !argv[0])
-		return ;
-	if (is_builtin(argv[0]))
-	{
-		g_exit_status = exec_builtin(argv, &env_list);
-	}
-	else
-	{
-		path = find_cmd_path(argv[0], env_list);
-		if (!path)
-		{
-			ft_putstr_fd("minishell: command not found: ", 2);
-			ft_putendl_fd(argv[0], 2);
-			ft_free_split(argv);
-			return ;
-		}
-		pid = fork();
-		if (pid < 0)
-		{
-			perror("fork");
-			free(path);
-			ft_free_split(argv);
-			return ;
-		}
-		if (pid == 0)
-		{
-			// 子进程执行命令
-			char **envp = env_to_envp(env_list); // 你需要实现这个函数
-			execve(path, argv, envp);
-			perror("execve");
-			ft_free_split(envp);
-			free(path);
-			ft_free_split(argv);
-			exit(126);
-		}
-		else
-		{
-			// 父进程等待子进程结束
-			waitpid(pid, &status, 0);
-			// 可选：更新全局状态码
-			g_exit_status = status;
-		}
-	}
-	// free(path);
-	// ft_free_split(argv);
+void child_routine(t_cmd *cmd, t_shell_data *shell_data, int in_fd, int pipe_fd[2])
+{
+    char **envp_array;
+
+    if(in_fd != STDIN_FILENO)
+    {
+        xdup2(in_fd, STDIN_FILENO);
+        xclose(in_fd);
+    }
+    if(cmd->next)
+    {
+        xclose(pipe_fd[0]);
+        xdup2(pipe_fd[1], STDOUT_FILENO);
+        xclose(pipe_fd[1]);
+    }
+    if(setup_redirections(cmd) != 0)
+        exit(1); // need to perror? or error exit
+    
+    if(cmd->infile != STDIN_FILENO)
+        xdup2(cmd->infile, STDIN_FILENO);
+    if(cmd->outfile != STDOUT_FILENO)
+        xdup2(cmd->outfile, STDOUT_FILENO);
+        
+    if(cmd->is_builtin)
+        exit(exec_builtin(cmd->argv, &shell_data->env_list));
+    else
+    {
+        envp_array = env_to_envp(shell_data->env_list);
+        execve(cmd->path, cmd->argv, envp_array);
+        perror(cmd->argv[0]);
+        exit(127);
+    }
 }
