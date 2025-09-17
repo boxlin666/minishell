@@ -6,42 +6,74 @@
 /*   By: yanzhao <marvin@42.fr>                     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/07 23:29:19 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/16 22:32:30 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lexer.h"
+#include "minishell.h"
 
-void	print_list(t_list *list)
+void	print_segment_list(t_list *seg_list)
+{
+	t_segment	*segment;
+
+	if (!seg_list)
+	{
+		printf("the segment list is NULL!\n");
+		return ;
+	}
+	while (seg_list)
+	{
+		segment = (t_segment *)seg_list->content;
+		printf("seg_list->content = %s  ", segment->content);
+		if (segment->seg_type == LITERAL)
+			printf("seg_type = LITERAL ");
+		else if (segment->seg_type == VAR_EXPANSION)
+			printf("seg_type = VAR_EXPANSION ");
+		else if (segment->seg_type == S_QUOTED_LITERAL)
+			printf("seg_type = S_QUOTED_LITERAL ");
+		else if (segment->seg_type == D_QUOTED_LITERAL)
+			printf("seg_type = D_QUOTED_LITERAL ");
+		else if (segment->seg_type == D_QUOTED_VAR)
+			printf("seg_type = D_QUOTED_VAR ");
+		printf("\n");
+		seg_list = seg_list->next;
+	}
+}
+
+void	print_token_list(t_list *list)
 {
 	t_token	*token;
 
 	while (list)
 	{
 		token = (t_token *)list->content;
-		printf("token->content = %s       ", token->content);
+		printf("token->content = |%s| ", token->content);
 		if (token->type == WORD)
-			printf("token->type = WORD\n");
+			printf("token->type = WORD");
 		else if (token->type == PIPE)
-			printf("token->type = PIPE\n");
+			printf("token->type = PIPE");
 		else if (token->type == REDIR_APPEND)
-			printf("token->type = REDIR_APPEND\n");
+			printf("token->type = REDIR_APPEND");
 		else if (token->type == REDIR_IN)
-			printf("token->type = REDIR_IN\n");
+			printf("token->type = REDIR_IN");
 		else if (token->type == REDIR_OUT)
-			printf("token->type = REDIR_OUT\n");
+			printf("token->type = REDIR_OUT");
 		else if (token->type == HEREDOC)
-			printf("token->type = HEREDOC\n");
+			printf("token->type = HEREDOC");
 		else if (token->type == AND_OP)
-			printf("token->type = AND_OP\n");
+			printf("token->type = AND_OP");
 		else if (token->type == OR_OP)
-			printf("token->type = OR_OP\n");
+			printf("token->type = OR_OP");
 		else if (token->type == LPAREN)
-			printf("token->type = LPAREN\n");
+			printf("token->type = LPAREN");
 		else if (token->type == RPAREN)
-			printf("token->type = RPAREN\n");
-		else if (token->type == WILDCARD)
-			printf("token->type = WILDCARD\n");
+			printf("token->type = RPAREN");
+		else if (token->type == TOKEN_EOF)
+			printf("token->type = TOKEN_EOF");
+		printf("\n");
+		print_segment_list(token->segments);
+		printf("\n\n");
 		list = list->next;
 	}
 }
@@ -49,13 +81,20 @@ void	print_list(t_list *list)
 void	lexer_test(int argc, char **argv)
 {
 	t_list	*head;
-
+	
 	if (argc == 2)
 	{
-		head = create_token_list(argv[1]);
+		head = refine_token_list(argv[1]);
 		if (!head)
 			return ;
-		print_list(head);
+		print_token_list(head);
 		ft_lstclear(&head, delete_token);
 	}
+}
+
+int	main(int argc, char **argv)
+{
+	if (argc == 2)
+		lexer_test(argc, argv);
+	return (0);
 }

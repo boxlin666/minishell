@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:28:57 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/08 22:13:04 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/10 22:34:15 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,7 @@ t_token	*create_token_node(char *buffer)
 		free(new_token);
 		return (NULL);
 	}
+	new_token->segments = NULL;
 	return (new_token);
 }
 
@@ -42,10 +43,10 @@ t_token	*create_token_node(char *buffer)
  * ignoring empty tokens from whitespace.
  *
  * @param lexer The lexer's state, containing the buffer and token list.
- * @param token_type The t_type to assign to the new token (e.g., WORD).
+ * @param token_type The t_token_type to assign to the new token (e.g., WORD).
  * @return 1 on success, 0 on memory failure.
  */
-int	add_token_node(t_lexer *lexer, t_type token_type)
+int	add_token_node(t_lexer *lexer, t_token_type token_type)
 {
 	t_token	*token;
 	t_list	*list;
@@ -85,7 +86,7 @@ int	add_token_node(t_lexer *lexer, t_type token_type)
  */
 int	add_single_c_token(t_lexer *lexer, char c_cmd_line)
 {
-	t_type	token_type;
+	t_token_type	token_type;
 
 	token_type = UNDEFINED_TOKEN;
 	lexer->prev_quoted = 0;
@@ -118,7 +119,7 @@ int	add_single_c_token(t_lexer *lexer, char c_cmd_line)
  */
 int	add_double_c_token(t_lexer *lexer, char c_cmd_line1, char c_cmd_line2)
 {
-	t_type	token_type;
+	t_token_type	token_type;
 
 	token_type = UNDEFINED_TOKEN;
 	lexer->prev_quoted = 0;

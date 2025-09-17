@@ -1,0 +1,61 @@
+//test_case_1: ls        -l
+
+//test_case2: echo 'hello world' 'a|b'
+
+//test_case3: echo "hello world" "a|b"
+
+//test_case4: echo "$USER" "a$VAR b"
+
+//test_case5: echo "" " "
+
+//test_case6: echo ""hello world
+
+//test_case7: echo ''hello""""
+
+//test_case8: cat infile | wc -l
+
+//test_case9: < infile cat | wc -l > outfile
+
+//test_case10: << EOF cat | wc -l >> outfile 
+
+//test_case11: << EOF cat | grep hello && echo "yes" || echo "no xyz found" 
+
+//test_case12: (echo "hello" | grep hello) && (echo "yes" || echo "no")
+
+//test_case13: echo 'a'"b"c
+
+//test_case_14: echo "$PATH" $USER '$SHELL'
+
+//test_case_15: echo "abc$PATH" 'abc$USER' $"SHELL"
+
+//test_case_16: <empty input cmd line>
+
+//test_case17: echo '' '  '
+
+//test_case18: echo "" '  ' ""''""''
+
+//test_case_19: echo hello\nworld\tcoucou blabla
+
+//test_case_20:  <\t input cmd line>
+
+//test_case_21: | ls |
+
+//test_case_22: echo>file
+
+//test_case_23: <Unclosed quote case> echo  'hello world
+
+//test_case_24: <Unclosed quote case> echo  hello world'
+
+//test_case_25: <Unclosed quote case> echo  "hello world
+
+//test_case_26: <Unclosed quote case> echo  hello world"
+
+//test_case_27: echo >>>>> file
+
+//test_case_28: echo <<<<< file
+
+//test_case_29: echo ||||| file
+
+//test_case_30: echo &&&&& file 
+
+//test_case31: echo helllllllllllllo world

@@ -18,6 +18,9 @@ LIBS = -lreadline -L$(LIBFT_DIR) -lft
 UNIT_TEST_NAME = unit_test
 UNIT_TEST_SRC = $(shell find test/unit_test -name "*.c") testkit/testkit.c
 
+LEX_TEST_NAME = lexer_test
+LEX_SRCS = $(shell find src/lexer -name "*.c") ./test/lexer_test/lexer_test.c
+
 all: $(NAME)
 
 -include $(DEPS)
@@ -45,6 +48,12 @@ test:
 	@TK_RUN=1 TK_VERBOSE=1 ./$(UNIT_TEST_NAME)
 	rm -f ./$(UNIT_TEST_NAME)
 
+valgrind_lexer_test:
+	@echo "=======Running Valgrind on Lexer Test Runner...======="
+	@$(CC) $(CFLAGS) -o $(LEX_TEST_NAME) $(LEX_SRCS) $(LEX_MAIN) $(LIBS)
+	@./test/lexer_test/run_lexer_test.sh
+	@rm -f ./$(LEX_TEST_NAME)
+	
 re: fclean all
 
 .PHONY: all clean fclean re test
