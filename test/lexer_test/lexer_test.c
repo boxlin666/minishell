@@ -6,7 +6,7 @@
 /*   By: yanzhao <marvin@42.fr>                     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/16 22:32:30 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/17 23:39:40 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,6 +74,7 @@ void	print_token_list(t_list *list)
 		printf("\n");
 		print_segment_list(token->segments);
 		printf("\n\n");
+		printf("====token->result = %s====\n", token->result);
 		list = list->next;
 	}
 }
@@ -81,14 +82,16 @@ void	print_token_list(t_list *list)
 void	lexer_test(int argc, char **argv)
 {
 	t_list	*head;
-	
+	t_list	*head2;
+
 	if (argc == 2)
 	{
 		head = refine_token_list(argv[1]);
-		if (!head)
+		head2 = expand_token_list(head);
+		if (!head2)
 			return ;
-		print_token_list(head);
-		ft_lstclear(&head, delete_token);
+		print_token_list(head2);
+		ft_lstclear(&head2, delete_token);
 	}
 }
 
