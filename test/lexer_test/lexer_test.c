@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_test.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <marvin@42.fr>                     +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/17 23:39:40 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/18 15:46:24 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,8 +73,9 @@ void	print_token_list(t_list *list)
 			printf("token->type = TOKEN_EOF");
 		printf("\n");
 		print_segment_list(token->segments);
-		printf("\n\n");
 		printf("====token->result = %s====\n", token->result);
+		printf("\n\n");
+
 		list = list->next;
 	}
 }
