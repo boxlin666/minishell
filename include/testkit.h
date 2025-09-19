@@ -59,6 +59,8 @@ struct tk_testcase {
 
     const char *name; // name of test case; must be a valid C identifier
     const char *loc; // the program location of this test case
+    
+    const char *stdin_str; // input string for stdin (optional)
     void (*init)(void); // pre-test setup function (optional)
     void (*fini)(void); // post-test cleanup function (optional)
 

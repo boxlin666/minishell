@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <unistd.h> // For write()
-
 /**
  * A simplified main function for our minishell.
  * - No arguments: Prints a welcome message to stdout.
@@ -29,8 +28,5 @@ int main(int argc, char **argv)
 		printf("Executing command: %s\n", argv[2]);
 		return (0);
 	}
-	
-	// Default unknown argument case
-	write(2, "Error: Unknown arguments.\n", 26);
-	return (127);
 }
+	
