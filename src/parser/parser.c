@@ -1,0 +1,293 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   parser.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
+/*   Updated: 2025/09/19 21:10:47 by helin            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "parser.h"
+#include "minishell.h"
+#include "xwarp.h"
+
+static t_ast_node *parse_pipeline(t_list **tokens);
+static t_ast_node *parse_and_or(t_list **tokens);
+
+static t_token_type peek_token_type(t_list *tokens)
+{
+    if (!tokens)
+        return (TOKEN_EOF);
+    return (((t_token *)tokens->content)->type);
+}
+
+static void consume_token(t_list **tokens)
+{
+    if (tokens && *tokens)
+    {
+        *tokens = (*tokens)->next;
+    }
+}
+
+static t_ast_node *create_binary_op_node(t_node_type type, t_ast_node *left, t_ast_node *right)
+{
+    t_ast_node *node;
+
+    node = xmalloc(sizeof(t_ast_node));
+    node->type = type;
+    node->data.binary_op.left = left;
+    node->data.binary_op.right = right;
+    return (node);
+}
+
+/*
+** =============================================================================
+** Helper function to convert a t_list of strings into a char **argv array.
+** This is a common utility needed for execve.
+** =============================================================================
+*/
+
+// A helper to count elements in a list. Needed for malloc.
+static int count_list_size(t_list *lst)
+{
+    int count;
+
+    count = 0;
+    while (lst)
+    {
+        count++;
+        lst = lst->next;
+    }
+    return (count);
+}
+
+// Converts the t_list to a NULL-terminated char**.
+static char **convert_list_to_argv(t_list *argv_list)
+{
+    char    **argv;
+    t_list  *current;
+    int     size;
+    int     i;
+
+    size = count_list_size(argv_list);
+    // Allocate memory for the array of pointers + 1 for the NULL terminator.
+    argv = (char **)malloc(sizeof(char *) * (size + 1));
+    if (!argv)
+        return (NULL); // Malloc error
+    
+    current = argv_list;
+    i = 0;
+    while (i < size)
+    {
+        // For each element, duplicate the string content.
+        // It's safer to duplicate in case the token list is freed later.
+        argv[i] = ft_strdup((char *)current->content);
+        if (!argv[i])
+        {
+            // Malloc error during strdup, need to free previously allocated strings.
+            while (i > 0)
+                free(argv[--i]);
+            free(argv);
+            return (NULL);
+        }
+        current = current->next;
+        i++;
+    }
+    // The last element of argv MUST be NULL for execve.
+    argv[i] = NULL;
+    return (argv);
+}
+
+/*
+** =============================================================================
+** The corrected parse_simple_command function
+** =============================================================================
+*/
+
+static t_ast_node *parse_simple_command(t_list **tokens)
+{
+    t_simple_cmd *cmd;
+    t_ast_node   *node;
+    t_list       *argv_list; // Temporary list to build argv
+
+    cmd = (t_simple_cmd *)calloc(1, sizeof(t_simple_cmd));
+    if (!cmd)
+        return (NULL);
+    argv_list = NULL;
+    while (*tokens && peek_token_type(*tokens) != PIPE &&
+           peek_token_type(*tokens) != AND_OP && peek_token_type(*tokens) != OR_OP &&
+           peek_token_type(*tokens) != RPAREN)
+    {
+        // Here we handle WORDs. In a full shell, you'd also handle redirections.
+        if (peek_token_type(*tokens) == WORD)
+        {
+            // THE FIX: Add the token's string content to our temporary list.
+            // We assume the token's content is a char*.
+            char *content = ((t_token *)(*tokens)->content)->content;
+            ft_lstadd_back(&argv_list, ft_lstnew(content));
+        }
+        // else if (is_redirection(peek_token_type(*tokens))) { ... }
+        consume_token(tokens);
+    }
+
+    // THE FIX: After the loop, convert the temporary list to the final argv array.
+    if (argv_list)
+    {
+        cmd->argv = convert_list_to_argv(argv_list);
+        ft_lstclear(&argv_list, NULL); // Clear the list wrapper, not the content.
+    }
+    
+    node = (t_ast_node *)malloc(sizeof(t_ast_node));
+    if (!node)
+        return (NULL); // You should free 'cmd' here as well in a real project
+    node->type = NODE_CMD;
+    node->data.cmd_node = cmd;
+    return (node);
+}
+
+/**
+ * @brief Parses the highest precedence units: a grouped command or a simple command.
+ * Parentheses are now treated purely for precedence grouping.
+ * @param tokens A pointer to the current position in the token list.
+ * @return An AST node representing the parsed unit.
+ */
+static t_ast_node *parse_unit(t_list **tokens)
+{
+    t_ast_node *sub_ast; // Will hold the AST parsed inside the parentheses.
+
+    if (peek_token_type(*tokens) == LPAREN)
+    {
+        // Consume the opening parenthesis '('.
+        consume_token(tokens);
+
+        // Recursively call the top-level parser for the content inside.
+        sub_ast = parse_and_or(tokens);
+        if (!sub_ast)
+            return (NULL); // Propagate syntax error.
+
+        // Expect and consume the closing parenthesis ')'.
+        if (peek_token_type(*tokens) != RPAREN)
+        {
+            fprintf(stderr, "minishell: syntax error near unexpected token `)'\n");
+            return (NULL);
+        }
+        consume_token(tokens);
+
+        // THE KEY CHANGE: Simply return the sub-AST directly.
+        // Do NOT wrap it in a special node. The parentheses have served
+        // their purpose of structuring the tree, and now they disappear.
+        return (sub_ast);
+    }
+    else
+    {
+        // If not a grouped command, it must be a simple command.
+        return (parse_simple_command(tokens));
+    }
+}
+
+/**
+ * @brief Parses a pipeline (a series of commands connected by '|').
+ * Pipe has a higher precedence than AND/OR.
+ * @param tokens A pointer to the current position in the token list.
+ * @return An AST node representing the entire pipeline.
+ */
+static t_ast_node *parse_pipeline(t_list **tokens)
+{
+    t_ast_node *left_node;
+    t_ast_node *right_node;
+
+    // First, parse the leftmost unit (a command or subshell).
+    left_node = parse_unit(tokens);
+    if (!left_node)
+        return (NULL);
+
+    // After parsing one unit, check if it's followed by a pipe.
+    while (peek_token_type(*tokens) == PIPE)
+    {
+        // Consume the '|' token.
+        consume_token(tokens);
+
+        // Parse the right-hand side of the pipe.
+        right_node = parse_unit(tokens);
+        if (!right_node)
+        {
+            // Syntax error: command missing after pipe.
+            // free_ast(left_node);
+            return (NULL);
+        }
+        // Create a new PIPE node, making the existing tree the left child.
+        left_node = create_binary_op_node(NODE_PIPE, left_node, right_node);
+    }
+    return (left_node);
+}
+
+/**
+ * @brief Parses AND (&&) and OR (||) operators.
+ * This is the entry point for parsing, as these have the lowest precedence.
+ * @param tokens A pointer to the current position in the token list.
+ * @return The root of the fully constructed AST.
+ */
+static t_ast_node *parse_and_or(t_list **tokens)
+{
+    t_ast_node  *left_node;
+    t_ast_node  *right_node;
+    t_node_type node_type;
+
+    // First, parse the leftmost pipeline.
+    left_node = parse_pipeline(tokens);
+    if (!left_node)
+        return (NULL);
+
+    while (peek_token_type(*tokens) == AND_OP || peek_token_type(*tokens) == OR_OP)
+    {
+        if (peek_token_type(*tokens) == AND_OP)
+            node_type = NODE_AND;
+        else
+            node_type = NODE_OR;
+        
+        // Consume the '&&' or '||' token.
+        consume_token(tokens);
+
+        // Parse the right-hand side, which is another pipeline.
+        right_node = parse_pipeline(tokens);
+        if (!right_node)
+        {
+            // Syntax error: command missing after '&&' or '||'.
+            // free_ast(left_node);
+            return (NULL);
+        }
+        // Create a new AND/OR node, making the existing tree the left child.
+        left_node = create_binary_op_node(node_type, left_node, right_node);
+    }
+    return (left_node);
+}
+
+/**
+ * @brief The main entry point to build the AST from a token list.
+ * @param tokens The head of the linked list of tokens.
+ * @return The root node of the generated AST. Returns NULL on failure.
+ */
+t_ast_node *build_ast(t_list *tokens)
+{
+    t_list *current;
+    t_ast_node *root;
+
+    current = tokens;
+    if (!current)
+        return (NULL);
+
+    root = parse_and_or(&current);
+
+    // After parsing, we should be at the end of the token list.
+    // If not, there's a syntax error (e.g., an unexpected token).
+    if (peek_token_type(current) != TOKEN_EOF && peek_token_type(current) != 0)
+    {
+        fprintf(stderr, "Syntax error: unexpected token\n");
+        // free_ast(root);
+        return (NULL);
+    }
+    return (root);
+}
