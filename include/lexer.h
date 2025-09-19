@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/11 00:03:01 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/17 23:21:26 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,12 +110,14 @@ typedef struct s_segment
  * @var type The main type of the token (e.g., WORD, PIPE).
  * @var content The original, unmodified string from the input line.
  * @var segments For WORDs, a list of t_segments after refinement.
+ * @var result for the final string after expansion.
  */
 typedef struct s_token
 {
 	t_token_type	type;
 	char			*content;
 	t_list			*segments;
+	char			*result;
 }	t_token;
 
 //lexer_refiner.c
@@ -149,5 +151,8 @@ int			is_double_c_token(char c_cmd_line1, char c_cmd_line2);
 //lexer_cleanup.c
 void		delete_token(void *content);
 void		clean_up_lexer(t_lexer *lexer, char *err_msg);
+
+//lexer_expander.c
+t_list		*expand_token_list(t_list *token_list);
 
 #endif
