@@ -1,6 +1,7 @@
 # compile_results
 *.o
 *.d
+libft.a
 objs
 
 # temporary files
