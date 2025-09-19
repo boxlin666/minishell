@@ -88,6 +88,14 @@ static int run_testcase(struct tk_testcase *t, char *buf) {
 
         pid_t child_pid = fork();
         if (child_pid == 0) {
+            if(t->stdin_str) {
+                int stdin_pipe[2];
+                pipe(stdin_pipe);
+                write(stdin_pipe[1], t->stdin_str, strlen(t->stdin_str));
+                close(stdin_pipe[1]);
+                dup2(stdin_pipe[0], STDIN_FILENO);
+                close(stdin_pipe[0]);
+            }
             exit(main(t->argc, t->argv, environ));
         } else {
             int status;

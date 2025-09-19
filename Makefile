@@ -43,7 +43,7 @@ fclean: clean
 	rm -f $(NAME)
 	$(MAKE) -C $(LIBFT_DIR) fclean
 
-test:
+test: $(LIBFT_A)
 	$(CC) $(CFLAGS) -o $(UNIT_TEST_NAME) $(UNIT_TEST_SRC) $(SRCS) $(LIBS)
 	@TK_RUN=1 TK_VERBOSE=1 ./$(UNIT_TEST_NAME)
 	rm -f ./$(UNIT_TEST_NAME)

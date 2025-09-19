@@ -1,0 +1,15 @@
+==638277== Memcheck, a memory error detector
+==638277== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==638277== Using Valgrind-3.18.1 and LibVEX; rerun with -h for copyright info
+==638277== Command: /home/helin/code/minishell/test/lexer_test/../../lexer_test echo\ hello_world_coucou\ blabla
+==638277== Parent PID: 638202
+==638277== 
+==638277== 
+==638277== HEAP SUMMARY:
+==638277==     in use at exit: 0 bytes in 0 blocks
+==638277==   total heap usage: 40 allocs, 40 frees, 4,606 bytes allocated
+==638277== 
+==638277== All heap blocks were freed -- no leaks are possible
+==638277== 
+==638277== For lists of detected and suppressed errors, rerun with: -s
+==638277== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)

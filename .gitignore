@@ -5,7 +5,9 @@ objs
 
 # temporary files
 tmp/
-
+infile.txt
+outfile.txt
+.vscode/
 # minishell files
 minishell
 *.tmp

@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/09/07 22:01:18 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/17 21:51:47 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,6 @@ void	shell_loop(char **envp)
 		
         // TODO: exec_cmd
 
-		exec_cmd_simple(line, env_list);
 		free(line);
 	}
 	clear_history();
