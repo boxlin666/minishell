@@ -42,6 +42,7 @@ clean:
 fclean: clean
 	rm -f $(NAME)
 	$(MAKE) -C $(LIBFT_DIR) fclean
+	@rm -rf ./test/lexer_test/valgrind*
 
 test: $(LIBFT_A)
 	$(CC) $(CFLAGS) -o $(UNIT_TEST_NAME) $(UNIT_TEST_SRC) $(SRCS) $(LIBS)
