@@ -6,99 +6,84 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 21:20:09 by helin             #+#    #+#             */
-/*   Updated: 2025/09/08 22:10:00 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/20 19:37:38 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "minishell.h"
 #include "executor.h"
-#include "parser.h"
-#include "xwarp.h"
-#include <readline/readline.h>
-#include "libft.h"
+#include <fcntl.h>
 
 /**
- * @brief Reads input for a single heredoc and writes it to a pipe.
- * @param redir The heredoc redirection node.
- * @return 0 on success, 1 on failure or interruption.
+ * @brief Sets up I/O redirections for a single command.
+ * * This function iterates through the command's redirection list. It opens
+ * files and prepares file descriptors for input and output. The final
+ * valid input and output file descriptors are then duplicated to
+ * STDIN_FILENO and STDOUT_FILENO, respectively.
+ * * @param cmd The simple command to set up.
+ * @return 0 on success, 1 on failure.
  */
-static int handle_single_heredoc(t_redir *redir)
+int setup_redirections(t_simple_cmd *cmd)
 {
-    char *line;
-    int pipe_fd[2];
+    t_redir *current_redir;
 
-    xpipe(pipe_fd);
-    redir->heredoc_fd = pipe_fd[0];
+    // Initialize with standard FDs. They will be updated if redirections exist.
+    cmd->infile = STDIN_FILENO;
+    cmd->outfile = STDOUT_FILENO;
 
-    while(1)
+    current_redir = cmd->redirs;
+    while (current_redir)
     {
-        line = readline("> ");
-        if(!line)
-            break;
-        if(ft_strcmp(line, redir->target) == 0)
+        // If a previous file was opened for this type of redirection, close it.
+        // This handles cases like `cat < file1 < file2`, where only file2 matters.
+        if (current_redir->type == REDIR_IN || current_redir->type == REDIR_HEREDOC)
         {
-            free(line);
-            break;
+            if (cmd->infile != STDIN_FILENO)
+                close(cmd->infile);
         }
-        write(pipe_fd[1], line, ft_strlen(line));
-        write(pipe_fd[1], "\n", 1);
-        free(line);
+        else // REDIR_OUT or REDIR_APPEND
+        {
+            if (cmd->outfile != STDOUT_FILENO)
+                close(cmd->outfile);
+        }
+
+        // Open the file or use the heredoc fd based on the redirection type
+        if (current_redir->type == REDIR_IN)
+            cmd->infile = open(current_redir->target, O_RDONLY);
+        else if (current_redir->type == REDIR_HEREDOC)
+            cmd->infile = current_redir->heredoc_fd; // Assumed to be already open
+        else if (current_redir->type == REDIR_OUT)
+            cmd->outfile = open(current_redir->target, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        else if (current_redir->type == REDIR_APPEND)
+            cmd->outfile = open(current_redir->target, O_WRONLY | O_CREAT | O_APPEND, 0644);
+
+        // Check for an error after opening a file
+        if (cmd->infile == -1 || cmd->outfile == -1)
+        {
+            // perror is useful as it prints the system error message
+            perror(current_redir->target);
+            return (1); // Return non-zero to indicate failure
+        }
+        current_redir = current_redir->next;
     }
-    xclose(pipe_fd[1]);
-    return (0);
-}
 
-int prepare_heredocs(t_cmd *cmd_list, t_shell_data *shell_data)
-{
-    t_cmd *cmd;
-    t_redir *redir;
-
-    (void)shell_data;
-    cmd = cmd_list;
-
-    while (cmd)
+    // After iterating through all redirections, apply the final ones.
+    if (cmd->infile != STDIN_FILENO)
     {
-        redir = cmd->redirs;
-        while (redir)
+        if (dup2(cmd->infile, STDIN_FILENO) == -1)
         {
-            if(redir->type == REDIR_HEREDOC)
-            {
-                if(handle_single_heredoc(redir) != 0)
-                    return 1;
-            }
-            redir = redir->next;
+            perror("dup2 (infile)");
+            return (1);
         }
-        cmd = cmd->next;
+        close(cmd->infile); // The original fd is no longer needed
     }
-    return 0;
-}
-
-int	setup_redirections(t_cmd *cmd)
-{
-	t_redir *redir;
-	int fd;
-
-	redir = cmd->redirs;
-
-	while (redir)
-	{
-		if (redir->type == REDIR_INPUT)
-			fd = xopen(redir->target, O_RDONLY, 0644);
-		else if (redir->type == REDIR_OUTPUT)
-			fd = xopen(redir->target, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-		else if (redir->type == REDIR_APPEND)
-			fd = xopen(redir->target, O_WRONLY | O_CREAT | O_APPEND, 0644);
-		else
-		{
-			cmd->infile = redir->heredoc_fd;
-			redir = redir->next;
-			continue ;
-		}
-		if (redir->type == REDIR_INPUT)
-			cmd->infile = fd;
-		else
-			cmd->outfile = fd;
-        redir = redir->next;
+    if (cmd->outfile != STDOUT_FILENO)
+    {
+        if (dup2(cmd->outfile, STDOUT_FILENO) == -1)
+        {
+            perror("dup2 (outfile)");
+            return (1);
+        }
+        close(cmd->outfile); // The original fd is no longer needed
     }
-    return 0;
+    return (0); // Success
 }

@@ -6,69 +6,71 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/09/17 21:52:08 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/19 21:37:19 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "executor.h"
-#include <unistd.h>
 #include "xwarp.h"
-#include <stdbool.h>
-#include "libft.h"
-#include "builtin.h"
+#include "minishell.h"
 
-bool is_parent_builtin(t_cmd *cmd);
 /**
- * @brief Main entry point for the executor.
- * It orchestrates the entire execution process from command preparation
- * to waiting for child processes.
- * @param cmd_list The head of the command linked list (the pipeline).
+ * @brief Main entry point for the AST executor.
+ * Orchestrates heredoc preparation, execution, and waiting for children.
+ * @param ast_root The root of the Abstract Syntax Tree.
  * @param shell_data The main shell data structure.
- * @return The exit status of the last command in the pipeline.
+ * @return The exit status of the last executed command.
  */
-int	executor(t_cmd *cmd_list, t_shell_data *shell_data)
+int executor(t_ast_node *ast_root, t_shell_data *shell_data)
 {
-    int status;
-    t_cmd *current_cmd;
-    int pipe_fd[2];
-    int in_fd;
+    t_list *pid_list;
+    int    status;
 
-    if(!cmd_list)
-        return 0;
-    if(prepare_heredocs(cmd_list, shell_data) != 0)
-        return (130);
-    if(!cmd_list->next && is_parent_builtin(cmd_list))
-        return execute_parent_builtin(cmd_list, shell_data);
+    pid_list = NULL;
+    // Special case: a single built-in that must affect the parent shell.
+    // if (ast_root->type == NODE_CMD && is_parent_builtin(ast_root->data.cmd_node))
+    // {
+    //     return (execute_parent_builtin(ast_root->data.cmd_node, shell_data));
+    // }
+    
+    // 1. Handle all heredocs before forking.
+    if (prepare_heredocs_ast(ast_root, shell_data) != 0)
+        return (1); // Interrupted by user (e.g., Ctrl+C in heredoc)
 
-    in_fd = STDIN_FILENO;
-    current_cmd = cmd_list;
-    while(current_cmd)
-    {
-        if(current_cmd->next)
-            xpipe(pipe_fd);
-        current_cmd->pid = xfork();
-        if(current_cmd->pid == 0)
-            child_routine(current_cmd, shell_data, in_fd, pipe_fd);
-        if(in_fd != STDIN_FILENO)
-            xclose(in_fd);
-        if(current_cmd->next)
-        {
-            xclose(pipe_fd[1]);
-            in_fd = pipe_fd[0];
-        }
-        current_cmd = current_cmd->next;
-    }
-    status = wait_for_pipeline(cmd_list);
-    return (status);
+    // 2. Recursively execute the AST.
+    status = execute_node(ast_root, shell_data, &pid_list);
+    
+    // 3. Wait for all forked child processes to complete.
+    status = wait_for_children(pid_list);
+    
+    // 4. Clean up the PID list.
+    // ft_lstclear(&pid_list, NULL);
+    (void)status; // Placeholder
+    return (0);
 }
 
-bool is_parent_builtin(t_cmd *cmd)
+/**
+ * @brief Waits for all PIDs in the list to terminate.
+ * @param pid_list The list of PIDs to wait for.
+ * @return The exit status of the last PID in the list.
+ */
+int wait_for_children(t_list *pid_list)
 {
-    if(!cmd || !cmd->argv || !cmd->argv[0])
-        return false;
-    char *cmd_name = cmd->argv[0];
-    if(ft_strcmp(cmd_name, "cd") == 0 || ft_strcmp(cmd_name, "export") == 0 ||
-        ft_strcmp(cmd_name, "unset") == 0 || ft_strcmp(cmd_name, "exit") == 0)
-        return true;
-    return false;
+    int     status;
+    int     last_status;
+    pid_t   pid;
+
+    last_status = 0;
+    while (pid_list)
+    {
+        pid = (pid_t)(long)pid_list->content;
+        if (waitpid(pid, &status, 0) > 0)
+        {
+            if (WIFEXITED(status))
+                last_status = WEXITSTATUS(status);
+            // You might want to handle other statuses (e.g., signals) here.
+        }
+        pid_list = pid_list->next;
+    }
+    return (last_status);
 }
