@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 09:54:40 by helin             #+#    #+#             */
-/*   Updated: 2025/08/17 20:16:39 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/20 18:50:18 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@
 #include "xwarp.h"
 #include <limits.h>
 
-void	ft_free_split(char **str)
+void	free_split(char **str)
 {
 	int	i;
 

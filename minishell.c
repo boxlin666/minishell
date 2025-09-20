@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/09/19 20:56:18 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/20 21:31:16 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -114,6 +114,7 @@ int main(int argc, char **argv, char **envp)
 		print_token_list(head2);
 		ast_root = build_ast(head2);
 		print_ast(ast_root);
+		executor(ast_root, &shell_data);
 	}
 	return (0);
 }

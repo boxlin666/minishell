@@ -5,6 +5,8 @@
         "alloca.h": "c",
         "builtin.h": "c",
         "executor.h": "c",
-        "minishell.h": "c"
+        "minishell.h": "c",
+        "parser.h": "c",
+        "fcntl.h": "c"
     }
 }

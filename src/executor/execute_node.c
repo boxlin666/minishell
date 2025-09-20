@@ -1,0 +1,75 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   execute_node.c                                     :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
+/*   Updated: 2025/09/19 21:39:26 by helin            ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "executor.h"
+#include "xwarp.h"
+
+/**
+ * @brief The core recursive function that walks the AST and executes nodes.
+ * @param node The current AST node to execute.
+ * @param shell_data The main shell data structure.
+ * @param pid_list The list to accumulate child PIDs.
+ * @return The exit status of the executed node.
+ */
+int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
+{
+    int status;
+    int pipe_fd[2];
+    pid_t pid1, pid2;
+
+    status = 0;
+    if (!node)
+        return (status);
+    
+    if (node->type == NODE_CMD)
+        return (execute_simple_command(node->data.cmd_node, shell_data, pid_list));
+    else if (node->type == NODE_PIPE)
+    {
+        xpipe(pipe_fd);
+        pid1 = xfork();
+        if (pid1 == 0)
+        {
+            xclose(pipe_fd[0]);
+            xdup2(pipe_fd[1], STDOUT_FILENO);
+            xclose(pipe_fd[1]);
+            exit(execute_node(node->data.binary_op.left, shell_data, pid_list));
+        }
+        pid2 = xfork();
+        if (pid2 == 0) // Right child of pipe
+        {
+            xclose(pipe_fd[1]);
+            xdup2(pipe_fd[0], STDIN_FILENO);
+            xclose(pipe_fd[0]);
+            exit(execute_node(node->data.binary_op.right, shell_data, pid_list));
+        }
+        xclose(pipe_fd[0]);
+        xclose(pipe_fd[1]);
+        // ft_lstadd_back(pid_list, ft_lstnew((void *)(long)pid1));
+        // ft_lstadd_back(pid_list, ft_lstnew((void *)(long)pid2));
+    }
+    else if (node->type == NODE_AND)
+    {
+        status = execute_node(node->data.binary_op.left, shell_data, pid_list);
+        // Wait for the left part to finish before deciding on the right part.
+        // status = wait_for_children(*pid_list); // You need a function to wait for a specific PID group
+        if (status == 0)
+            status = execute_node(node->data.binary_op.right, shell_data, pid_list);
+    }
+    else if (node->type == NODE_OR)
+    {
+        status = execute_node(node->data.binary_op.left, shell_data, pid_list);
+        // status = wait_for_children(*pid_list);
+        if (status != 0)
+            status = execute_node(node->data.binary_op.right, shell_data, pid_list);
+    }
+    return (status);
+}

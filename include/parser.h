@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/09/19 20:36:20 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/20 19:30:32 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,24 +42,6 @@ typedef struct s_redir
 	bool			to_expand;     /**< heredoc to expand variable or not */
 	struct s_redir	*next;      /**< next redirection */
 }	t_redir;
-
-/**
- * @struct s_cmd
- * @brief command and its parametres, redirections
- */
-typedef struct s_cmd
-{
-	char			**argv;       /**< argument array: {"ls","-l",NULL} */
-	char			*path;        /**< path to execute (builtin 为 NULL) */
-	pid_t			pid;          /**< the PID of child process */
-	int				infile;       /**< input fd */
-	int				outfile;      /**< output fd */
-	int				setup_error;  /**< the error code of setting redirections */
-	bool			is_builtin;   /**< is builtin command or not */
-
-	t_redir			*redirs;      /**< the node list of redirection */
-	struct s_cmd	*next;        /**< next command */
-}	t_cmd;
 
 /**
  * @struct s_ast
