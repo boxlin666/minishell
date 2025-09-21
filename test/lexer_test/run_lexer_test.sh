@@ -42,6 +42,8 @@ world	coucou blabla"
     "echo ||||| file"
     "echo &&&&& file"
     "echo helllllllllllllo world"
+    "echo \$?hello"
+    "<< \$PATH"
 )
 
 for i in "${!TESTS[@]}"; do
