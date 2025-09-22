@@ -44,6 +44,39 @@ world	coucou blabla"
     "echo helllllllllllllo world"
     "echo \$?hello"
     "<< \$PATH"
+    "<< \"\$PATH\""
+    "|||||||"
+    'echo $NOT_DEFINED'
+    'echo $?'
+    'echo $'
+    'echo $_'
+    'echo $1'
+    "echo '\${PATH}'"
+    "echo \"abc\$USERdef\"  \"abc\$USER def\" " 
+    "echo '\$USER'abc"
+    "echo \"\$HOME\$USER\""
+    "echo \"\$?\"\$?"
+    "echo \$PATH\$PATH"
+    "echo \$\$"
+    "abc\$\$def"
+    "abc\$?def"
+    "\$*"
+    "prefix\$HOME/suffix"
+    "\$A\$B"
+    "\$9abc"
+    "\$1\$2"
+    "end\$"
+    "\$_"
+    "a\$ b"
+    "prefix-\$EMPTY_VAR-suffix"
+    "\$SPACE_VAR"
+    "\$_LILOU"
+    "\$?hello"
+    "echo 'abc\$USER'def  \"abc\$USER\"def "
+    "\$784"
+    "\$ abc"
+    "\$!abc"
+    "\$UNSET"
 )
 
 for i in "${!TESTS[@]}"; do
@@ -56,6 +89,12 @@ for i in "${!TESTS[@]}"; do
         echo -e "${GREEN}✅ No memory leaks detected.${RESET}"
     else
         echo -e "${RED}❌ Memory leaks detected! See $LOG_FILE for details.${RESET}"
+    fi
+
+	if grep -q "ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)" "$LOG_FILE"; then
+        	echo -e "${GREEN}✅ No errors detected.${RESET}"
+	else
+        	echo -e "${RED}❌ Error detected! See $LOG_FILE for details.${RESET}"
     fi
 done
 
