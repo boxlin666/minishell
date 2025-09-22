@@ -6,13 +6,22 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 22:08:37 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/21 23:44:55 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/23 01:22:40 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lexer.h"
 #include "libft.h"
 
+/**
+* @brief join s1 and s2 into one string, 
+* if all of them are NULL, return NULL.
+* if only one of them is NULL,
+* then copy paste the content of another one.
+* this is a helper function for "assemble segments" 
+* to help append each expanded
+* segment content into one string.
+*/
 static	char	*ft_strjoin_expand(char *s1, char *s2)
 {
 	size_t	len1;
@@ -36,12 +45,18 @@ static	char	*ft_strjoin_expand(char *s1, char *s2)
 	return (res);
 }
 
-char	*expand_variable(t_segment *cur_seg_struct, int exit_code, int prev_heredoc)
+/**
+* @brief expand the content inside the cur_seg_struct, if not necessary,
+* then copy paste the original data.
+* this is a helper function for "assemble_segments".
+*/
+char	*expand_variable(t_segment *cur_seg_struct, int exit_code,
+			int prev_heredoc)
 {
 	char	*str_expand;
 
 	if ((cur_seg_struct->seg_type == VAR_EXPANSION
-		|| cur_seg_struct->seg_type == D_QUOTED_VAR) && !prev_heredoc)
+			|| cur_seg_struct->seg_type == D_QUOTED_VAR) && !prev_heredoc)
 	{
 		str_expand = expander(cur_seg_struct->content, exit_code);
 		return (str_expand);
@@ -49,7 +64,13 @@ char	*expand_variable(t_segment *cur_seg_struct, int exit_code, int prev_heredoc
 	return (ft_strdup(cur_seg_struct->content));
 }
 
-char	*assemble_segments(t_list *cur_seg_node, int exit_code, int prev_heredoc)
+/**
+* @brief assemble segments contents into str, if a segment is a variable,
+* then expands it.
+* this is a helper function for "get_cur_token_struct_result"
+ */
+char	*assemble_segments(t_list *cur_seg_node, int exit_code,
+			int prev_heredoc)
 {
 	t_segment	*cur_seg_struct;
 	char		*str_expand;
@@ -72,33 +93,49 @@ char	*assemble_segments(t_list *cur_seg_node, int exit_code, int prev_heredoc)
 		cur_seg_node = cur_seg_node->next;
 	}
 	return (str);
-}	
+}
 
+/**
+* @brief Get the cur_token_struct->result value
+* according to the informations from cur_token_struct
+* this is a helper function for "expand_token_list"
+*/
+char	*get_cur_token_struct_result(t_token *cur_token_struct, int exit_code,
+		int prev_heredoc)
+{
+	char	*token_result;
+
+	if (cur_token_struct->segments)
+	{
+		token_result = assemble_segments(cur_token_struct->segments, exit_code,
+				prev_heredoc);
+		if (!token_result)
+			return (NULL);
+	}
+	else
+		token_result = ft_strdup(cur_token_struct->content);
+	return (token_result);
+}
+
+/**
+ * @brief Assign the cur_token_struct->result for each
+ token node inside token_list to finalize expansion process.
+ */
 t_list	*expand_token_list(t_list *token_list, int exit_code)
 {
 	t_list		*head_token_list;
 	t_token		*cur_token_struct;
-	char		*str;
-	int		prev_heredoc;
+	int			prev_heredoc;
 
 	head_token_list = token_list;
 	prev_heredoc = 0;
 	while (token_list)
 	{
 		cur_token_struct = (t_token *)token_list->content;
-		if (cur_token_struct->segments)
-		{
-			str = assemble_segments(cur_token_struct->segments, exit_code, prev_heredoc);
-			if (!str)
-				return (ft_lstclear(&head_token_list, delete_token), NULL);
-			cur_token_struct->result = ft_strdup(str);
-		}
-		else
-			cur_token_struct->result = ft_strdup(cur_token_struct->content);
+		cur_token_struct->result = get_cur_token_struct_result(cur_token_struct,
+				exit_code, prev_heredoc);
 		if (!cur_token_struct->result)
-			return (free(str),
-				ft_lstclear(&head_token_list, delete_token), NULL);
-		free(str);
+			return (ft_lstclear(&head_token_list, delete_token), NULL);
 		token_list = token_list->next;
 		if (cur_token_struct->type == HEREDOC)
 			prev_heredoc = 1;

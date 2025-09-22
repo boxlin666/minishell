@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   expander.c                                         :+:      :+:    :+:   */
+/*   expander_segment.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -16,20 +16,26 @@
 #include <string.h>
 #include <unistd.h>
 
-int	handle_var_exit_code(int exit_code, int *j, char *result)
+/**
+ * @brief handle the special variable "$?" (exit code variable)
+ */
+int	handle_var_exit_code(int exit_code, int *index_dst, char *dst)
 {
 	char	*exit_code_str;
 
 	exit_code_str = ft_itoa(exit_code);
 	if (!exit_code_str)
 		return (0);
-	ft_memcpy(&result[*j], exit_code_str, ft_strlen(exit_code_str));
-	(*j) += ft_strlen(exit_code_str);
+	ft_memcpy(&dst[*index_dst], exit_code_str, ft_strlen(exit_code_str));
+	(*index_dst) += ft_strlen(exit_code_str);
 	free(exit_code_str);
 	return (1);
 }
 
-int	handle_var_normal(char *result, char *var_name, int *j)
+/**
+* @brief handle the normale variable to expand such as $PATH, $USER, etc.
+*/
+int	handle_var_normal(char *dst, char *var_name, int *index_dst)
 {
 	char	*tmp_var_name;
 	char	*var_content;
@@ -38,12 +44,15 @@ int	handle_var_normal(char *result, char *var_name, int *j)
 	var_content = getenv(tmp_var_name);
 	if (var_content)
 	{
-		ft_memcpy(&result[*j], var_content, ft_strlen(var_content));
-		(*j) += ft_strlen(var_content);
+		ft_memcpy(&dst[*index_dst], var_content, ft_strlen(var_content));
+		(*index_dst) += ft_strlen(var_content);
 	}
 	return (1);
 }
 
+/**
+* @brief helper function for "expander" to fill out the dst (expansion result)
+*/
 int	expander_helper(char *src, char *dst, int exit_code,
 		t_expander_index *index)
 {
@@ -69,6 +78,12 @@ int	expander_helper(char *src, char *dst, int exit_code,
 	return (index->src += ft_strlen(var_name), free(var_name), 1);
 }
 
+/**
+* @brief the main expand function to expand variable 
+* from each segment node content (src)
+* dst considered as result of expansion process.
+* used for function "expand_token_list"
+*/
 char	*expander(char *src, int exit_code)
 {
 	char				*dst;
@@ -79,6 +94,8 @@ char	*expander(char *src, int exit_code)
 	if (len_dst == -1)
 		return (NULL);
 	dst = malloc(len_dst + 1);
+	if (!dst)
+		return (NULL);
 	index.src = 0;
 	index.dst = 0;
 	while (src[index.src])

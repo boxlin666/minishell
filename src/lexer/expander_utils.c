@@ -16,6 +16,9 @@
 #include <string.h>
 #include <unistd.h>
 
+/**
+* @brief detect the special character for variable
+*/
 int	detect_special_var_c(char c)
 {
 	if (ft_isdigit(c) || c == '?' || c == '$' || c == '!'
@@ -24,6 +27,9 @@ int	detect_special_var_c(char c)
 	return (0);
 }
 
+/**
+ * @brief detect the special variable : "$0-9 $? $$ $! $# $* $@"
+ */
 int	detect_special_var_str(char *str)
 {
 	if (ft_strlen(str) != 2)
@@ -37,6 +43,9 @@ int	detect_special_var_str(char *str)
 	return (0);
 }
 
+/** 
+* @brief measure the length of variable before expansion
+*/
 int	get_var_len(char *str)
 {
 	int	i;
@@ -63,6 +72,9 @@ int	get_var_len(char *str)
 	return (var_len);
 }
 
+/**
+* @brief update the length of str after expansion => len_str
+*/
 int	handle_dollar_expansion(char *str, int *i, int *len_str, int exit_code)
 {
 	char	*var_name;
@@ -91,6 +103,12 @@ int	handle_dollar_expansion(char *str, int *i, int *len_str, int exit_code)
 	return (1);
 }
 
+/**
+ * @brief measure the length of expanded str
+ * this is a helper function for "expander",
+ * to define the total memory to allocate for 
+ * the final expansion result.
+ */
 int	ft_strlen_expand(char *str, int exit_code)
 {
 	int	len_str;
