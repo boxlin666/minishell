@@ -1,0 +1,96 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   expander.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
+/*   Updated: 2025/09/21 20:34:24 by yanzhao          ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "lexer.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+int	handle_var_exit_code(int exit_code, int *j, char *result)
+{
+	char	*exit_code_str;
+
+	exit_code_str = ft_itoa(exit_code);
+	if (!exit_code_str)
+		return (0);
+	ft_memcpy(&result[*j], exit_code_str, ft_strlen(exit_code_str));
+	(*j) += ft_strlen(exit_code_str);
+	free(exit_code_str);
+	return (1);
+}
+
+int	handle_var_normal(char *result, char *var_name, int *j)
+{
+	char	*tmp_var_name;
+	char	*var_content;
+
+	tmp_var_name = var_name + 1;
+	var_content = getenv(tmp_var_name);
+	if (var_content)
+	{
+		ft_memcpy(&result[*j], var_content, ft_strlen(var_content));
+		(*j) += ft_strlen(var_content);
+	}
+	return (1);
+}
+
+int	expander_helper(char *src, char *dst, int exit_code,
+		t_expander_index *index)
+{
+	char	*var_name;
+
+	var_name = ft_substr(&src[index->src], 0, get_var_len(&src[index->src]));
+	if (!var_name)
+		return (0);
+	if (!ft_strcmp(var_name, "$_"))
+		return ((index->src) += ft_strlen(var_name), free(var_name), 1);
+	else if (detect_special_var_str(var_name))
+	{
+		if (!ft_strcmp(var_name, "$?"))
+		{
+			if (!handle_var_exit_code(exit_code, &index->dst, dst))
+				return (free(var_name), 0);
+		}
+	}
+	else if (ft_strcmp(var_name, "$") == 0)
+		dst[(index->dst)++] = '$';
+	else
+		handle_var_normal(dst, var_name, &index->dst);
+	return (index->src += ft_strlen(var_name), free(var_name), 1);
+}
+
+char	*expander(char *src, int exit_code)
+{
+	char				*dst;
+	int					len_dst;
+	t_expander_index	index;
+
+	len_dst = ft_strlen_expand(src, exit_code);
+	if (len_dst == -1)
+		return (NULL);
+	dst = malloc(len_dst + 1);
+	index.src = 0;
+	index.dst = 0;
+	while (src[index.src])
+	{
+		if (src[index.src] == '$')
+		{
+			if (!expander_helper(src, dst, exit_code, &index))
+				return (free(dst), NULL);
+		}
+		else
+			ft_memcpy(&dst[index.dst++], &src[index.src++], 1);
+	}
+	dst[index.dst] = '\0';
+	return (dst);
+}

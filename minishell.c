@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/09/20 21:31:16 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/21 22:52:28 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,10 +105,13 @@ int main(int argc, char **argv, char **envp)
 	t_list	*head;
 	t_list	*head2;
 	t_ast_node *ast_root;
+	int	exit_code;
+
 	if (argc == 2)
 	{
+		exit_code = 13145;
 		head = refine_token_list(argv[1]);
-		head2 = expand_token_list(head);
+		head2 = expand_token_list(head, exit_code);
 		if (!head2)
 			return 0;
 		print_token_list(head2);
