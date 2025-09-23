@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 22:08:37 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/23 01:22:40 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/23 19:43:57 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,6 +68,15 @@ char	*expand_variable(t_segment *cur_seg_struct, int exit_code,
 * @brief assemble segments contents into str, if a segment is a variable,
 * then expands it.
 * this is a helper function for "get_cur_token_struct_result"
+*/
+
+/** @note if there is a str_expand ended by "$" and it is not the last node from
+* segments linked list, then we need to trim the "$" at the end of the str_expand
+*/
+
+/** otherwise (if the str_expand ended by "$" and it is the last node 
+* from segments linked list), we need to keep the entier str_expand content and 
+* append it into str.
  */
 char	*assemble_segments(t_list *cur_seg_node, int exit_code,
 			int prev_heredoc)
@@ -84,6 +93,8 @@ char	*assemble_segments(t_list *cur_seg_node, int exit_code,
 		str_expand = expand_variable(cur_seg_struct, exit_code, prev_heredoc);
 		if (!str_expand)
 			return (free(str), NULL);
+		if (dollar_ended_str(str_expand) && cur_seg_node->next)
+				str_expand[ft_strlen(str_expand) - 1] = '\0';
 		tmp = ft_strjoin_expand(str, str_expand);
 		if (!tmp)
 			return (free(str_expand), free(str), NULL);

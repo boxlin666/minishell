@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/21 20:34:24 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/23 19:41:54 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,23 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+/**
+ * @brief detect if a string is ended with "$"
+ * this is a helper function for function "assemble_segments" 
+ * in lexer_expander.c file
+ */
+int	dollar_ended_str(char *str)
+{
+	int	last_index;
+
+	last_index = ft_strlen(str) - 1;
+	if (last_index < 0)
+		return (0);
+	if (str[last_index] == '$')
+		return (1);
+	return (0);
+}
 
 /**
  * @brief handle the special variable "$?" (exit code variable)

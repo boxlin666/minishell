@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/21 22:50:54 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/23 19:39:03 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -180,5 +180,6 @@ int			expander_helper(char *src, char *dst, int exit_code,
 				t_expander_index *index);
 int			handle_var_normal(char *dst, char *var_name, int *index_dst);
 int			handle_var_exit_code(int exit_code, int *index_dst, char *dst);
+int			dollar_ended_str(char *str);
 
 #endif
