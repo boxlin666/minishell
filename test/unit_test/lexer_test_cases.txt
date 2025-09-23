@@ -59,3 +59,73 @@
 //test_case_30: echo &&&&& file 
 
 //test_case31: echo helllllllllllllo world
+
+//test_case32: echo $?hello
+
+//test_case33: << $PATH
+
+//test_case34: << "$PATH"
+
+//test_case35: "|||||||"
+
+//test_case36: echo $NOT_DEFINED
+
+//test_case37: echo $?
+
+//test_case38: echo $
+
+//test_case39: echo $_
+
+//test_case40: echo $1
+
+//test_case41: echo '${PATH}'
+
+//test_case42: echo "abc$USERdef"  "abc$USER def"
+
+//test_case43: echo '$USER'abc
+
+//test_case44: echo "$HOME$USER"
+
+//test_case45: echo "$?"$?
+
+//test_case46: echo $PATH$PATH
+
+//test_case47: echo $$
+
+//test_case48: abc$$def
+
+//test_case49: abc$?def
+
+//test_case50: $*
+
+//test_case51: prefix$HOME/suffix
+
+//test_case52: $A$B
+
+//test_case53: $9abc
+
+//test_case54: $1$2
+
+//test_case55: end$
+
+//test_case56: $_
+
+//test_case57: a$ b
+
+//test_case58: prefix-$EMPTY_VAR-suffix
+
+//test_case59: $SPACE_VAR
+
+//test_case60: $_LILOU
+
+//test_case61: $?hello
+
+//test_case62: echo 'abc$USER'def "abc$USER"def
+
+//test_case63: $784
+
+//test_case64: $ abc
+
+//test_case65: $!abc
+
+//test_case66: $UNSET
