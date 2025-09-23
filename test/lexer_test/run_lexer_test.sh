@@ -15,6 +15,8 @@ export B="b"
 export EMPTY_VAR="empty_var"
 export SPACE_VAR="space_var"
 export _LILOU="lilou"
+export SPECIAL='a b c'
+export EMPTY=''
 touch infile
 
 # test list
@@ -86,6 +88,15 @@ world	coucou blabla"
     "\$ abc"
     "\$!abc"
     "\$UNSET"
+    "echo pre\$VARpost"
+    "echo \"\$VAR\"text"
+    "echo \"'\$VAR'\""
+    "echo \$SPECIAL"
+    "echo \"\$SPECIAL\""
+    "echo \$EMPTY"
+    "echo \"\$EMPTY\""
+    "echo \"\$?abc\""
+    "echo \"abc\$?\""
 )
 
 for i in "${!TESTS[@]}"; do

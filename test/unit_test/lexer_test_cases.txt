@@ -129,3 +129,21 @@
 //test_case65: $!abc
 
 //test_case66: $UNSET
+
+//test_case67: echo pre$VARpost
+
+//test_case68: echo "$VAR"text
+
+//test_case69: echo "'$VAR'"
+
+//test_case70: echo $SPECIAL
+
+//test_case71: echo "$SPECIAL"
+
+//test_case72: echo $EMPTY
+
+//test_case73: echo "$EMPTY"
+
+//test_case74: echo "$?abc"
+
+//test_case75: echo "abc$?"
