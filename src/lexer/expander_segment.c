@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/23 19:41:54 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/23 20:39:57 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -100,6 +100,10 @@ int	expander_helper(char *src, char *dst, int exit_code,
 * from each segment node content (src)
 * dst considered as result of expansion process.
 * used for function "expand_token_list"
+* @note ATTENTION: all the special variables such as
+* "$0-9 $$ $! $# $* $@ $-" will not be expanded and
+* will be transformed as empty string as expansion output
+* EXCEPT $? will be expanded as exit code from last cmd line
 */
 char	*expander(char *src, int exit_code)
 {

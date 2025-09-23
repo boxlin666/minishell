@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/21 20:32:05 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/23 20:40:01 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ int	detect_special_var_c(char c)
 }
 
 /**
- * @brief detect the special variable : "$0-9 $? $$ $! $# $* $@"
+ * @brief detect the special variable : "$0-9 $? $$ $! $# $* $@ $-"
  */
 int	detect_special_var_str(char *str)
 {
