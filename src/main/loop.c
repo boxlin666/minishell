@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/09/17 21:51:47 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/24 20:02:53 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,24 +51,21 @@ char	*read_input(void)
  *
  * @param  envp: environment variable 
  */
-void	shell_loop(char **envp)
+void	shell_loop(t_shell_data *shell_data)
 {
 	char	*line;
-	t_env	*env_list;
-
-	env_list = env_from_envp(envp);
+	t_list	*head;
+	t_list	*head2;
+	t_ast_node *ast_root;
 	while (1)
 	{
 		line = read_input();
 		if (!line)
 			break ;
-		// 执行解析和执行逻辑
-        // TODO: lexer_line    
-    
-		// TODO: Parsing
-		
-        // TODO: exec_cmd
-
+        head = refine_token_list(line);
+		head2 = expand_token_list(head);
+		ast_root = build_ast(head2);
+		executor(ast_root, shell_data);
 		free(line);
 	}
 	clear_history();

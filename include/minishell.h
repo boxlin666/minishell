@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:15:55 by helin             #+#    #+#             */
-/*   Updated: 2025/09/07 22:00:48 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/20 21:37:57 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,5 +36,5 @@ typedef struct s_shell_data
 }	t_shell_data;
 
 char	*read_input(void);
-void	shell_loop(char **envp);
+void	shell_loop(t_shell_data *shell_data);
 #endif
