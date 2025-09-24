@@ -6,27 +6,12 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/02 10:20:33 by helin             #+#    #+#             */
-/*   Updated: 2025/04/06 13:53:07 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/21 20:21:15 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 #include <stdlib.h>
-
-static int	ft_intlen(long n)
-{
-	int	len;
-
-	len = 0;
-	if (n <= 0)
-		len++;
-	while (n)
-	{
-		n /= 10;
-		len++;
-	}
-	return (len);
-}
 
 static void	ft_fillstr(long n, char *str, int len)
 {

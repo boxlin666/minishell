@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 21:20:09 by helin             #+#    #+#             */
-/*   Updated: 2025/09/20 22:28:25 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/22 19:42:08 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,7 @@ int setup_redirections(t_simple_cmd *cmd)
     {
         // If a previous file was opened for this type of redirection, close it.
         // This handles cases like `cat < file1 < file2`, where only file2 matters.
-        if (current_redir->type == REDIR_IN || current_redir->type == REDIR_HEREDOC)
+        if (current_redir->type == REDIR_INPUT || current_redir->type == REDIR_HEREDOC)
         {
             if (cmd->infile != STDIN_FILENO)
                 close(cmd->infile);
@@ -47,13 +47,13 @@ int setup_redirections(t_simple_cmd *cmd)
         }
 
         // Open the file or use the heredoc fd based on the redirection type
-        if (current_redir->type == REDIR_IN)
+        if (current_redir->type == REDIR_INPUT)
             cmd->infile = open(current_redir->target, O_RDONLY);
         else if (current_redir->type == REDIR_HEREDOC)
             cmd->infile = current_redir->heredoc_fd; // Assumed to be already open
-        else if (current_redir->type == REDIR_OUT)
+        else if (current_redir->type == REDIR_OUTPUT)
             cmd->outfile = open(current_redir->target, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-        else if (current_redir->type == REDIR_APPEND)
+        else if (current_redir->type == _REDIR_APPEND)
             cmd->outfile = open(current_redir->target, O_WRONLY | O_CREAT | O_APPEND, 0644);
 
         // Check for an error after opening a file

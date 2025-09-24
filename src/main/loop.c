@@ -54,9 +54,6 @@ char	*read_input(void)
 void	shell_loop(t_shell_data *shell_data)
 {
 	char	*line;
-	t_list	*head;
-	t_list	*head2;
-	t_ast_node *ast_root;
 	while (1)
 	{
 		line = read_input();
