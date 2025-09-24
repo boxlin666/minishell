@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/09/17 21:51:47 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/22 19:44:42 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,9 +54,10 @@ char	*read_input(void)
 void	shell_loop(char **envp)
 {
 	char	*line;
-	t_env	*env_list;
+	//t_env	*env_list;
 
-	env_list = env_from_envp(envp);
+	(void)envp;
+	//env_list = env_from_envp(envp);
 	while (1)
 	{
 		line = read_input();

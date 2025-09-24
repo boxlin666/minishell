@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/21 22:50:54 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/23 19:39:03 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -120,10 +120,15 @@ typedef struct s_token
 	char			*result;
 }	t_token;
 
-typedef	struct	s_expander_index
+/**
+* @brief expansion structure to follow up 
+* the index of src content (before expansion)
+* the index of dst content (after expansion)
+*/
+typedef struct s_expander_index
 {
-	int	src;
-	int	dst;
+	int		src;
+	int		dst;
 }	t_expander_index;
 
 //lexer_refiner.c
@@ -162,16 +167,19 @@ void		clean_up_lexer(t_lexer *lexer, char *err_msg);
 t_list		*expand_token_list(t_list *token_list, int exit_code);
 
 //expander_utils.c
-int		detect_special_var_c(char c);
-int		detect_special_var_str(char *str);
-int		get_var_len(char *str);
-int		handle_dollar_expansion(char *str, int *i, int *len_str, int exit_code);
-int     ft_strlen_expand(char *str, int exit_code);
+int			detect_special_var_c(char c);
+int			detect_special_var_str(char *str);
+int			get_var_len(char *str);
+int			handle_dollar_expansion(char *str, int *i, int *len_str,
+				int exit_code);
+int			ft_strlen_expand(char *str, int exit_code);
 
-//expander.c
-char	*expander(char *src, int exit_code);
-int     expander_helper(char *src, char *dst, int exit_code, t_expander_index *index);
-int     handle_var_normal(char *result, char *var_name, int *j);
-int		handle_var_exit_code(int exit_code, int *j, char *result);
+//expander_segment.c
+char		*expander(char *src, int exit_code);
+int			expander_helper(char *src, char *dst, int exit_code,
+				t_expander_index *index);
+int			handle_var_normal(char *dst, char *var_name, int *index_dst);
+int			handle_var_exit_code(int exit_code, int *index_dst, char *dst);
+int			dollar_ended_str(char *str);
 
 #endif
