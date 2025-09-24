@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/09/24 20:02:53 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/24 21:46:24 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+extern volatile sig_atomic_t g_exit_status;
 /**
  * read_input - Displays a prompt and reads user input from the terminal.
  *
@@ -54,13 +55,17 @@ char	*read_input(void)
 void	shell_loop(t_shell_data *shell_data)
 {
 	char	*line;
+	t_list	*head;
+	t_list	*head2;
+	t_ast_node	*ast_root;
+	
 	while (1)
 	{
 		line = read_input();
 		if (!line)
 			break ;
         head = refine_token_list(line);
-		head2 = expand_token_list(head);
+		head2 = expand_token_list(head, g_exit_status);
 		ast_root = build_ast(head2);
 		executor(ast_root, shell_data);
 		free(line);

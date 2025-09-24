@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/09/19 21:10:47 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/24 21:43:46 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -126,7 +126,7 @@ static t_ast_node *parse_simple_command(t_list **tokens)
         {
             // THE FIX: Add the token's string content to our temporary list.
             // We assume the token's content is a char*.
-            char *content = ((t_token *)(*tokens)->content)->content;
+            char *content = ((t_token *)(*tokens)->content)->result;
             ft_lstadd_back(&argv_list, ft_lstnew(content));
         }
         // else if (is_redirection(peek_token_type(*tokens))) { ... }
