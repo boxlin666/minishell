@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:13:50 by helin             #+#    #+#             */
-/*   Updated: 2025/09/25 20:05:14 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/25 20:21:11 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,13 +15,32 @@
 #include <stdio.h>
 #include <linux/limits.h>
 #include "xwarp.h"
+#include "libft.h"
 
 int	builtin_cd(char **argv, t_env **env_list)
 {
     char old_pwd[PATH_MAX];
-    // char new_pwd[PATH_MAX];
+    char new_pwd[PATH_MAX];
     xgetcwd(old_pwd, sizeof(old_pwd));
-    (void)env_list; // To avoid unused parameter warning for now
-    (void)argv;
+    if(argv[1] == NULL)
+    {
+        t_env *home_env = env_get(*env_list, "HOME");
+        if(home_env == NULL || home_env->value == NULL)
+        {
+            ft_fprintf(2, "cd: HOME not set\n");
+            return 1;
+        }
+        xchdir(home_env->value);
+    }
+    else
+        xchdir(argv[1]);
+    if(argv[2])
+    {
+        ft_fprintf(2, "cd: too many arguments\n");
+        return 1;
+    }
+    xgetcwd(new_pwd, sizeof(new_pwd));
+    env_set(env_list, "OLDPWD", old_pwd);
+    env_set(env_list, "PWD", new_pwd);
     return 0;
 }

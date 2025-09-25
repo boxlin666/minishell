@@ -6,49 +6,101 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/09/24 20:01:06 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/25 20:36:59 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "builtin.h"
 #include "executor.h"
-#include "xwarp.h"
+#include "libft.h"
 #include "minishell.h"
 #include "stdio.h"
+#include "xwarp.h"
 
-
-static pid_t get_last_pid(t_list *pid_list)
+/**
+ * @brief Checks if a command is a builtin that must run in the parent process.
+ *
+ * This function checks the command name against a predefined list of builtins
+ * that modify the shell's own state (e.g., working directory, environment).
+ *
+ * @param cmd_node The command node containing the arguments.
+ * @return Returns 1 (true) if it's a parent-level builtin, 0 (false) otherwise.
+ */
+int	is_parent_builtin(t_simple_cmd *cmd_node)
 {
-    if (!pid_list)
-        return (-1);
-    while (pid_list->next)
-        pid_list = pid_list->next;
-    return ((pid_t)(long)pid_list->content);
+	const char	*cmd_name;
+	const char	*builtins[] = {"cd", "export", "unset", "exit", NULL};
+	int			i;
+
+	if (!cmd_node || !cmd_node->argv || !cmd_node->argv[0])
+		return (0);
+	cmd_name = cmd_node->argv[0];
+	i = 0;
+	while (builtins[i])
+	{
+		if (ft_strcmp(cmd_name, builtins[i]) == 0)
+			return (1);
+		i++;
+	}
+	return (0);
 }
 
-int wait_for_children(t_list *pid_list)
+/**
+ * @brief Executes a parent-level builtin command.
+ *
+ * This function acts as a dispatcher. It identifies which builtin to run based
+ * on the command name and calls the corresponding implementation function
+ * (e.g., ft_cd, ft_export).
+ *
+ * @param cmd_node The command node containing the arguments.
+ * @param shell_data A pointer to the shell's state data.
+ * @return Returns the exit code of the executed builtin command.
+ */
+int	execute_parent_builtin(t_simple_cmd *cmd_node, t_shell_data *shell_data)
 {
-    pid_t   last_pid;
-    pid_t   terminated_pid;
-    int     status;
-    int     last_status;
+	const char	*cmd_name;
 
-    if (!pid_list)
-        return (0);
-    last_pid = get_last_pid(pid_list);
-    last_status = 0;
-    // fprintf(stderr, "Debug: Last PID to monitor is %d\n", last_pid);
-    while ((terminated_pid = waitpid(-1, &status, 0)) > 0)
-    {
-        // fprintf(stderr, "Debug: Process %d terminated with status %d\n", terminated_pid, status);
-        if (terminated_pid == last_pid)
-        {
-            if (WIFEXITED(status))
-                last_status = WEXITSTATUS(status);
-            else if (WIFSIGNALED(status))
-                last_status = 128 + WTERMSIG(status);
-        }
-    }
-    return (last_status);
+	cmd_name = cmd_node->argv[0];
+	if (ft_strcmp(cmd_name, "cd") == 0 || ft_strcmp(cmd_name, "export") == 0
+		|| ft_strcmp(cmd_name, "unset") == 0 || ft_strcmp(cmd_name,
+			"exit") == 0)
+	{
+		return (exec_builtin(cmd_node->argv, &shell_data->env_list));
+	}
+	return (127); // Command not found (standard exit code)
+}
+
+static pid_t	get_last_pid(t_list *pid_list)
+{
+	if (!pid_list)
+		return (-1);
+	while (pid_list->next)
+		pid_list = pid_list->next;
+	return ((pid_t)(long)pid_list->content);
+}
+
+int	wait_for_children(t_list *pid_list)
+{
+	pid_t	last_pid;
+	pid_t	terminated_pid;
+	int		status;
+	int		last_status;
+
+	if (!pid_list)
+		return (0);
+	last_pid = get_last_pid(pid_list);
+	last_status = 0;
+	while ((terminated_pid = waitpid(-1, &status, 0)) > 0)
+	{
+		if (terminated_pid == last_pid)
+		{
+			if (WIFEXITED(status))
+				last_status = WEXITSTATUS(status);
+			else if (WIFSIGNALED(status))
+				last_status = 128 + WTERMSIG(status);
+		}
+	}
+	return (last_status);
 }
 
 /**
@@ -58,38 +110,31 @@ int wait_for_children(t_list *pid_list)
  * @param shell_data The main shell data structure.
  * @return The exit status of the last executed command.
  */
-int executor(t_ast_node *ast_root, t_shell_data *shell_data)
+int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
 {
-    t_list *pid_list;
-    int    status;
+	t_list	*pid_list;
+	int		status;
 
-    pid_list = NULL;
-    // Special case for built-ins that must affect the parent shell.
-    // if (ast_root->type == NODE_CMD && is_parent_builtin(ast_root->data.cmd_node))
-    // {
-    //     return (execute_parent_builtin(ast_root->data.cmd_node, shell_data));
-    // }
-    
-    // 1. Handle all heredocs before forking.
-    if (prepare_heredocs_ast(ast_root, shell_data) != 0)
-        return (1); // Interrupted by user (e.g., Ctrl+C in heredoc)
-
-    // 2. Recursively execute the AST. Check for immediate errors (e.g., fork failure).
-    status = execute_node(ast_root, shell_data, &pid_list);
-    if (status != 0) // An error occurred during setup/forking.
-    {
-        // Clean up any PIDs that might have been created before the error.
-        wait_for_children(pid_list); // Wait for any stray processes
-        ft_lstclear(&pid_list, NULL);
-        return (status); // Return the specific error code.
-    }
-    
-    // 3. Wait for all forked child processes to complete.
-    status = wait_for_children(pid_list);
-    
-    // 4. Clean up the PID list to prevent memory leaks.
-    ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
-    
-    // 5. Return the actual final status of the command pipeline.
-    return (status);
+	pid_list = NULL;
+	if (ast_root->type == NODE_CMD
+		&& is_parent_builtin(ast_root->data.cmd_node))
+	{
+		return (execute_parent_builtin(ast_root->data.cmd_node, shell_data));
+	}
+	if (prepare_heredocs_ast(ast_root, shell_data) != 0)
+		return (1); // Interrupted by user (e.g., Ctrl+C in heredoc)
+	status = execute_node(ast_root, shell_data, &pid_list);
+	if (status != 0) // An error occurred during setup/forking.
+	{
+		// Clean up any PIDs that might have been created before the error.
+		wait_for_children(pid_list); // Wait for any stray processes
+		ft_lstclear(&pid_list, NULL);
+		return (status); // Return the specific error code.
+	}
+	// 3. Wait for all forked child processes to complete.
+	status = wait_for_children(pid_list);
+	// 4. Clean up the PID list to prevent memory leaks.
+	ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
+	// 5. Return the actual final status of the command pipeline.
+	return (status);
 }

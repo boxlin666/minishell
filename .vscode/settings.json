@@ -8,6 +8,9 @@
         "minishell.h": "c",
         "parser.h": "c",
         "fcntl.h": "c",
-        "xwarp.h": "c"
+        "xwarp.h": "c",
+        "unistd.h": "c",
+        "limits.h": "c",
+        "stdlib.h": "c"
     }
 }
