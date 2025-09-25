@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/04/28 11:37:35 by helin             #+#    #+#             */
-/*   Updated: 2025/09/21 20:20:56 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/25 20:04:14 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,6 +60,7 @@ void				ft_putchar_fd(char c, int fd);
 void				ft_putstr_fd(char *s, int fd);
 void				ft_putendl_fd(char *s, int fd);
 void				ft_putnbr_fd(int n, int fd);
+void				ft_fprintf(int fd, const char *format, ...);
 
 typedef struct s_list
 {
