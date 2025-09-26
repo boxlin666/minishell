@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/23 19:39:03 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/26 20:29:41 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -142,6 +142,7 @@ void		delete_segment(void *content);
 
 //lexer.c
 t_list		*refine_token_list(char *cmd_line);
+int			check_for_illegal_token(t_list *token_list);
 
 //lexer_state.c
 int			lexer_main_loop(char *cmd_line, t_lexer *lexer);
