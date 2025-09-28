@@ -9,6 +9,7 @@ tmp/
 infile.txt
 outfile.txt
 .vscode/
+*.log
 # minishell files
 minishell
 *.tmp

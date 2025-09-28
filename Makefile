@@ -18,6 +18,9 @@ LIBS = -lreadline -L$(LIBFT_DIR) -lft
 UNIT_TEST_NAME = unit_test
 UNIT_TEST_SRC = $(shell find test/unit_test -name "*.c") testkit/testkit.c
 
+SYSTEM_TEST_NAME = system_test
+SYSTEM_TEST_SRC = $(shell find test/system_test -name "*.c") testkit/testkit.c
+
 LEX_TEST_NAME = lexer_test
 LEX_SRCS = $(shell find src/lexer -name "*.c") ./test/lexer_test/lexer_test.c
 
@@ -40,14 +43,18 @@ clean:
 	$(MAKE) -C $(LIBFT_DIR) clean
 
 fclean: clean
-	rm -f $(NAME)
+	rm -f $(NAME) $(UNIT_TEST_NAME) $(SYSTEM_TEST_NAME)
 	$(MAKE) -C $(LIBFT_DIR) fclean
 	@rm -rf ./test/lexer_test/valgrind*
 
-test: $(LIBFT_A)
+unit_test: $(LIBFT_A)
 	$(CC) $(CFLAGS) -o $(UNIT_TEST_NAME) $(UNIT_TEST_SRC) $(SRCS) $(LIBS)
 	@TK_RUN=1 TK_VERBOSE=1 ./$(UNIT_TEST_NAME)
 	rm -f ./$(UNIT_TEST_NAME)
+
+system_test: $(LIBFT_A)
+	$(CC) $(CFLAGS) -o $(SYSTEM_TEST_NAME) $(SYSTEM_TEST_SRC) $(SRCS) $(LIBS)
+	@TK_RUN=1 TK_VERBOSE=1 ./$(SYSTEM_TEST_NAME)
 
 valgrind_lexer_test:
 	@echo "=======Running Valgrind on Lexer Test Runner...======="

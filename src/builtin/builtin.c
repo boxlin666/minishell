@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:03:33 by helin             #+#    #+#             */
-/*   Updated: 2025/08/12 18:13:37 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/27 20:04:04 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ int is_builtin(const char *cmd)
     return (0);
 }
 
-int exec_builtin(char **argv, t_env **env_list)
+int exec_builtin(char **argv, t_shell_data *shell_data)
 {
     size_t i;
 
@@ -48,7 +48,7 @@ int exec_builtin(char **argv, t_env **env_list)
     for (i = 0; i < g_builtin_count; i++)
     {
         if (ft_strcmp(argv[0], g_builtins[i].name) == 0)
-            return (g_builtins[i].func(argv, env_list));
+            return (g_builtins[i].func(argv, shell_data));
     }
     return (1);
 }

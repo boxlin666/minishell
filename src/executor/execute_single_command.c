@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/09/20 19:49:38 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/27 20:09:53 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,7 @@ int execute_simple_command(t_simple_cmd *cmd, t_shell_data *shell_data, t_list *
         if (is_builtin(cmd->argv[0]))
         {
             // Execute built-in (like echo, pwd in a pipeline) and exit with its status.
-            exit(exec_builtin(cmd->argv, &shell_data->env_list));
+            exit(exec_builtin(cmd->argv, shell_data));
         }
         else
         {

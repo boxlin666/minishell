@@ -6,19 +6,19 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 17:56:31 by helin             #+#    #+#             */
-/*   Updated: 2025/08/16 15:07:49 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/27 20:05:08 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "builtin.h"
 #include "stdio.h"
 
-int	builtin_env(char **argv, t_env **env_list)
+int	builtin_env(char **argv, t_shell_data *shell_data)
 {
     t_env *cur;
 
     (void)argv;
-    cur = *env_list;
+    cur = shell_data->env_list;
     while (cur)
     {
         if (cur->value)

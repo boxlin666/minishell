@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:15:15 by helin             #+#    #+#             */
-/*   Updated: 2025/09/24 21:50:10 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/27 20:04:51 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,12 +49,12 @@ static bool	is_n_flag(const char *str)
  * to standard output, separated by spaces, followed by a newline.
  * It supports the -n option to suppress the trailing newline.
  */
-int	builtin_echo(char **argv, t_env **env_list)
+int	builtin_echo(char **argv, t_shell_data *shell_data)
 {
 	int		i;
 	bool	has_n_flag;
 
-	(void)env_list;
+	(void)shell_data;
 	i = 1;
 	has_n_flag = false;
 	while (argv[i] && is_n_flag(argv[i]))

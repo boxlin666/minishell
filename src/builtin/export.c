@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:23:41 by helin             #+#    #+#             */
-/*   Updated: 2025/08/17 17:27:46 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/27 20:08:04 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,14 +16,14 @@
 #include "xwarp.h"
 #include "utils.h"
 
-int	builtin_export(char **argv, t_env **env_list)
+int	builtin_export(char **argv, t_shell_data *shell_data)
 {
     int i = 1;
     int exit_status = 0;
 
     if(argv[i] == NULL)
     {
-        env_print_sorted(*env_list);
+        env_print_sorted(shell_data->env_list);
         return 0;
     }
 
@@ -51,7 +51,7 @@ int	builtin_export(char **argv, t_env **env_list)
         }
         else
         {
-            t_env *existing_var = env_get(*env_list, key);
+            t_env *existing_var = env_get(shell_data->env_list, key);
             if (existing_var)
             {
                 if(value)
@@ -63,7 +63,7 @@ int	builtin_export(char **argv, t_env **env_list)
             }
             else
             {
-                env_add_back(env_list, key, value);
+                env_add_back(&shell_data->env_list, key, value);
             }
         }
         if(eq_ptr) *eq_ptr = '=';

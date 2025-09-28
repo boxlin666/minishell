@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/09/25 20:36:59 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/27 20:07:00 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,31 +43,6 @@ int	is_parent_builtin(t_simple_cmd *cmd_node)
 		i++;
 	}
 	return (0);
-}
-
-/**
- * @brief Executes a parent-level builtin command.
- *
- * This function acts as a dispatcher. It identifies which builtin to run based
- * on the command name and calls the corresponding implementation function
- * (e.g., ft_cd, ft_export).
- *
- * @param cmd_node The command node containing the arguments.
- * @param shell_data A pointer to the shell's state data.
- * @return Returns the exit code of the executed builtin command.
- */
-int	execute_parent_builtin(t_simple_cmd *cmd_node, t_shell_data *shell_data)
-{
-	const char	*cmd_name;
-
-	cmd_name = cmd_node->argv[0];
-	if (ft_strcmp(cmd_name, "cd") == 0 || ft_strcmp(cmd_name, "export") == 0
-		|| ft_strcmp(cmd_name, "unset") == 0 || ft_strcmp(cmd_name,
-			"exit") == 0)
-	{
-		return (exec_builtin(cmd_node->argv, &shell_data->env_list));
-	}
-	return (127); // Command not found (standard exit code)
 }
 
 static pid_t	get_last_pid(t_list *pid_list)
@@ -118,9 +93,7 @@ int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
 	pid_list = NULL;
 	if (ast_root->type == NODE_CMD
 		&& is_parent_builtin(ast_root->data.cmd_node))
-	{
-		return (execute_parent_builtin(ast_root->data.cmd_node, shell_data));
-	}
+		return (exec_builtin(ast_root->data.cmd_node->argv, shell_data));
 	if (prepare_heredocs_ast(ast_root, shell_data) != 0)
 		return (1); // Interrupted by user (e.g., Ctrl+C in heredoc)
 	status = execute_node(ast_root, shell_data, &pid_list);
