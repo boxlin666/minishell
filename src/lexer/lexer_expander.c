@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 22:08:37 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/23 19:43:57 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/26 20:31:09 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -139,6 +139,8 @@ t_list	*expand_token_list(t_list *token_list, int exit_code)
 	int			prev_heredoc;
 
 	head_token_list = token_list;
+	if (check_for_illegal_token(token_list))
+		return (ft_lstclear(&head_token_list, delete_token), NULL);
 	prev_heredoc = 0;
 	while (token_list)
 	{
