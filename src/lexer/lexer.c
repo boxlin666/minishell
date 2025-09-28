@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:41:15 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/10 23:46:55 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/09/26 21:59:01 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,8 @@ int	finalize_token_list(t_lexer *lexer)
 	t_list	*list;
 
 	if (lexer->state != NORMAL)
-		return (clean_up_lexer(lexer, "Unclosed quote\n"), 0);
+		return (clean_up_lexer
+			(lexer, "Syntax error: Unterminated quoted string\n"), 0);
 	if (!add_token_node(lexer, WORD))
 		return (0);
 	eof_token = create_token_node("");
@@ -95,4 +96,42 @@ t_list	*refine_token_list(char *cmd_line)
 		current_token_node = current_token_node->next;
 	}
 	return (token_list_head);
+}
+
+int	check_illegal_meta_char(t_segment *seg_node)
+{
+	if (ft_strchr(seg_node->content, '&')
+		&& (seg_node->seg_type == D_QUOTED_VAR
+			|| seg_node->seg_type == LITERAL
+			|| seg_node->seg_type == VAR_EXPANSION))
+		return (ft_putstr_fd("syntax error near unexpected token '&'\n", 2), 1);
+	if (ft_strchr(seg_node->content, ';')
+		&& (seg_node->seg_type == D_QUOTED_VAR
+			|| seg_node->seg_type == LITERAL
+			|| seg_node->seg_type == VAR_EXPANSION))
+		return (ft_putstr_fd("syntax error near unexpected token ';'\n", 2), 1);
+	return (0);
+}
+
+/** check for illegal meta-character inside token like "&" ";" */
+int	check_for_illegal_token(t_list *token_list)
+{
+	t_token		*current_token;
+	t_list		*current_segment;
+	t_segment	*seg_node;
+
+	while (token_list)
+	{
+		current_token = (t_token *)token_list->content;
+		current_segment = current_token->segments;
+		while (current_segment)
+		{
+			seg_node = (t_segment *)current_segment->content;
+			if (check_illegal_meta_char(seg_node))
+				return (1);
+			current_segment = current_segment->next;
+		}
+		token_list = token_list->next;
+	}
+	return (0);
 }
