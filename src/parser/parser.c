@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/09/24 21:43:46 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/29 16:32:59 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,11 +101,27 @@ static char **convert_list_to_argv(t_list *argv_list)
     return (argv);
 }
 
+static bool is_redirection(t_token_type type)
+{
+    return (type == REDIR_IN || type == REDIR_OUT || type == REDIR_APPEND || type == HEREDOC);
+}
 /*
 ** =============================================================================
 ** The corrected parse_simple_command function
 ** =============================================================================
 */
+static t_redir_type convert_token_type_to_redir_type(t_token_type type)
+{
+    if (type == REDIR_IN)
+        return (REDIR_INPUT);
+    else if (type == REDIR_OUT)
+        return (REDIR_OUTPUT);
+    else if (type == REDIR_APPEND)
+        return (_REDIR_APPEND);
+    else if (type == HEREDOC)
+        return (REDIR_HEREDOC);
+    return (REDIR_NONE); // Should not happen
+}
 
 static t_ast_node *parse_simple_command(t_list **tokens)
 {
@@ -129,7 +145,33 @@ static t_ast_node *parse_simple_command(t_list **tokens)
             char *content = ((t_token *)(*tokens)->content)->result;
             ft_lstadd_back(&argv_list, ft_lstnew(content));
         }
-        // else if (is_redirection(peek_token_type(*tokens))) { ... }
+        else if (is_redirection(peek_token_type(*tokens)))
+        {
+            t_token_type redir_type = peek_token_type(*tokens);
+            consume_token(tokens); // Consume the redirection token
+            if (!*tokens || peek_token_type(*tokens) != WORD)
+            {
+                // Syntax error: redirection must be followed by a target word.
+                ft_fprintf(2,  "minishell: syntax error near unexpected token\n");
+                free(cmd);
+                ft_lstclear(&argv_list, NULL); // Clear the list wrapper, not the content
+                // to check memory leak
+                return (NULL);
+            }
+            // to check malloc error
+            t_redir *redir = (t_redir *)malloc(sizeof(t_redir));
+            if (!redir)
+            {
+                free(cmd);
+                ft_lstclear(&argv_list, NULL); // Clear the list wrapper, not the content
+                return (NULL);
+            }
+            redir->type = convert_token_type_to_redir_type(redir_type);
+            redir->filename = ((t_token *)(*tokens)->content)->result;
+            redir->heredoc_fd = -1; // Will be set during execution if
+            redir->to_expand = false; // Simplification for now
+            ft_lstadd_back(&cmd->redirs, ft_lstnew(redir));
+        }
         consume_token(tokens);
     }
 
@@ -171,7 +213,7 @@ static t_ast_node *parse_unit(t_list **tokens)
         // Expect and consume the closing parenthesis ')'.
         if (peek_token_type(*tokens) != RPAREN)
         {
-            fprintf(stderr, "minishell: syntax error near unexpected token `)'\n");
+            ft_fprintf(2,  "minishell: syntax error near unexpected token `)'\n");
             return (NULL);
         }
         consume_token(tokens);

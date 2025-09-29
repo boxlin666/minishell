@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/09/27 20:07:00 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/29 17:10:07 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,8 @@
 #include "minishell.h"
 #include "stdio.h"
 #include "xwarp.h"
+#include <errno.h>
+#include <sys/types.h>
 
 /**
  * @brief Checks if a command is a builtin that must run in the parent process.
@@ -54,28 +56,58 @@ static pid_t	get_last_pid(t_list *pid_list)
 	return ((pid_t)(long)pid_list->content);
 }
 
-int	wait_for_children(t_list *pid_list)
+/**
+ * @brief Waits for all child processes to terminate and returns the status
+ * of the last command in the pipeline.
+ *
+ * This function robustly handles interruptions by signals (EINTR).
+ *
+ * @param pid_list A list containing the PIDs of all child processes.
+ * @return The exit status of the last command.
+ */
+int wait_for_children(t_list *pid_list)
 {
-	pid_t	last_pid;
-	pid_t	terminated_pid;
-	int		status;
-	int		last_status;
+    pid_t   last_pid;
+    pid_t   terminated_pid;
+    int     status;
+    int     last_status;
 
-	if (!pid_list)
-		return (0);
-	last_pid = get_last_pid(pid_list);
-	last_status = 0;
-	while ((terminated_pid = waitpid(-1, &status, 0)) > 0)
-	{
-		if (terminated_pid == last_pid)
-		{
-			if (WIFEXITED(status))
-				last_status = WEXITSTATUS(status);
-			else if (WIFSIGNALED(status))
-				last_status = 128 + WTERMSIG(status);
-		}
-	}
-	return (last_status);
+    if (!pid_list)
+        return (0);
+    last_pid = get_last_pid(pid_list);
+    last_status = 0;
+    // The main loop to reap all child processes.
+    while (1)
+    {
+        // Wait for any child process.
+        terminated_pid = waitpid(-1, &status, 0);
+
+        // Condition 1: An error occurred.
+        if (terminated_pid == -1)
+        {
+            // If the error was an interruption by a signal, just continue waiting.
+            if (errno == EINTR)
+                continue;
+            // For any other error (e.g., ECHILD - no more children), break the loop.
+            break;
+        }
+
+        // Condition 2: This is the same as `terminated_pid <= 0`, but clearer.
+        // waitpid returns 0 if WNOHANG is used, but here it means no children left.
+        if (terminated_pid == 0)
+            break;
+
+        // If the terminated process is the last one in the pipeline,
+        // we extract its status code.
+        if (terminated_pid == last_pid)
+        {
+            if (WIFEXITED(status))
+                last_status = WEXITSTATUS(status);
+            else if (WIFSIGNALED(status))
+                last_status = 128 + WTERMSIG(status);
+        }
+    }
+    return (last_status);
 }
 
 /**
