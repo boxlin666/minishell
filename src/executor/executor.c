@@ -3,7 +3,7 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
 /*   Updated: 2025/09/29 17:10:07 by helin            ###   ########.fr       */
@@ -123,6 +123,8 @@ int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
 	int		status;
 
 	pid_list = NULL;
+	signal(SIGINT, SIG_IGN);
+    signal(SIGQUIT, SIG_IGN);
 	if (ast_root->type == NODE_CMD
 		&& is_parent_builtin(ast_root->data.cmd_node))
 		return (exec_builtin(ast_root->data.cmd_node->argv, shell_data));
@@ -141,5 +143,6 @@ int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
 	// 4. Clean up the PID list to prevent memory leaks.
 	ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
 	// 5. Return the actual final status of the command pipeline.
+	setup_sigaction_struct();	
 	return (status);
 }

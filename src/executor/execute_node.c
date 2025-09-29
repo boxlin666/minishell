@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_node.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/09/24 20:00:25 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/29 14:35:19 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,8 @@ int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
     int pipe_fd[2];
     pid_t pid1, pid2;
 
+    signal(SIGINT, SIG_IGN);
+    signal(SIGQUIT, SIG_IGN);
     status = 0;
     if (!node)
         return (status);
@@ -38,6 +40,8 @@ int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
         pid1 = xfork();
         if (pid1 == 0)
         {
+            signal(SIGINT, SIG_DFL);
+            signal(SIGQUIT, SIG_DFL);
             xclose(pipe_fd[0]);
             xdup2(pipe_fd[1], STDOUT_FILENO);
             xclose(pipe_fd[1]);
@@ -46,6 +50,8 @@ int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
         pid2 = xfork();
         if (pid2 == 0) // Right child of pipe
         {
+            signal(SIGINT, SIG_DFL);
+            signal(SIGQUIT, SIG_DFL);
             xclose(pipe_fd[1]);
             xdup2(pipe_fd[0], STDIN_FILENO);
             xclose(pipe_fd[0]);
