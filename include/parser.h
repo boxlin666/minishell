@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/09/20 19:30:32 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/29 16:26:10 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,28 +19,33 @@
 
 /**
  * @enum e_redir_type
- * @brief the type of redirection
+ * @brief Defines the type of I/O redirection.
+ * This enum represents the static information parsed from the command line.
  */
 typedef enum e_redir_type
 {
-	REDIR_NONE,    /**< no redirection */
-	REDIR_INPUT,   /**< input redirection < */
-	REDIR_OUTPUT,  /**< output redirection > */
-	REDIR_HEREDOC, /**< heredoc << */
-	_REDIR_APPEND   /**< append redirection >> */
+	REDIR_NONE,    /**< Should not be used in a list, signifies no redirection. */
+	REDIR_INPUT,   /**< Input redirection: < */
+	REDIR_OUTPUT,  /**< Output redirection (truncate): > */
+	REDIR_HEREDOC, /**< Here-document: << */
+	_REDIR_APPEND   /**< Output redirection (append): >> */
 }	t_redir_type;
 
 /**
  * @struct s_redir
- * @brief the node of redirection I/O 
+ * @brief  Represents a single I/O redirection.
+ * This struct is intended to be stored as the `content` of a t_list node.
  */
 typedef struct s_redir
 {
-	char			*target;    /**< heredoc delimiter */
-	t_redir_type	type;       /**< the type of redirection */
-	int				heredoc_fd; /**< the pipe of heredoc */
-	bool			to_expand;     /**< heredoc to expand variable or not */
-	struct s_redir	*next;      /**< next redirection */
+	char			*filename;    /**< For <, >, >>: the file path.
+	                               * For <<: the delimiter string. */
+	t_redir_type	type;         /**< The type of redirection from e_redir_type. */
+	int				heredoc_fd;   /**< EXECUTION-TIME data: The read-end fd of the
+	                               * pipe used for the here-document. Is -1 until
+	                               * the heredoc is processed by the executor. */
+	bool			to_expand;    /**< For <<: true if the delimiter was not quoted,
+	                               * meaning variables inside should be expanded. */
 }	t_redir;
 
 /**
@@ -50,7 +55,7 @@ typedef struct s_redir
 typedef struct s_simple_cmd
 {
 	char **argv;
-	t_redir *redirs;
+	t_list *redirs;
 
 	char *path;
 	pid_t pid;
