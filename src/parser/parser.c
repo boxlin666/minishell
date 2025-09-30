@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/09/29 16:32:59 by helin            ###   ########.fr       */
+/*   Updated: 2025/09/30 18:29:48 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,23 @@ static t_token_type peek_token_type(t_list *tokens)
         return (TOKEN_EOF);
     return (((t_token *)tokens->content)->type);
 }
+
+static  void    *parser_error(t_list *tokens)
+{
+    t_token *token_struct;
+ 
+    ft_fprintf(2, "minishell: syntax error near unexpected token '");
+    if (!tokens || peek_token_type(tokens) == TOKEN_EOF) 
+        ft_fprintf(2, "newline");
+    else
+    {
+        token_struct = (t_token *)(tokens->content);
+        ft_fprintf(2, "%s", token_struct->result);
+    }
+    ft_fprintf(2, "'\n");
+    return (NULL);
+}
+
 
 static void consume_token(t_list **tokens)
 {
@@ -43,27 +60,6 @@ static t_ast_node *create_binary_op_node(t_node_type type, t_ast_node *left, t_a
     return (node);
 }
 
-/*
-** =============================================================================
-** Helper function to convert a t_list of strings into a char **argv array.
-** This is a common utility needed for execve.
-** =============================================================================
-*/
-
-// A helper to count elements in a list. Needed for malloc.
-static int count_list_size(t_list *lst)
-{
-    int count;
-
-    count = 0;
-    while (lst)
-    {
-        count++;
-        lst = lst->next;
-    }
-    return (count);
-}
-
 // Converts the t_list to a NULL-terminated char**.
 static char **convert_list_to_argv(t_list *argv_list)
 {
@@ -72,7 +68,7 @@ static char **convert_list_to_argv(t_list *argv_list)
     int     size;
     int     i;
 
-    size = count_list_size(argv_list);
+    size = ft_lstsize(argv_list);
     // Allocate memory for the array of pointers + 1 for the NULL terminator.
     argv = (char **)malloc(sizeof(char *) * (size + 1));
     if (!argv)
@@ -151,12 +147,11 @@ static t_ast_node *parse_simple_command(t_list **tokens)
             consume_token(tokens); // Consume the redirection token
             if (!*tokens || peek_token_type(*tokens) != WORD)
             {
-                // Syntax error: redirection must be followed by a target word.
-                ft_fprintf(2,  "minishell: syntax error near unexpected token\n");
                 free(cmd);
                 ft_lstclear(&argv_list, NULL); // Clear the list wrapper, not the content
                 // to check memory leak
-                return (NULL);
+                //return (NULL);
+                return (parser_error(*tokens));
             }
             // to check malloc error
             t_redir *redir = (t_redir *)malloc(sizeof(t_redir));
@@ -174,7 +169,8 @@ static t_ast_node *parse_simple_command(t_list **tokens)
         }
         consume_token(tokens);
     }
-
+    if (!argv_list)
+        return (NULL);
     // THE FIX: After the loop, convert the temporary list to the final argv array.
     if (argv_list)
     {
@@ -212,9 +208,9 @@ static t_ast_node *parse_unit(t_list **tokens)
 
         // Expect and consume the closing parenthesis ')'.
         if (peek_token_type(*tokens) != RPAREN)
-        {
-            ft_fprintf(2,  "minishell: syntax error near unexpected token `)'\n");
-            return (NULL);
+        { 
+            return (parser_error(*tokens));
+            //return (NULL);
         }
         consume_token(tokens);
 
@@ -256,9 +252,8 @@ static t_ast_node *parse_pipeline(t_list **tokens)
         right_node = parse_unit(tokens);
         if (!right_node)
         {
-            // Syntax error: command missing after pipe.
             // free_ast(left_node);
-            return (NULL);
+            return (parser_error(*tokens));
         }
         // Create a new PIPE node, making the existing tree the left child.
         left_node = create_binary_op_node(NODE_PIPE, left_node, right_node);
@@ -289,17 +284,16 @@ static t_ast_node *parse_and_or(t_list **tokens)
             node_type = NODE_AND;
         else
             node_type = NODE_OR;
-        
-        // Consume the '&&' or '||' token.
+
         consume_token(tokens);
 
         // Parse the right-hand side, which is another pipeline.
         right_node = parse_pipeline(tokens);
         if (!right_node)
         {
-            // Syntax error: command missing after '&&' or '||'.
+            return (parser_error(*tokens));
             // free_ast(left_node);
-            return (NULL);
+            //return (NULL);
         }
         // Create a new AND/OR node, making the existing tree the left child.
         left_node = create_binary_op_node(node_type, left_node, right_node);
@@ -322,14 +316,16 @@ t_ast_node *build_ast(t_list *tokens)
         return (NULL);
 
     root = parse_and_or(&current);
-
+    if (root)
+    {
+       return (NULL);
+    }
     // After parsing, we should be at the end of the token list.
     // If not, there's a syntax error (e.g., an unexpected token).
     if (peek_token_type(current) != TOKEN_EOF && peek_token_type(current) != 0)
     {
-        fprintf(stderr, "Syntax error: unexpected token\n");
         // free_ast(root);
-        return (NULL);
+        return (parser_error(current)); 
     }
     return (root);
 }
