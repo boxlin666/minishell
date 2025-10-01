@@ -194,13 +194,21 @@ static t_ast_node *parse_simple_command(t_list **tokens)
  */
 static t_ast_node *parse_unit(t_list **tokens)
 {
-    t_ast_node *sub_ast; // Will hold the AST parsed inside the parentheses.
+    t_ast_node *sub_ast;// Will hold the AST parsed inside the parentheses.
+    t_token_type    next_token_type;
 
     if (peek_token_type(*tokens) == LPAREN)
     {
         // Consume the opening parenthesis '('.
         consume_token(tokens);
-
+        next_token_type = peek_token_type(*tokens);
+        if (next_token_type != LPAREN) 
+        {
+            if (next_token_type != WORD)
+            {
+                return (parser_error(*tokens));
+            }
+        }
         // Recursively call the top-level parser for the content inside.
         sub_ast = parse_and_or(tokens);
         if (!sub_ast)
@@ -281,11 +289,8 @@ static t_ast_node *parse_and_or(t_list **tokens)
     // First, parse the leftmost pipeline.
     left_node = parse_pipeline(tokens);
     if (!left_node)
-    { 
-        if (peek_token_type(*tokens) != TOKEN_EOF) 
-          return (parser_error(*tokens));
-        else
-            return (NULL);
+    {
+        return (NULL);
     }
     while (peek_token_type(*tokens) == AND_OP || peek_token_type(*tokens) == OR_OP)
     {
@@ -323,12 +328,16 @@ t_ast_node *build_ast(t_list *tokens)
 {
     t_list *current;
     t_ast_node *root;
+    t_token_type    first_token_type;
 
     current = tokens;
     if (!current || peek_token_type(current) == TOKEN_EOF)
         return (NULL);
+    first_token_type = peek_token_type(current);
+    if (first_token_type == PIPE || first_token_type == AND_OP || first_token_type == OR_OP || first_token_type == RPAREN)
+        return (parser_error(current));
     root = parse_and_or(&current);
-    print_ast(root);
+    //print_ast(root);
     if (!root)
     {
        return (NULL);
