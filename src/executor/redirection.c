@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 21:20:09 by helin             #+#    #+#             */
-/*   Updated: 2025/09/29 16:48:41 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/01 10:31:31 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ int setup_redirections(t_simple_cmd *cmd)
 			new_fd = redir->heredoc_fd; // Heredoc fd is pre-opened.
 		else if (redir->type == REDIR_OUTPUT)
 			new_fd = open(redir->filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-		else if (redir->type == REDIR_APPEND) // Corrected typo.
+		else if (redir->type == _REDIR_APPEND) // Corrected typo.
 			new_fd = open(redir->filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
 		
 		// 4. Robust error handling.

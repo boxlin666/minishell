@@ -247,13 +247,18 @@ static t_ast_node *parse_pipeline(t_list **tokens)
     {
         // Consume the '|' token.
         consume_token(tokens);
-
+        t_token_type next_type = peek_token_type(*tokens);
+        if (next_type == PIPE || next_type == AND_OP || next_type == OR_OP || next_type == RPAREN || next_type == TOKEN_EOF)
+        {
+            // free_ast(left_node);
+            return (parser_error(*tokens)); // Report the error and stop.
+        } 
         // Parse the right-hand side of the pipe.
         right_node = parse_unit(tokens);
         if (!right_node)
         {
-            // free_ast(left_node);
-            return (parser_error(*tokens));
+            //free_ast(left_node);
+            return (NULL);
         }
         // Create a new PIPE node, making the existing tree the left child.
         left_node = create_binary_op_node(NODE_PIPE, left_node, right_node);
@@ -276,8 +281,12 @@ static t_ast_node *parse_and_or(t_list **tokens)
     // First, parse the leftmost pipeline.
     left_node = parse_pipeline(tokens);
     if (!left_node)
-        return (NULL);
-
+    { 
+        if (peek_token_type(*tokens) != TOKEN_EOF) 
+          return (parser_error(*tokens));
+        else
+            return (NULL);
+    }
     while (peek_token_type(*tokens) == AND_OP || peek_token_type(*tokens) == OR_OP)
     {
         if (peek_token_type(*tokens) == AND_OP)
@@ -286,14 +295,18 @@ static t_ast_node *parse_and_or(t_list **tokens)
             node_type = NODE_OR;
 
         consume_token(tokens);
-
+        t_token_type next_type = peek_token_type(*tokens);
+        if (next_type == PIPE || next_type == AND_OP || next_type == OR_OP || next_type == RPAREN || next_type == TOKEN_EOF)
+        {
+            // free_ast(left_node);
+            return (parser_error(*tokens)); // Report the error and stop.
+        }
         // Parse the right-hand side, which is another pipeline.
         right_node = parse_pipeline(tokens);
         if (!right_node)
         {
-            return (parser_error(*tokens));
-            // free_ast(left_node);
-            //return (NULL);
+            //free_ast(left_node);
+            return (NULL);
         }
         // Create a new AND/OR node, making the existing tree the left child.
         left_node = create_binary_op_node(node_type, left_node, right_node);
@@ -312,17 +325,17 @@ t_ast_node *build_ast(t_list *tokens)
     t_ast_node *root;
 
     current = tokens;
-    if (!current)
+    if (!current || peek_token_type(current) == TOKEN_EOF)
         return (NULL);
-
     root = parse_and_or(&current);
-    if (root)
+    print_ast(root);
+    if (!root)
     {
        return (NULL);
     }
     // After parsing, we should be at the end of the token list.
     // If not, there's a syntax error (e.g., an unexpected token).
-    if (peek_token_type(current) != TOKEN_EOF && peek_token_type(current) != 0)
+    if (peek_token_type(current) != TOKEN_EOF)
     {
         // free_ast(root);
         return (parser_error(current)); 
