@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/09/30 18:29:48 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/02 17:41:23 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,67 @@
 
 static t_ast_node *parse_pipeline(t_list **tokens);
 static t_ast_node *parse_and_or(t_list **tokens);
+
+void    delete_redirection(void *content)
+{
+    t_redir *redir;
+
+    redir = (t_redir *)content;
+    if (!redir)
+        return;
+    if (redir->filename)
+        free(redir->filename);
+    free(redir);
+}
+
+void	free_list_nodes_only(t_list **lst)
+{
+    t_list  *cur;
+	t_list	*tmp;
+
+	if (!lst || !*lst)
+		return ;
+    cur = *lst;
+	while (cur)
+	{
+        tmp = cur->next;
+        free(cur);
+        cur = tmp;
+	}
+	*lst = NULL;
+}
+
+void    free_simple_cmd(t_simple_cmd *cmd_node)
+{
+    int i;
+
+    i = 0;
+    while (cmd_node->argv[i])
+    {
+        free(cmd_node->argv[i]);
+        i++;
+    }
+    free(cmd_node->argv);
+    ft_lstclear(&cmd_node->redirs, delete_redirection);
+    free(cmd_node);
+}
+
+void    free_ast(t_ast_node *root)
+{
+    if (!root)
+        return ;
+    if (root->type == NODE_CMD)
+    {
+        free_simple_cmd(root->data.cmd_node);
+    }
+    else
+    {
+        free_ast(root->data.binary_op.left);
+        free_ast(root->data.binary_op.right);
+    }
+    free(root);
+}
+
 
 static t_token_type peek_token_type(t_list *tokens)
 {
@@ -125,7 +186,7 @@ static t_ast_node *parse_simple_command(t_list **tokens)
     t_ast_node   *node;
     t_list       *argv_list; // Temporary list to build argv
 
-    cmd = (t_simple_cmd *)calloc(1, sizeof(t_simple_cmd));
+    cmd = (t_simple_cmd *)ft_calloc(1, sizeof(t_simple_cmd));
     if (!cmd)
         return (NULL);
     argv_list = NULL;
@@ -147,8 +208,9 @@ static t_ast_node *parse_simple_command(t_list **tokens)
             consume_token(tokens); // Consume the redirection token
             if (!*tokens || peek_token_type(*tokens) != WORD)
             {
+                ft_lstclear(&cmd->redirs, delete_redirection); 
                 free(cmd);
-                ft_lstclear(&argv_list, NULL); // Clear the list wrapper, not the content
+                free_list_nodes_only(&argv_list);
                 // to check memory leak
                 //return (NULL);
                 return (parser_error(*tokens));
@@ -157,12 +219,12 @@ static t_ast_node *parse_simple_command(t_list **tokens)
             t_redir *redir = (t_redir *)malloc(sizeof(t_redir));
             if (!redir)
             {
-                free(cmd);
-                ft_lstclear(&argv_list, NULL); // Clear the list wrapper, not the content
+                free(cmd); 
+                free_list_nodes_only(&argv_list); 
                 return (NULL);
             }
             redir->type = convert_token_type_to_redir_type(redir_type);
-            redir->filename = ((t_token *)(*tokens)->content)->result;
+            redir->filename = ft_strdup(((t_token *)(*tokens)->content)->result);
             redir->heredoc_fd = -1; // Will be set during execution if
             redir->to_expand = false; // Simplification for now
             ft_lstadd_back(&cmd->redirs, ft_lstnew(redir));
@@ -175,9 +237,8 @@ static t_ast_node *parse_simple_command(t_list **tokens)
     if (argv_list)
     {
         cmd->argv = convert_list_to_argv(argv_list);
-        ft_lstclear(&argv_list, NULL); // Clear the list wrapper, not the content.
+        free_list_nodes_only(&argv_list);
     }
-    
     node = (t_ast_node *)malloc(sizeof(t_ast_node));
     if (!node)
         return (NULL); // You should free 'cmd' here as well in a real project
@@ -217,8 +278,8 @@ static t_ast_node *parse_unit(t_list **tokens)
         // Expect and consume the closing parenthesis ')'.
         if (peek_token_type(*tokens) != RPAREN)
         { 
+            free_ast(sub_ast);
             return (parser_error(*tokens));
-            //return (NULL);
         }
         consume_token(tokens);
 
@@ -249,23 +310,22 @@ static t_ast_node *parse_pipeline(t_list **tokens)
     left_node = parse_unit(tokens);
     if (!left_node)
         return (NULL);
-
     // After parsing one unit, check if it's followed by a pipe.
     while (peek_token_type(*tokens) == PIPE)
     {
         // Consume the '|' token.
         consume_token(tokens);
         t_token_type next_type = peek_token_type(*tokens);
-        if (next_type == PIPE || next_type == AND_OP || next_type == OR_OP || next_type == RPAREN || next_type == TOKEN_EOF)
+        if (next_type == PIPE || next_type == AND_OP || next_type == OR_OP || next_type == RPAREN || next_type == TOKEN_EOF || next_type == REDIR_IN || next_type == REDIR_OUT || next_type == REDIR_APPEND || next_type == HEREDOC)
         {
-            // free_ast(left_node);
+            free_ast(left_node);
             return (parser_error(*tokens)); // Report the error and stop.
-        } 
+        }
         // Parse the right-hand side of the pipe.
         right_node = parse_unit(tokens);
         if (!right_node)
         {
-            //free_ast(left_node);
+            free_ast(left_node);
             return (NULL);
         }
         // Create a new PIPE node, making the existing tree the left child.
@@ -303,14 +363,14 @@ static t_ast_node *parse_and_or(t_list **tokens)
         t_token_type next_type = peek_token_type(*tokens);
         if (next_type == PIPE || next_type == AND_OP || next_type == OR_OP || next_type == RPAREN || next_type == TOKEN_EOF)
         {
-            // free_ast(left_node);
+            free_ast(left_node);
             return (parser_error(*tokens)); // Report the error and stop.
         }
         // Parse the right-hand side, which is another pipeline.
         right_node = parse_pipeline(tokens);
         if (!right_node)
         {
-            //free_ast(left_node);
+            free_ast(left_node);
             return (NULL);
         }
         // Create a new AND/OR node, making the existing tree the left child.
@@ -339,14 +399,12 @@ t_ast_node *build_ast(t_list *tokens)
     root = parse_and_or(&current);
     //print_ast(root);
     if (!root)
-    {
        return (NULL);
-    }
     // After parsing, we should be at the end of the token list.
     // If not, there's a syntax error (e.g., an unexpected token).
     if (peek_token_type(current) != TOKEN_EOF)
     {
-        // free_ast(root);
+        free_ast(root);
         return (parser_error(current)); 
     }
     return (root);

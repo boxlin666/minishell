@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/09/29 16:26:10 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/02 12:57:35 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,7 +89,7 @@ typedef struct s_ast_node
 
 //parser.c
 t_ast_node	*build_ast(t_list *tokens);
-void  print_ast(t_ast_node *root);
-
+void	print_ast(t_ast_node *root);
+void	free_ast(t_ast_node *root);
 
 #endif

@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/23 18:42:52 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/02 16:49:25 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,7 @@ void	lexer_test(int argc, char **argv)
 		head2 = expand_token_list(head, 0);
 		if (!head2)
 			return ;
-		print_token_list(head2);
+		//print_token_list(head2);
 		ft_lstclear(&head2, delete_token);
 	}
 }
