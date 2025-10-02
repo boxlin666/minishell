@@ -6,11 +6,13 @@ objs
 
 # temporary files
 tmp/
-infile.txt
-outfile.txt
+infile
+outfile
 .vscode/
 *.log
+no*
 # minishell files
 minishell
 *.tmp
 heredoc_*
+minishell_tester/
