@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/09/27 20:09:53 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/02 08:47:07 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,20 +41,7 @@ int execute_simple_command(t_simple_cmd *cmd, t_shell_data *shell_data, t_list *
     if (pid == 0)
     {
         // --- Child Process ---
-        // This process will be replaced by the new command via execve,
-        // or it will exit after running a built-in.
-        if (is_builtin(cmd->argv[0]))
-        {
-            // Execute built-in (like echo, pwd in a pipeline) and exit with its status.
-            exit(exec_builtin(cmd->argv, shell_data));
-        }
-        else
-        {
-            // For external commands, this routine handles path finding,
-            // redirections, and finally calls execve.
-            // child_routine should not return on success; it exits on failure.
-            child_routine(cmd, shell_data);
-        }
+        child_routine(cmd, shell_data);
     }
     
     // --- Parent Process ---

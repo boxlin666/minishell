@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:23:41 by helin             #+#    #+#             */
-/*   Updated: 2025/09/27 20:08:04 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/02 00:05:57 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,7 @@ int	builtin_export(char **argv, t_shell_data *shell_data)
 
         if(!is_valid_identifier(key))
         {
-            perror("not a valid identifier");
+            printf("not a valid identifier");
             exit_status = 1;
         }
         else
