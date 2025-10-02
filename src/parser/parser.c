@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 17:41:23 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/02 19:25:46 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -192,7 +192,7 @@ static t_ast_node *parse_simple_command(t_list **tokens)
     argv_list = NULL;
     while (*tokens && peek_token_type(*tokens) != PIPE &&
            peek_token_type(*tokens) != AND_OP && peek_token_type(*tokens) != OR_OP &&
-           peek_token_type(*tokens) != RPAREN)
+           peek_token_type(*tokens) != LPAREN && peek_token_type(*tokens) != RPAREN)
     {
         // Here we handle WORDs. In a full shell, you'd also handle redirections.
         if (peek_token_type(*tokens) == WORD)
