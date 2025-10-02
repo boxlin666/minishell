@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/09/20 19:44:47 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/02 09:07:11 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,62 +15,105 @@
 #include "xwarp.h"
 #include "builtin.h"
 #include "utils.h"
+#include "errno.h"
+#include "libft.h"
+
+int     setup_redirections(t_simple_cmd *cmd);
+
 
 /**
- * @brief The routine that runs inside a forked child process.
- * It sets up I/O and executes the command. It must not return on success.
+ * @brief Handles errors after execve fails, prints a message, and exits.
+ * This function does not return.
+ * @param path The full path to the command that failed.
+ * @param argv The argument vector, argv[0] is the command name.
+ * @param envp The environment pointer array to be freed.
+ */
+static void	handle_exec_error(char *path, char **argv, char **envp)
+{
+	// Print a standardized error message to STDERR.
+	// Format: minishell: command_name: error_string
+	ft_fprintf(2, "minishell: %s: %s\n", argv[0], strerror(errno));
+	
+	// Free allocated resources before exiting.
+	free(path);
+	// free_string_array(envp); // You should have a function to free char**
+	(void)envp;
+	// Exit with the appropriate status code based on the error.
+	if (errno == ENOENT)
+	{
+		// ENOENT: No such file or directory.
+		// This can mean the command itself is not found, or a script
+		// interpreter is not found. The standard exit code is 127.
+		exit(CMD_NOT_FOUND);
+	}
+	if (errno == EACCES)
+	{
+		// EACCES: Permission denied.
+		// This usually means the file is not executable.
+		// The standard exit code is 126.
+		exit(CMD_NOT_EXECUTABLE);
+	}
+	
+	// For all other errors (e.g., ENOMEM), exit with a generic failure code.
+	exit(EXIT_FAILURE);
+}
+
+/**
+ * @brief Prepares environment and path, then attempts to execute the command.
+ * On failure, it calls the error handler, so it doesn't return on error either.
  * @param cmd The command to execute.
  * @param shell_data Shell data with environment variables.
  */
-void child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
+static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
 {
-    char    *path;
-    char    **envp;
+	char	*path;
+	char	**envp;
 
-    // In the child, first set up all I/O redirections.
-    if (setup_redirections(cmd) != 0)
-    {
-        // If redirection fails (e.g., file not found), exit the child.
-        // The error message should be printed inside setup_redirections.
-        exit(1);
-    }
-    // If the command is empty (e.g., just redirections "> out"), exit successfully.
-    if (cmd->argv == NULL || cmd->argv[0] == NULL)
-        exit(0);
+	// If there's no command (e.g., just redirections like "> out"),
+	// exit successfully.
+	if (cmd->argv == NULL || cmd->argv[0] == NULL)
+		exit(EXIT_SUCCESS);
 
-    // Find the full path of the command (e.g., /bin/ls).
-    path = find_cmd_path(cmd->argv[0], shell_data->env_list);
-    if (!path)
-    {
-        // If command is not found, print error to stderr and exit with code 127.
-        ft_putstr_fd("minishell: ", 2);
-        ft_putstr_fd(cmd->argv[0], 2);
-        ft_putstr_fd(": command not found\n", 2);
-        exit(127);
-    }
+	// Find the full path of the command (e.g., /bin/ls).
+	path = find_cmd_path(cmd->argv[0], shell_data->env_list);
+	if (!path)
+	{
+		// If path is not found, it's a clear "command not found" case.
+		ft_fprintf(2, "minishell: %s: command not found\n", cmd->argv[0]);
+		exit(CMD_NOT_FOUND);
+	}
 
-    // Convert env list to char** for execve.
-    envp = env_to_envp(shell_data->env_list);
-    if (!envp)
-    {
-        // If memory allocation fails, clean up and exit.
-        free(path);
-        perror("minishell: failed to allocate memory for environment");
-        exit(1);
-    }
+	// Convert our environment linked list to a char** for execve.
+	envp = env_to_envp(shell_data->env_list);
+	if (!envp)
+	{
+		// Handle memory allocation failure for the environment array.
+		free(path);
+		perror("minishell: envp allocation");
+		exit(EXIT_FAILURE);
+	}
 
-    // Execute the command. This will replace the child process image.
-    execve(path, cmd->argv, envp);
+	// Execute the command. This will replace the current process image.
+	// If it returns, an error has occurred.
+	execve(path, cmd->argv, envp);
+	
+	// If execve returns, it's always an error. Call the dedicated handler.
+	handle_exec_error(path, cmd->argv, envp);
+}
 
-    // If execve returns, it means an error occurred.
-    // This part is only reached if execve fails.
-    ft_putstr_fd("minishell: ", 2);
-    ft_putstr_fd(cmd->argv[0], 2);
-    ft_putstr_fd(": ", 2);
-    // Use perror to print a system error message (e.g., "Permission denied").
-    perror(NULL);
-    free(path);
-    free_split(envp); // Helper to free the whole array
-    // Exit with 126 if execve fails due to permissions/format issues.
-    exit(126);
+/**
+ * @brief The main routine that runs inside a forked child process.
+ * It sets up I/O and executes the command. Must not return on success.
+ * @param cmd The command to execute.
+ * @param shell_data Shell data with environment variables.
+ */
+void	child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
+{
+	// In the child, first set up all I/O redirections.
+	// If redirection fails (e.g., file cannot be opened), exit with failure.
+	if (setup_redirections(cmd) != 0)
+		exit(EXIT_FAILURE);
+
+	// Delegate the core logic of command execution to a helper function.
+	prepare_and_execute(cmd, shell_data);
 }

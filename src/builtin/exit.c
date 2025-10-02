@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/09/27 20:14:59 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/02 00:02:20 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,7 @@ int builtin_exit(char **argv, t_shell_data *shell_data)
         ft_putstr_fd("minishell: exit: ", STDERR_FILENO);
         ft_putstr_fd(argv[1], STDERR_FILENO);
         ft_putstr_fd(": numeric argument required\n", STDERR_FILENO);
-        exit(255);
+        exit(2);
     }
 
     // At this point, we know argv[1] is a valid number.
