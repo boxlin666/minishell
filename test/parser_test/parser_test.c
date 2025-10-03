@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/02 14:56:01 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/03 17:15:08 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 #include "parser.h"
 #include "minishell.h"
 
-void	print_segment_list(t_list *seg_list)
+/*void	print_segment_list(t_list *seg_list)
 {
 	t_segment	*segment;
 
@@ -40,15 +40,15 @@ void	print_segment_list(t_list *seg_list)
 		printf("\n");
 		seg_list = seg_list->next;
 	}
-}
+}*/
 
-void	print_token_list(t_list *list)
+/*void	print_token_list(t_list *list)
 {
 	t_token	*token;
 
 	while (list)
 	{
-		token = (t_token *)list->content;
+		token = (t_token *)list->content;*/
 		/*printf("token->content = |%s| ", token->content);
 		if (token->type == WORD)
 			printf("token->type = WORD");
@@ -75,13 +75,13 @@ void	print_token_list(t_list *list)
 		printf("\n");*/
 		//print_segment_list(token->segments);
 		//printf("====token->result = |%s|====\n\n", token->result);
-		printf("%s", token->result);
+		/*printf("%s", token->result);
 		if (list->next)
 			printf(" ");
 		list = list->next;
 	}
 	printf("\n");
-}
+}*/
 
 void	parser_test(int argc, char **argv)
 {

@@ -85,6 +85,8 @@ TESTS=(
     "echo (hello"
     "echo hello("
     "cat < \$EMPTY"
+    "cat | < infile wc"
+    "cat | <"
 )
 
 for i in "${!TESTS[@]}"; do
