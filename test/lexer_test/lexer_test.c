@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/03 14:09:55 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/03 15:14:36 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,7 +48,7 @@ void	print_token_list(t_list *list)
 	while (list)
 	{
 		token = (t_token *)list->content;
-		printf("token->content = |%s| ", token->content);
+		/*printf("token->content = |%s| ", token->content);
 		if (token->type == WORD)
 			printf("token->type = WORD");
 		else if (token->type == PIPE)
@@ -71,7 +71,7 @@ void	print_token_list(t_list *list)
 			printf("token->type = RPAREN");
 		else if (token->type == TOKEN_EOF)
 			printf("token->type = TOKEN_EOF");
-		printf("\n");
+		printf("\n");*/
 		//print_segment_list(token->segments);
 		//printf("====token->result = |%s|====\n\n", token->result);
 		printf("%s", token->result);
@@ -93,7 +93,7 @@ void	lexer_test(int argc, char **argv)
 		head2 = expand_token_list(head, 0);
 		if (!head2)
 			return ;
-		//print_token_list(head2);
+		print_token_list(head2);
 		ft_lstclear(&head2, delete_token);
 	}
 }
