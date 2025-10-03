@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 19:25:46 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/03 13:13:05 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,7 +101,6 @@ static  void    *parser_error(t_list *tokens)
     return (NULL);
 }
 
-
 static void consume_token(t_list **tokens)
 {
     if (tokens && *tokens)
@@ -180,6 +179,34 @@ static t_redir_type convert_token_type_to_redir_type(t_token_type type)
     return (REDIR_NONE); // Should not happen
 }
 
+int is_ambiguous_redirect(t_list *token)
+{
+    t_token *token_struct;
+    t_list  *seg_list;
+    t_segment   *seg_struct;
+
+    token_struct = (t_token *)token->content;
+    if (token_struct->type != WORD)
+        return (0);
+    seg_list = (t_list *)token_struct->segments;
+    seg_struct = (t_segment *)seg_list->content;
+    if (ft_lstsize(seg_list) == 1 && seg_struct->seg_type == VAR_EXPANSION && ft_strlen(token_struct->result) == 0)
+        return (1);
+    return (0);
+}
+
+void    print_ambiguous_redirect(t_list *token)
+{ 
+    t_token *token_struct;
+    t_list  *seg_list;
+    t_segment   *seg_struct;
+
+    token_struct = (t_token *)token->content;
+    seg_list = (t_list *)token_struct->segments;
+    seg_struct = (t_segment *)seg_list->content;
+    ft_fprintf(2, "minishell: %s ambiguous redirect\n", seg_struct->content);
+}
+
 static t_ast_node *parse_simple_command(t_list **tokens)
 {
     t_simple_cmd *cmd;
@@ -206,8 +233,16 @@ static t_ast_node *parse_simple_command(t_list **tokens)
         {
             t_token_type redir_type = peek_token_type(*tokens);
             consume_token(tokens); // Consume the redirection token
-            if (!*tokens || peek_token_type(*tokens) != WORD)
+            if (is_ambiguous_redirect(*tokens))
             {
+                ft_lstclear(&cmd->redirs, delete_redirection); 
+                free(cmd);
+                free_list_nodes_only(&argv_list);
+                print_ambiguous_redirect(*tokens);
+                return (NULL);
+            }
+            if (!*tokens || peek_token_type(*tokens) != WORD || is_ambiguous_redirect(*tokens))
+            { 
                 ft_lstclear(&cmd->redirs, delete_redirection); 
                 free(cmd);
                 free_list_nodes_only(&argv_list);
