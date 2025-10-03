@@ -84,6 +84,7 @@ TESTS=(
     "cat <<EOF"
     "echo (hello"
     "echo hello("
+    "cat < \$EMPTY"
 )
 
 for i in "${!TESTS[@]}"; do
