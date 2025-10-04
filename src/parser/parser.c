@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/03 19:51:45 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/04 20:20:10 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -185,6 +185,8 @@ int is_ambiguous_redirect(t_list *token)
     t_list  *seg_list;
     t_segment   *seg_struct;
 
+    if (!token)
+        return (0);
     token_struct = (t_token *)token->content;
     if (token_struct->type != WORD)
         return (0);
@@ -207,69 +209,123 @@ void    print_ambiguous_redirect(t_list *token)
     ft_fprintf(2, "minishell: %s ambiguous redirect\n", seg_struct->content);
 }
 
+bool    is_simple_cmd_start(t_list *tokens)
+{
+    t_token_type token_type;
+
+    if (!tokens)
+        return (false);
+    token_type = peek_token_type(tokens);
+    if (token_type != PIPE && token_type != AND_OP
+        && token_type != OR_OP && token_type != LPAREN
+        && token_type != RPAREN && token_type != TOKEN_EOF)
+        return (true);
+    return (false);
+}
+
+int     create_tmp_argv_list(t_list **tokens, t_list **argv_list)
+{
+    char    *content;
+    t_list  *new_argv;
+
+    if (!tokens || !*tokens)
+        return (0);
+    content = ((t_token *)(*tokens)->content)->result;
+    new_argv = ft_lstnew(content);
+    if (!new_argv)
+        return (0);
+    ft_lstadd_back(argv_list, new_argv);
+    consume_token(tokens);
+    return (1);
+}
+
+void    free_parsed_simple_cmd(t_simple_cmd *cmd, t_list *argv_list)
+{
+    ft_lstclear(&cmd->redirs, delete_redirection); 
+    free(cmd);
+    free_list_nodes_only(&argv_list);
+}
+
+bool    heredoc_body_to_expand(t_list *tokens)
+{
+    t_token *token_struct;
+    t_list  *seg_list;
+    t_segment   *seg_struct;
+
+    if (!tokens)
+        return (false);
+    token_struct = (t_token *)tokens->content;
+    if (token_struct->type != WORD)
+            return (false);
+    seg_list = (t_list *)token_struct->segments;
+    seg_struct = (t_segment *)seg_list->content; 
+    if (ft_lstsize(seg_list) == 1 && seg_struct->seg_type == LITERAL)
+        return (true);
+    return (false);
+}
+
+t_redir *create_redir_struct(t_list **tokens, t_simple_cmd *cmd, t_list *argv_list)
+{
+    t_redir *redir;
+    t_token_type    redir_type;
+
+    redir_type = peek_token_type(*tokens);
+    redir = (t_redir *)malloc(sizeof(t_redir));
+    if (!redir)
+        return (free_parsed_simple_cmd(cmd, argv_list), NULL);
+    redir->type = convert_token_type_to_redir_type(redir_type);
+    redir->filename = ft_strdup(((t_token *)(*tokens)->content)->result);
+    if (!redir->filename)
+        return (free(redir), free_parsed_simple_cmd(cmd, argv_list), NULL);
+    redir->heredoc_fd = -1;
+    redir->to_expand = heredoc_body_to_expand(*tokens); 
+    return (redir);
+}
+
+int add_redir_to_cmd(t_list **tokens, t_simple_cmd *cmd, t_list *argv_list)
+{
+    t_redir *redir;
+
+    consume_token(tokens);
+    if (!*tokens || peek_token_type(*tokens) != WORD || is_ambiguous_redirect(*tokens))
+    {
+        free_parsed_simple_cmd(cmd, argv_list);
+        if (is_ambiguous_redirect(*tokens))
+            return (print_ambiguous_redirect(*tokens), 0);
+        return (parser_error(*tokens), 0);
+    }
+    redir = create_redir_struct(tokens, cmd, argv_list);
+    if (!redir)
+        return (free_parsed_simple_cmd(cmd,argv_list), 0);
+    ft_lstadd_back(&cmd->redirs, ft_lstnew(redir));
+    consume_token(tokens);
+    return (1);
+}
+
 static t_ast_node *parse_simple_command(t_list **tokens)
 {
     t_simple_cmd *cmd;
     t_ast_node   *node;
     t_list       *argv_list; // Temporary list to build argv
-    t_redir *redir;
 
     cmd = (t_simple_cmd *)ft_calloc(1, sizeof(t_simple_cmd));
     if (!cmd)
         return (NULL);
     argv_list = NULL;
-    redir = NULL;
-    while (*tokens && peek_token_type(*tokens) != PIPE &&
-           peek_token_type(*tokens) != AND_OP && peek_token_type(*tokens) != OR_OP &&
-           peek_token_type(*tokens) != LPAREN && peek_token_type(*tokens) != RPAREN
-            && peek_token_type(*tokens) != TOKEN_EOF)
+    while (is_simple_cmd_start(*tokens))
     {
-        // Here we handle WORDs. In a full shell, you'd also handle redirections.
         if (peek_token_type(*tokens) == WORD)
         {
-            // THE FIX: Add the token's string content to our temporary list.
-            // We assume the token's content is a char*.
-            char *content = ((t_token *)(*tokens)->content)->result;
-            ft_lstadd_back(&argv_list, ft_lstnew(content));
+           if (!create_tmp_argv_list(tokens, &argv_list))
+                return (free_parsed_simple_cmd(cmd, argv_list), NULL);
         }
         else if (is_redirection(peek_token_type(*tokens)))
         {
-            t_token_type redir_type = peek_token_type(*tokens);
-            consume_token(tokens); // Consume the redirection token
-            if (is_ambiguous_redirect(*tokens))
-            {
-                ft_lstclear(&cmd->redirs, delete_redirection); 
-                free(cmd);
-                free_list_nodes_only(&argv_list);
-                print_ambiguous_redirect(*tokens);
+            if (!add_redir_to_cmd(tokens, cmd, argv_list))
                 return (NULL);
-            }
-            if (!*tokens || peek_token_type(*tokens) != WORD)
-            { 
-                ft_lstclear(&cmd->redirs, delete_redirection); 
-                free(cmd);
-                free_list_nodes_only(&argv_list);
-                // to check memory leak
-                //return (NULL);
-                return (parser_error(*tokens));
-            }
-            // to check malloc error
-            redir = (t_redir *)malloc(sizeof(t_redir));
-            if (!redir)
-            {
-                free(cmd); 
-                free_list_nodes_only(&argv_list); 
-                return (NULL);
-            }
-            redir->type = convert_token_type_to_redir_type(redir_type);
-            redir->filename = ft_strdup(((t_token *)(*tokens)->content)->result);
-            redir->heredoc_fd = -1; // Will be set during execution if
-            redir->to_expand = false; // Simplification for now
-            ft_lstadd_back(&cmd->redirs, ft_lstnew(redir));
         }
-        consume_token(tokens);
     }
-    if (!argv_list && !redir)
+    if (!argv_list && !cmd->redirs)
        return (NULL);
     // THE FIX: After the loop, convert the temporary list to the final argv array.
     if (argv_list)
