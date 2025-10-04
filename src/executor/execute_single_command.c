@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/04 14:51:31 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/04 18:50:33 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,9 +29,8 @@ int execute_simple_command(t_simple_cmd *cmd, t_shell_data *shell_data, t_list *
 
     // If the command is empty (e.g., just redirections like '> file'), 
     // the redirections are handled, but there's nothing to execute.
-    if (!cmd || !cmd->argv || !cmd->argv[0])
+    if (!cmd || !cmd->argv || !cmd->argv[0] )
         return (0); // SUCCESS
-    printf("%s", cmd->argv[0]);
     pid = fork();
     if (pid == -1)
     {

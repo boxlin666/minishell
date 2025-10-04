@@ -6,12 +6,13 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/03 14:29:16 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/04 19:37:54 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 #include "executor.h"
+#include "libft.h"
 #include <readline/history.h>
 #include <readline/readline.h>
 #include <stdio.h>
@@ -70,6 +71,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	if (is_empty_cmd_line(head))
 		return (0);
 	head2 = expand_token_list(head, g_exit_status);
+	// print_token_list(head2);
 	ast_root = build_ast(head2);
 	// print_ast(ast_root);
 	status = executor(ast_root, shell_data);
@@ -90,9 +92,22 @@ void	shell_loop(t_shell_data *shell_data)
 	
 	while (1)
 	{
-		line = read_input();
-		if (!line)
-			break ;
+		if(shell_data->is_interactive)
+			line = read_input();
+		else
+		{
+			char *raw_line;
+			raw_line = get_next_line(STDIN_FILENO);
+			if(raw_line)
+			{
+				line = ft_strtrim(raw_line, "\n");
+				free(raw_line);
+			}
+			else
+				line = NULL;
+		}
+		if(!line)
+			break;
 		g_exit_status = execute_command(line, shell_data);
 		free(line);
 	}

@@ -12,6 +12,7 @@
         "unistd.h": "c",
         "limits.h": "c",
         "stdlib.h": "c",
-        "lexer.h": "c"
+        "lexer.h": "c",
+        "readline.h": "c"
     }
 }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/09/29 13:24:47 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/04 18:32:43 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,32 +20,29 @@
 #include "utils.h"
 extern volatile sig_atomic_t g_exit_status;
 
-int	main(int argc, char **argv, char **envp)
+int main(int argc, char **argv, char **envp)
 {
-	char *line;
-	
-	// clear_shell();
-	t_shell_data shell_data;
-	shell_data.env_list = env_from_envp(envp);
-	// shell_data.is_interactive = isatty(STDIN_FILENO);
-	if (isatty(STDIN_FILENO))
-	{
-		shell_data.is_interactive = true;
-		setup_sigaction_struct();
-	}
-	else
-	{
-		shell_data.is_interactive = false;
-	}
-	if(argc > 2 && ft_strcmp(argv[1], "-c") == 0)
-	{
-		line = join_argv(argc, argv);
-		shell_data.is_interactive = false;
-		g_exit_status = execute_command(line, &shell_data);
-		free(line);
-		return (g_exit_status);
-	}
-	else
-		shell_loop(&shell_data);
-	return (g_exit_status);
+    t_shell_data    shell_data;
+    char            *line;
+
+    shell_data.env_list = env_from_envp(envp);
+
+    if (argc > 1 && ft_strcmp(argv[1], "-c") == 0)
+    {
+        shell_data.is_interactive = false;
+        if (argc == 2)
+        {
+            ft_fprintf(2, "minishell: -c: option requires an argument\n");
+            return (2);
+		}      
+        line = join_argv(argc, argv);
+        g_exit_status = execute_command(line, &shell_data);
+        free(line);
+        return (g_exit_status);
+    }
+    shell_data.is_interactive = isatty(STDIN_FILENO);
+    if (shell_data.is_interactive)
+        setup_sigaction_struct();
+    shell_loop(&shell_data);
+    return (g_exit_status);
 }
