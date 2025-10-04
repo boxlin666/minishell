@@ -97,6 +97,7 @@ world	coucou blabla"
     "echo \"\$EMPTY\""
     "echo \"\$?abc\""
     "echo \"abc\$?\""
+    "echo '$'$'$'$'$'"
 )
 
 for i in "${!TESTS[@]}"; do
