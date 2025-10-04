@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 22:38:45 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/03 14:29:16 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,6 +47,16 @@ char	*read_input(void)
 	return (line);
 }
 
+int	is_empty_cmd_line(t_list *head)
+{
+	t_token	*token_struct;
+
+	token_struct = (t_token *)head->content;
+	if (token_struct->type == TOKEN_EOF)
+		return (1);
+	return (0);
+}
+
 int execute_command(char *line, t_shell_data *shell_data)
 {
 	t_list		*head;
@@ -55,6 +65,10 @@ int execute_command(char *line, t_shell_data *shell_data)
 	int			status;
 
 	head = refine_token_list(line);
+	if (!head)
+		return (2);
+	if (is_empty_cmd_line(head))
+		return (0);
 	head2 = expand_token_list(head, g_exit_status);
 	ast_root = build_ast(head2);
 	// print_ast(ast_root);

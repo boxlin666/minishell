@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 17:41:23 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/03 19:51:45 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,8 +50,8 @@ void    free_simple_cmd(t_simple_cmd *cmd_node)
 {
     int i;
 
-    i = 0;
-    while (cmd_node->argv[i])
+    i = 0; 
+    while (cmd_node->argv && cmd_node->argv[i])
     {
         free(cmd_node->argv[i]);
         i++;
@@ -100,7 +100,6 @@ static  void    *parser_error(t_list *tokens)
     ft_fprintf(2, "'\n");
     return (NULL);
 }
-
 
 static void consume_token(t_list **tokens)
 {
@@ -180,19 +179,50 @@ static t_redir_type convert_token_type_to_redir_type(t_token_type type)
     return (REDIR_NONE); // Should not happen
 }
 
+int is_ambiguous_redirect(t_list *token)
+{
+    t_token *token_struct;
+    t_list  *seg_list;
+    t_segment   *seg_struct;
+
+    token_struct = (t_token *)token->content;
+    if (token_struct->type != WORD)
+        return (0);
+    seg_list = (t_list *)token_struct->segments;
+    seg_struct = (t_segment *)seg_list->content;
+    if (ft_lstsize(seg_list) == 1 && seg_struct->seg_type == VAR_EXPANSION && ft_strlen(token_struct->result) == 0)
+        return (1);
+    return (0);
+}
+
+void    print_ambiguous_redirect(t_list *token)
+{ 
+    t_token *token_struct;
+    t_list  *seg_list;
+    t_segment   *seg_struct;
+
+    token_struct = (t_token *)token->content;
+    seg_list = (t_list *)token_struct->segments;
+    seg_struct = (t_segment *)seg_list->content;
+    ft_fprintf(2, "minishell: %s ambiguous redirect\n", seg_struct->content);
+}
+
 static t_ast_node *parse_simple_command(t_list **tokens)
 {
     t_simple_cmd *cmd;
     t_ast_node   *node;
     t_list       *argv_list; // Temporary list to build argv
+    t_redir *redir;
 
     cmd = (t_simple_cmd *)ft_calloc(1, sizeof(t_simple_cmd));
     if (!cmd)
         return (NULL);
     argv_list = NULL;
+    redir = NULL;
     while (*tokens && peek_token_type(*tokens) != PIPE &&
            peek_token_type(*tokens) != AND_OP && peek_token_type(*tokens) != OR_OP &&
-           peek_token_type(*tokens) != RPAREN)
+           peek_token_type(*tokens) != LPAREN && peek_token_type(*tokens) != RPAREN
+            && peek_token_type(*tokens) != TOKEN_EOF)
     {
         // Here we handle WORDs. In a full shell, you'd also handle redirections.
         if (peek_token_type(*tokens) == WORD)
@@ -206,8 +236,16 @@ static t_ast_node *parse_simple_command(t_list **tokens)
         {
             t_token_type redir_type = peek_token_type(*tokens);
             consume_token(tokens); // Consume the redirection token
-            if (!*tokens || peek_token_type(*tokens) != WORD)
+            if (is_ambiguous_redirect(*tokens))
             {
+                ft_lstclear(&cmd->redirs, delete_redirection); 
+                free(cmd);
+                free_list_nodes_only(&argv_list);
+                print_ambiguous_redirect(*tokens);
+                return (NULL);
+            }
+            if (!*tokens || peek_token_type(*tokens) != WORD)
+            { 
                 ft_lstclear(&cmd->redirs, delete_redirection); 
                 free(cmd);
                 free_list_nodes_only(&argv_list);
@@ -216,7 +254,7 @@ static t_ast_node *parse_simple_command(t_list **tokens)
                 return (parser_error(*tokens));
             }
             // to check malloc error
-            t_redir *redir = (t_redir *)malloc(sizeof(t_redir));
+            redir = (t_redir *)malloc(sizeof(t_redir));
             if (!redir)
             {
                 free(cmd); 
@@ -231,8 +269,8 @@ static t_ast_node *parse_simple_command(t_list **tokens)
         }
         consume_token(tokens);
     }
-    if (!argv_list)
-        return (NULL);
+    if (!argv_list && !redir)
+       return (NULL);
     // THE FIX: After the loop, convert the temporary list to the final argv array.
     if (argv_list)
     {
@@ -248,51 +286,54 @@ static t_ast_node *parse_simple_command(t_list **tokens)
 }
 
 /**
+ * @brief Check if the start token is valid before pipeline 
+ * or the start token is valid after pipeline 
+ */
+bool    is_command_boundary_ok(t_list *tokens)
+{
+    t_token_type    token_type;
+
+    token_type = peek_token_type(tokens);
+    if (token_type == PIPE || token_type == AND_OP
+        || token_type == OR_OP || token_type == RPAREN
+        || token_type == TOKEN_EOF)
+        return (false);
+    return (true);
+}
+
+/**
  * @brief Parses the highest precedence units: a grouped command or a simple command.
  * Parentheses are now treated purely for precedence grouping.
  * @param tokens A pointer to the current position in the token list.
  * @return An AST node representing the parsed unit.
+ * @note sub_ast represents the AST parsed inside the parentheses.
+ * 1st check if the start token is valid to generate a simple command
+ * 2nd generate the sub ast node
+ * 3rd if the unit is not ended up by ")", then syntax error
+ * if not covered by "()", then it is just a simple cmd
  */
 static t_ast_node *parse_unit(t_list **tokens)
 {
-    t_ast_node *sub_ast;// Will hold the AST parsed inside the parentheses.
-    t_token_type    next_token_type;
+    t_ast_node *sub_ast;
 
     if (peek_token_type(*tokens) == LPAREN)
-    {
-        // Consume the opening parenthesis '('.
+    { 
         consume_token(tokens);
-        next_token_type = peek_token_type(*tokens);
-        if (next_token_type != LPAREN) 
-        {
-            if (next_token_type != WORD)
-            {
-                return (parser_error(*tokens));
-            }
-        }
-        // Recursively call the top-level parser for the content inside.
+        if (is_command_boundary_ok(*tokens))
+            return (parser_error(*tokens));
         sub_ast = parse_and_or(tokens);
         if (!sub_ast)
-            return (NULL); // Propagate syntax error.
-
-        // Expect and consume the closing parenthesis ')'.
+            return (NULL);
         if (peek_token_type(*tokens) != RPAREN)
         { 
             free_ast(sub_ast);
             return (parser_error(*tokens));
         }
         consume_token(tokens);
-
-        // THE KEY CHANGE: Simply return the sub-AST directly.
-        // Do NOT wrap it in a special node. The parentheses have served
-        // their purpose of structuring the tree, and now they disappear.
         return (sub_ast);
     }
     else
-    {
-        // If not a grouped command, it must be a simple command.
-        return (parse_simple_command(tokens));
-    }
+        return (parse_simple_command(tokens)); 
 }
 
 /**
@@ -300,6 +341,10 @@ static t_ast_node *parse_unit(t_list **tokens)
  * Pipe has a higher precedence than AND/OR.
  * @param tokens A pointer to the current position in the token list.
  * @return An AST node representing the entire pipeline.
+ * @note 1st check if the start token is valid before pipeline.
+ * 2nd after finishing parsing for the left node, 
+ * we parse the right side of the pipeline in the loop.
+ * 3rd assemble the left node and right node, left node becomes root.
  */
 static t_ast_node *parse_pipeline(t_list **tokens)
 {
@@ -307,21 +352,16 @@ static t_ast_node *parse_pipeline(t_list **tokens)
     t_ast_node *right_node;
 
     // First, parse the leftmost unit (a command or subshell).
+    if (!is_command_boundary_ok(*tokens))
+            return (parser_error(*tokens));
     left_node = parse_unit(tokens);
     if (!left_node)
         return (NULL);
-    // After parsing one unit, check if it's followed by a pipe.
     while (peek_token_type(*tokens) == PIPE)
     {
-        // Consume the '|' token.
         consume_token(tokens);
-        t_token_type next_type = peek_token_type(*tokens);
-        if (next_type == PIPE || next_type == AND_OP || next_type == OR_OP || next_type == RPAREN || next_type == TOKEN_EOF || next_type == REDIR_IN || next_type == REDIR_OUT || next_type == REDIR_APPEND || next_type == HEREDOC)
-        {
-            free_ast(left_node);
-            return (parser_error(*tokens)); // Report the error and stop.
-        }
-        // Parse the right-hand side of the pipe.
+        if (!is_command_boundary_ok(*tokens))
+            return (free_ast(left_node), parser_error(*tokens));
         right_node = parse_unit(tokens);
         if (!right_node)
         {
@@ -339,42 +379,30 @@ static t_ast_node *parse_pipeline(t_list **tokens)
  * This is the entry point for parsing, as these have the lowest precedence.
  * @param tokens A pointer to the current position in the token list.
  * @return The root of the fully constructed AST.
+ * @note: 1st parse the leftmost pipeline
+ * 2nd after encountering "||" "&&" parse the right side
+ * 3rd assemble the left node and right node, left node becomes root.
  */
-static t_ast_node *parse_and_or(t_list **tokens)
+static  t_ast_node  *parse_and_or(t_list **tokens)
 {
     t_ast_node  *left_node;
     t_ast_node  *right_node;
-    t_node_type node_type;
+    t_node_type cur_ast_type;
 
-    // First, parse the leftmost pipeline.
     left_node = parse_pipeline(tokens);
     if (!left_node)
-    {
         return (NULL);
-    }
     while (peek_token_type(*tokens) == AND_OP || peek_token_type(*tokens) == OR_OP)
     {
         if (peek_token_type(*tokens) == AND_OP)
-            node_type = NODE_AND;
+            cur_ast_type = NODE_AND;
         else
-            node_type = NODE_OR;
-
+            cur_ast_type = NODE_OR;
         consume_token(tokens);
-        t_token_type next_type = peek_token_type(*tokens);
-        if (next_type == PIPE || next_type == AND_OP || next_type == OR_OP || next_type == RPAREN || next_type == TOKEN_EOF)
-        {
-            free_ast(left_node);
-            return (parser_error(*tokens)); // Report the error and stop.
-        }
-        // Parse the right-hand side, which is another pipeline.
         right_node = parse_pipeline(tokens);
         if (!right_node)
-        {
-            free_ast(left_node);
-            return (NULL);
-        }
-        // Create a new AND/OR node, making the existing tree the left child.
-        left_node = create_binary_op_node(node_type, left_node, right_node);
+            return (free_ast(left_node), NULL);
+        left_node = create_binary_op_node(cur_ast_type, left_node, right_node);
     }
     return (left_node);
 }
@@ -383,25 +411,21 @@ static t_ast_node *parse_and_or(t_list **tokens)
  * @brief The main entry point to build the AST from a token list.
  * @param tokens The head of the linked list of tokens.
  * @return The root node of the generated AST. Returns NULL on failure.
+ * @note a command line should NOT start with TOKEN_EOF
+ * after parsing, we should only have one token node (TOKEN EOF),
+ * if not, there is a syntax error (ex: "echo hello)" "(echo hello) ls" )
  */
 t_ast_node *build_ast(t_list *tokens)
 {
-    t_list *current;
-    t_ast_node *root;
-    t_token_type    first_token_type;
+    t_list  *current;
+    t_ast_node  *root;
 
     current = tokens;
     if (!current || peek_token_type(current) == TOKEN_EOF)
         return (NULL);
-    first_token_type = peek_token_type(current);
-    if (first_token_type == PIPE || first_token_type == AND_OP || first_token_type == OR_OP || first_token_type == RPAREN)
-        return (parser_error(current));
     root = parse_and_or(&current);
-    //print_ast(root);
     if (!root)
        return (NULL);
-    // After parsing, we should be at the end of the token list.
-    // If not, there's a syntax error (e.g., an unexpected token).
     if (peek_token_type(current) != TOKEN_EOF)
     {
         free_ast(root);
