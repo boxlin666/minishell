@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/09/29 17:10:07 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/02 21:19:15 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -125,6 +125,8 @@ int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
 	pid_list = NULL;
 	signal(SIGINT, SIG_IGN);
     signal(SIGQUIT, SIG_IGN);
+	if(!ast_root)
+		return 0;
 	if (ast_root->type == NODE_CMD
 		&& is_parent_builtin(ast_root->data.cmd_node))
 		return (exec_builtin(ast_root->data.cmd_node->argv, shell_data));

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   loop.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/09/30 13:44:12 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/02 22:38:45 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,15 +55,13 @@ int execute_command(char *line, t_shell_data *shell_data)
 	int			status;
 
 	head = refine_token_list(line);
-	if (!head)
-		return (2);
 	head2 = expand_token_list(head, g_exit_status);
-	if (!head2)
-		return (2);
 	ast_root = build_ast(head2);
-	if (!ast_root)
-		return (ft_lstclear(&head2, delete_token), 2);
+	// print_ast(ast_root);
 	status = executor(ast_root, shell_data);
+	if(head2)
+		ft_lstclear(&head2, delete_token);
+	free_ast(ast_root);
 	return (status);
 }
 
@@ -84,5 +82,6 @@ void	shell_loop(t_shell_data *shell_data)
 		g_exit_status = execute_command(line, shell_data);
 		free(line);
 	}
+	env_clear(&shell_data->env_list);
 	clear_history();
 }

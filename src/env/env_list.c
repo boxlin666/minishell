@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 11:51:57 by helin             #+#    #+#             */
-/*   Updated: 2025/09/07 22:51:41 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/02 19:06:45 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,19 +86,16 @@ char **env_to_envp(t_env *env_list)
     int size = 0;
     t_env *tmp = env_list;
 
-    // 1. 计算链表大小
     while (tmp)
     {
         size++;
         tmp = tmp->next;
     }
 
-    // 2. 分配 envp 数组
     char **envp = malloc(sizeof(char *) * (size + 1));
     if (!envp)
         return NULL;
 
-    // 3. 填充 envp[i] = key=value
     int i = 0;
     while (env_list)
     {
