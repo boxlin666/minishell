@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:23:41 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 00:05:57 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/02 21:34:39 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 #include "stdio.h"
 #include "xwarp.h"
 #include "utils.h"
+#include "libft.h"
 
 int	builtin_export(char **argv, t_shell_data *shell_data)
 {
@@ -46,7 +47,7 @@ int	builtin_export(char **argv, t_shell_data *shell_data)
 
         if(!is_valid_identifier(key))
         {
-            printf("not a valid identifier");
+            ft_fprintf(2, "minishell: export: %s: not a valid identifier\n", key);
             exit_status = 1;
         }
         else

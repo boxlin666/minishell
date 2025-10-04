@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 09:05:07 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/02 20:55:07 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@
 #include "parser.h"
 
 #define CMD_NOT_FOUND 127
-#define CMD_NOT_EXECUTABLE 126
+#define CMD_NOT_EXECUTE 126
 
 int setup_redirections(t_simple_cmd *cmd);
 int executor(t_ast_node *ast_root, t_shell_data *shell_data);

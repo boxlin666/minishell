@@ -6,13 +6,14 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 09:07:11 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/02 21:23:04 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "executor.h"
 #include <unistd.h>
 #include "xwarp.h"
+#include <sys/stat.h>
 #include "builtin.h"
 #include "utils.h"
 #include "errno.h"
@@ -51,7 +52,7 @@ static void	handle_exec_error(char *path, char **argv, char **envp)
 		// EACCES: Permission denied.
 		// This usually means the file is not executable.
 		// The standard exit code is 126.
-		exit(CMD_NOT_EXECUTABLE);
+		exit(CMD_NOT_EXECUTE);
 	}
 	
 	// For all other errors (e.g., ENOMEM), exit with a generic failure code.
@@ -68,7 +69,7 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
 {
 	char	*path;
 	char	**envp;
-
+	struct stat path_stat;
 	// If there's no command (e.g., just redirections like "> out"),
 	// exit successfully.
 	if (cmd->argv == NULL || cmd->argv[0] == NULL)
@@ -77,11 +78,20 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
 	// Find the full path of the command (e.g., /bin/ls).
 	path = find_cmd_path(cmd->argv[0], shell_data->env_list);
 	if (!path)
-	{
-		// If path is not found, it's a clear "command not found" case.
-		ft_fprintf(2, "minishell: %s: command not found\n", cmd->argv[0]);
-		exit(CMD_NOT_FOUND);
-	}
+    {
+        // If find_cmd_path returns NULL, the command is definitively not found in PATH.
+        ft_fprintf(2, "minishell: %s: command not found\n", cmd->argv[0]);
+        // free_all_child_resources(NULL, NULL, shell_data); // Free everything before exit
+        exit(CMD_NOT_FOUND);
+    }
+    
+    // Check if the resolved path points to a directory.
+    if (stat(path, &path_stat) == 0 && S_ISDIR(path_stat.st_mode))
+    {
+        ft_fprintf(2, "minishell: %s: Is a directory\n", cmd->argv[0]);
+        // free_all_child_resources(path, NULL, shell_data);
+        exit(CMD_NOT_EXECUTE);
+    }
 
 	// Convert our environment linked list to a char** for execve.
 	envp = env_to_envp(shell_data->env_list);
