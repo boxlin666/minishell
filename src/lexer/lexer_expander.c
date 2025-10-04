@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 22:08:37 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/26 20:31:09 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/04 21:07:55 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,8 +93,9 @@ char	*assemble_segments(t_list *cur_seg_node, int exit_code,
 		str_expand = expand_variable(cur_seg_struct, exit_code, prev_heredoc);
 		if (!str_expand)
 			return (free(str), NULL);
-		if (dollar_ended_str(str_expand) && cur_seg_node->next)
-				str_expand[ft_strlen(str_expand) - 1] = '\0';
+		if (dollar_ended_str(str_expand) && cur_seg_node->next && ft_strcmp("$", str_expand))
+			str_expand[ft_strlen(str_expand) - 1] = '\0';
+		printf("str_expand = %s\n", str_expand);
 		tmp = ft_strjoin_expand(str, str_expand);
 		if (!tmp)
 			return (free(str_expand), free(str), NULL);
