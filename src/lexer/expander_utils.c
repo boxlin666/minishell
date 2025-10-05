@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/23 20:40:01 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/05 15:47:42 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,8 +92,6 @@ int	handle_dollar_expansion(char *str, int *i, int *len_str, int exit_code)
 			(*len_str) += ft_intlen(exit_code);
 		return ((*i) += 2, free(var_name), 1);
 	}
-	else if (ft_strcmp(var_name, "$") == 0)
-		return ((*len_str)++, (*i)++, free(var_name), 1);
 	tmp_var = var_name + 1;
 	var_content = getenv(tmp_var);
 	if (var_content)

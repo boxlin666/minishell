@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/23 20:39:57 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/05 15:32:46 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,8 +88,6 @@ int	expander_helper(char *src, char *dst, int exit_code,
 				return (free(var_name), 0);
 		}
 	}
-	else if (ft_strcmp(var_name, "$") == 0)
-		dst[(index->dst)++] = '$';
 	else
 		handle_var_normal(dst, var_name, &index->dst);
 	return (index->src += ft_strlen(var_name), free(var_name), 1);
