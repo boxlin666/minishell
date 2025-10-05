@@ -97,6 +97,12 @@ world	coucou blabla"
     "echo \"\$EMPTY\""
     "echo \"\$?abc\""
     "echo \"abc\$?\""
+    "echo '$'$'$'$'$'"
+    "echo end$'abc'"
+    "echo \$\"\"\"\"\"\"\$\"\"\"\"\"\""
+    "echo \"\$\"\"\$\""
+    "echo \"\$\"\$"
+    "echo \$\"\$\""
 )
 
 for i in "${!TESTS[@]}"; do

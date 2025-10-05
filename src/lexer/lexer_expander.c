@@ -6,12 +6,13 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 22:08:37 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/26 20:31:09 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/05 17:32:21 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lexer.h"
 #include "libft.h"
+#include "minishell.h"
 
 /**
 * @brief join s1 and s2 into one string, 
@@ -50,15 +51,30 @@ static	char	*ft_strjoin_expand(char *s1, char *s2)
 * then copy paste the original data.
 * this is a helper function for "assemble_segments".
 */
-char	*expand_variable(t_segment *cur_seg_struct, int exit_code,
-			int prev_heredoc)
+char	*expand_variable(t_list *cur_seg_node, t_segment *cur_seg_struct,
+			int exit_code, int prev_heredoc, t_shell_data *shell_data)
 {
-	char	*str_expand;
+	char		*str_expand;
 
 	if ((cur_seg_struct->seg_type == VAR_EXPANSION
 			|| cur_seg_struct->seg_type == D_QUOTED_VAR) && !prev_heredoc)
 	{
-		str_expand = expander(cur_seg_struct->content, exit_code);
+		if (!ft_strcmp(cur_seg_struct->content, "$")
+			&& cur_seg_struct->seg_type == VAR_EXPANSION)
+		{
+			if (cur_seg_node->next)
+				str_expand = ft_strdup("");
+			else
+				str_expand = ft_strdup("$");
+		}
+		else if (!ft_strcmp(cur_seg_struct->content, "$")
+			&& cur_seg_struct->seg_type == D_QUOTED_VAR)
+			str_expand = ft_strdup("$");
+		else if (dollar_ended_str(cur_seg_struct->content)
+			&& ft_strcmp("$$", cur_seg_struct->content))
+			str_expand = ft_strdup(cur_seg_struct->content);
+		else
+			str_expand = expander(cur_seg_struct->content, exit_code, shell_data);
 		return (str_expand);
 	}
 	return (ft_strdup(cur_seg_struct->content));
@@ -79,7 +95,7 @@ char	*expand_variable(t_segment *cur_seg_struct, int exit_code,
 * append it into str.
  */
 char	*assemble_segments(t_list *cur_seg_node, int exit_code,
-			int prev_heredoc)
+			int prev_heredoc, t_shell_data *shell_data)
 {
 	t_segment	*cur_seg_struct;
 	char		*str_expand;
@@ -90,11 +106,13 @@ char	*assemble_segments(t_list *cur_seg_node, int exit_code,
 	while (cur_seg_node)
 	{
 		cur_seg_struct = (t_segment *)cur_seg_node->content;
-		str_expand = expand_variable(cur_seg_struct, exit_code, prev_heredoc);
+		str_expand = expand_variable(cur_seg_node, cur_seg_struct,
+				exit_code, prev_heredoc, shell_data);
 		if (!str_expand)
 			return (free(str), NULL);
-		if (dollar_ended_str(str_expand) && cur_seg_node->next)
-				str_expand[ft_strlen(str_expand) - 1] = '\0';
+		if (dollar_ended_str(str_expand)
+			&& cur_seg_node->next && ft_strcmp("$", str_expand))
+			str_expand[ft_strlen(str_expand) - 1] = '\0';
 		tmp = ft_strjoin_expand(str, str_expand);
 		if (!tmp)
 			return (free(str_expand), free(str), NULL);
@@ -106,20 +124,20 @@ char	*assemble_segments(t_list *cur_seg_node, int exit_code,
 	return (str);
 }
 
-/**
+/*
 * @brief Get the cur_token_struct->result value
 * according to the informations from cur_token_struct
 * this is a helper function for "expand_token_list"
 */
 char	*get_cur_token_struct_result(t_token *cur_token_struct, int exit_code,
-		int prev_heredoc)
+		int prev_heredoc, t_shell_data *shell_data)
 {
 	char	*token_result;
 
 	if (cur_token_struct->segments)
 	{
 		token_result = assemble_segments(cur_token_struct->segments, exit_code,
-				prev_heredoc);
+				prev_heredoc, shell_data);
 		if (!token_result)
 			return (NULL);
 	}
@@ -132,7 +150,7 @@ char	*get_cur_token_struct_result(t_token *cur_token_struct, int exit_code,
  * @brief Assign the cur_token_struct->result for each
  token node inside token_list to finalize expansion process.
  */
-t_list	*expand_token_list(t_list *token_list, int exit_code)
+t_list	*expand_token_list(t_list *token_list, int exit_code, t_shell_data *shell_data)
 {
 	t_list		*head_token_list;
 	t_token		*cur_token_struct;
@@ -145,8 +163,11 @@ t_list	*expand_token_list(t_list *token_list, int exit_code)
 	while (token_list)
 	{
 		cur_token_struct = (t_token *)token_list->content;
-		cur_token_struct->result = get_cur_token_struct_result(cur_token_struct,
-				exit_code, prev_heredoc);
+		if (!ft_strcmp(cur_token_struct->content, "$"))
+			cur_token_struct->result = ft_strdup("$");
+		else
+			cur_token_struct->result = get_cur_token_struct_result
+				(cur_token_struct, exit_code, prev_heredoc, shell_data);
 		if (!cur_token_struct->result)
 			return (ft_lstclear(&head_token_list, delete_token), NULL);
 		token_list = token_list->next;

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   print_lexer.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <marvin@42.fr>                     +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/03 15:17:08 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/03 15:17:39 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/05 20:48:18 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,9 +72,9 @@ void	print_token_list(t_list *list)
 			printf("token->type = RPAREN");
 		else if (token->type == TOKEN_EOF)
 			printf("token->type = TOKEN_EOF");
-		printf("\n");*/
-		//print_segment_list(token->segments);
-		//printf("====token->result = |%s|====\n\n", token->result);
+		printf("\n");
+		print_segment_list(token->segments);
+		printf("====token->result = |%s|====\n\n", token->result);*/
 		printf("%s", token->result);
 		if (list->next)
 			printf(" ");
