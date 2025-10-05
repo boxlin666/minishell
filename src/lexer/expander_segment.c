@@ -6,10 +6,12 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/05 15:32:46 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/05 21:34:11 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "minishell.h"
+#include "env.h"
 #include "lexer.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -52,13 +54,20 @@ int	handle_var_exit_code(int exit_code, int *index_dst, char *dst)
 /**
 * @brief handle the normale variable to expand such as $PATH, $USER, etc.
 */
-int	handle_var_normal(char *dst, char *var_name, int *index_dst)
+int	handle_var_normal(char *dst, char *var_name, int *index_dst, t_shell_data *shell_data)
 {
 	char	*tmp_var_name;
 	char	*var_content;
+	char	empty_str[1];
+	t_env	*env_list;
 
 	tmp_var_name = var_name + 1;
-	var_content = getenv(tmp_var_name);
+	env_list = env_get(shell_data->env_list, tmp_var_name);
+	empty_str[0] = '\0';
+	if (!env_list)
+		var_content = empty_str;
+	else
+		var_content = env_list->value;
 	if (var_content)
 	{
 		ft_memcpy(&dst[*index_dst], var_content, ft_strlen(var_content));
@@ -71,7 +80,7 @@ int	handle_var_normal(char *dst, char *var_name, int *index_dst)
 * @brief helper function for "expander" to fill out the dst (expansion result)
 */
 int	expander_helper(char *src, char *dst, int exit_code,
-		t_expander_index *index)
+		t_expander_index *index, t_shell_data *shell_data)
 {
 	char	*var_name;
 
@@ -89,7 +98,7 @@ int	expander_helper(char *src, char *dst, int exit_code,
 		}
 	}
 	else
-		handle_var_normal(dst, var_name, &index->dst);
+		handle_var_normal(dst, var_name, &index->dst, shell_data);
 	return (index->src += ft_strlen(var_name), free(var_name), 1);
 }
 
@@ -103,13 +112,13 @@ int	expander_helper(char *src, char *dst, int exit_code,
 * will be transformed as empty string as expansion output
 * EXCEPT $? will be expanded as exit code from last cmd line
 */
-char	*expander(char *src, int exit_code)
+char	*expander(char *src, int exit_code, t_shell_data *shell_data)
 {
 	char				*dst;
 	int					len_dst;
 	t_expander_index	index;
 
-	len_dst = ft_strlen_expand(src, exit_code);
+	len_dst = ft_strlen_expand(src, exit_code, shell_data);
 	if (len_dst == -1)
 		return (NULL);
 	dst = malloc(len_dst + 1);
@@ -121,7 +130,7 @@ char	*expander(char *src, int exit_code)
 	{
 		if (src[index.src] == '$')
 		{
-			if (!expander_helper(src, dst, exit_code, &index))
+			if (!expander_helper(src, dst, exit_code, &index, shell_data))
 				return (free(dst), NULL);
 		}
 		else

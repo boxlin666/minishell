@@ -6,13 +6,15 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/03 15:18:56 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/05 18:52:15 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef LEXER_H
 # define LEXER_H
 
+# include "minishell.h"
+# include "env.h"
 # include <stdio.h>
 # include <stdlib.h>
 # include <unistd.h>
@@ -165,21 +167,21 @@ void		delete_token(void *content);
 void		clean_up_lexer(t_lexer *lexer, char *err_msg);
 
 //lexer_expander.c
-t_list		*expand_token_list(t_list *token_list, int exit_code);
+t_list		*expand_token_list(t_list *token_list, int exit_code, t_shell_data *shell_data);
 
 //expander_utils.c
 int			detect_special_var_c(char c);
 int			detect_special_var_str(char *str);
 int			get_var_len(char *str);
 int			handle_dollar_expansion(char *str, int *i, int *len_str,
-				int exit_code);
-int			ft_strlen_expand(char *str, int exit_code);
+				int exit_code, t_shell_data *shell_data);
+int			ft_strlen_expand(char *str, int exit_code, t_shell_data *shell_data);
 
 //expander_segment.c
-char		*expander(char *src, int exit_code);
+char		*expander(char *src, int exit_code, t_shell_data *shell_data);
 int			expander_helper(char *src, char *dst, int exit_code,
-				t_expander_index *index);
-int			handle_var_normal(char *dst, char *var_name, int *index_dst);
+				t_expander_index *index, t_shell_data *shell_data);
+int			handle_var_normal(char *dst, char *var_name, int *index_dst, t_shell_data *shell_data);
 int			handle_var_exit_code(int exit_code, int *index_dst, char *dst);
 int			dollar_ended_str(char *str);
 
