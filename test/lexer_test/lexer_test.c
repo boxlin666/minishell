@@ -6,11 +6,12 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/03 17:14:52 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/05 21:02:14 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lexer.h"
+#include "builtin.h"
 #include "minishell.h"
 
 /*void	print_segment_list(t_list *seg_list)
@@ -82,25 +83,66 @@
 	printf("\n");
 }*/
 
-void	lexer_test(int argc, char **argv)
+void	free_env_list(t_env *env_list)
 {
-	t_list	*head;
-	t_list	*head2;
+	t_env	*next_env_list;
 
-	if (argc == 2)
+	if (!env_list)
+		return ;
+	while (env_list)
 	{
-		head = refine_token_list(argv[1]);
-		head2 = expand_token_list(head, 0);
-		if (!head2)
-			return ;
-		print_token_list(head2);
-		ft_lstclear(&head2, delete_token);
+		free(env_list->key);
+		free(env_list->value);
+		next_env_list = env_list->next;
+		free(env_list);
+		env_list = next_env_list;
 	}
 }
 
-int	main(int argc, char **argv)
+void lexer_test(int argc, char **argv, char **envp) 
+{ 
+	t_shell_data shell_data; t_list *head; 
+	t_list *head2; 
+	char *argv_list[] = {
+    "export",
+    "VAR=var",
+    "A=a",
+    "B=b",
+    "EMPTY_VAR=empty_var",
+    "SPACE_VAR=space_var",
+    "_LILOU=lilou",
+    "SPECIAL=a b c",
+    "EMPTY=",
+    NULL};
+
+	if (argc == 2) 
+	{ 
+		char *argv_copy[10];
+		for (int i = 0; argv_list[i]; i++)
+ 			argv_copy[i] = strdup(argv_list[i]);
+		argv_copy[9] = NULL;
+		shell_data.env_list = env_from_envp(envp); 
+		builtin_export(argv_copy, &shell_data); 
+		head = refine_token_list(argv[1]);
+		head2 = expand_token_list(head, 0, &shell_data);
+		if (!head2)
+		{
+			for (int i = 0; argv_copy[i]; i++)
+  		  		free(argv_copy[i]);
+			free_env_list(shell_data.env_list);
+			return ;
+		}
+		print_token_list(head2); 
+		ft_lstclear(&head2, delete_token); 
+		for (int i = 0; argv_copy[i]; i++)
+    		free(argv_copy[i]);
+		free_env_list(shell_data.env_list);
+	}
+}
+
+int	main(int argc, char **argv, char **envp)
 {
 	if (argc == 2)
-		lexer_test(argc, argv);
+		lexer_test(argc, argv, envp);
 	return (0);
 }

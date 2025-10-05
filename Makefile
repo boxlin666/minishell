@@ -22,7 +22,8 @@ SYSTEM_TEST_NAME = system_test
 SYSTEM_TEST_SRC = $(shell find test/system_test -name "*.c") testkit/testkit.c
 
 LEX_TEST_NAME = lexer_test
-LEX_SRCS = $(shell find src/lexer -name "*.c") ./test/lexer_test/lexer_test.c
+LEX_SRCS = $(shell find src -name "*.c") ./test/lexer_test/lexer_test.c
+#LEX_SRCS = $(shell find src/lexer -name "*.c") ./test/lexer_test/lexer_test.c
 
 PARSE_TEST_NAME = parser_test
 PARSE_SRCS = $(shell find src/lexer -name "*.c") $(shell find src/parser -name "*.c") ./test/parser_test/parser_test.c
