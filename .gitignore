@@ -11,6 +11,7 @@ outfile
 .vscode/
 *.log
 no*
+__pycache__
 # minishell files
 minishell
 *.tmp

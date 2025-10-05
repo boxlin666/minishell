@@ -3,15 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   loop.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/05 20:42:57 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/05 21:56:27 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 #include "executor.h"
+#include "libft.h"
 #include <readline/history.h>
 #include <readline/readline.h>
 #include <stdio.h>
@@ -90,9 +91,22 @@ void	shell_loop(t_shell_data *shell_data)
 	
 	while (1)
 	{
-		line = read_input();
-		if (!line)
-			break ;
+		if(shell_data->is_interactive)
+			line = read_input();
+		else
+		{
+			char *raw_line;
+			raw_line = get_next_line(STDIN_FILENO);
+			if(raw_line)
+			{
+				line = ft_strtrim(raw_line, "\n");
+				free(raw_line);
+			}
+			else
+				line = NULL;
+		}
+		if(!line)
+			break;
 		g_exit_status = execute_command(line, shell_data);
 		free(line);
 	}
