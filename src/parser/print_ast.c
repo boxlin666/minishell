@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   print_ast.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:27:22 by helin             #+#    #+#             */
-/*   Updated: 2025/09/19 20:43:54 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/06 17:10:04 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -57,6 +57,32 @@ static void print_simple_cmd(t_simple_cmd *cmd, int depth)
         }
     }
     printf("]\n");
+    if (cmd->redirs)
+    {
+        t_list *redirs = cmd->redirs;
+        t_redir *redir_struct;
+        while (redirs)
+        {
+            redir_struct = (t_redir *)redirs->content;
+            printf("redir->filename = %s\n", redir_struct->filename);
+            if (redir_struct->type == REDIR_NONE)
+                printf("redir_struct->type is REDIR_NONE.\n");
+            else if (redir_struct->type == REDIR_INPUT)
+                printf("redir_struct->type is REDIR_INPUT.\n");
+            else if (redir_struct->type == REDIR_OUTPUT)
+                printf("redir_struct->type is REDIR_OUTPUT.\n");
+            else if (redir_struct->type == _REDIR_APPEND)
+                printf("redir_struct->type is _REDIR_APPEND.\n");
+            else if (redir_struct->type == REDIR_HEREDOC)
+                printf("redir_struct->type is REDIR_HEREDOC.\n");
+            if (redir_struct->to_expand == true)
+                printf("redir_struct to expand is true.\n");
+            else
+                printf("redir_struct to expand is false.\n");
+            printf("redir_struct->heredoc_fd = %d\n", redir_struct->heredoc_fd);
+            redirs = redirs->next;
+        }
+    }
     // (Optional) You can also loop through cmd->redirects and print them.
     // print_redirects(cmd->redirects, depth + 1);
 }
