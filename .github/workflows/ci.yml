@@ -1,55 +1,39 @@
-# 必须存放的路径: your_project_root/.github/workflows/ci.yml
+# .github/workflows/ci.yml
 
-# 工作流的名称，会显示在 GitHub 的 "Actions" 页面
 name: Minishell CI
 
-# "on" 关键字定义了触发这个自动化流程的事件
 on:
-  # 1. 每当有代码被 push 到 main 或 master 分支时
   push:
     branches: [ "main", "master" ]
-  # 2. 每当有 pull request 指向 main 或 master 分支时（包括创建和更新PR）
   pull_request:
     branches: [ "main", "master" ]
 
-# "jobs" 定义了需要执行的一系列任务
 jobs:
-  # 我们只定义一个任务，并把它命名为 "build-and-test"
   build-and-test:
-    # "runs-on" 指定了运行这个任务的虚拟服务器环境。
-    # "ubuntu-latest" 表示使用最新版的 Ubuntu 系统，非常适合 C 项目。
     runs-on: ubuntu-latest
 
-    # "steps" 定义了这个任务需要按顺序执行的所有步骤
     steps:
-      # 第 1 步：检出代码
-      # "uses" 表示使用一个社区预先写好的“动作”
-      # "actions/checkout@v4" 的作用是把你的仓库代码下载到虚拟服务器上
       - name: Check out repository code
         uses: actions/checkout@v4
 
-      # 第 2 步：设置 Python 环境
-      # 使用 "actions/setup-python@v5" 动作来安装指定版本的 Python
+      # --- NEW STEP ADDED HERE ---
+      # Before compiling, we need to install libraries our C code depends on.
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev
+
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
 
-      # 第 3 步：安装 Python 依赖
-      # "run" 表示直接执行一个 shell 命令
-      # 这行命令会读取我们之前创建的 requirements.txt 文件来安装 pytest
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      # 第 4 步：编译 Minishell
-      # 这一步直接运行 "make"，和你在自己电脑上编译完全一样。
-      # 它要求你的 Makefile 文件是能正常工作的。
       - name: Compile Minishell
+        # This step will now succeed because libreadline-dev is installed.
         run: make
 
-      # 第 5 步：运行 Pytest 测试套件
-      # 这一步运行我们完整的测试脚本。
-      # 如果有任何一个测试失败，pytest 会以非 0 状态码退出，
-      # 这会导致整个 CI 任务被标记为“失败”。
       - name: Run Pytest
         run: pytest -v
