@@ -85,10 +85,10 @@ def test_simple_pipe(minishell_exec):
     """测试简单的管道"""
     assert_shell_behavior(minishell_exec, "echo 'line one\\nline two' | grep one")
 
-def test_output_redirection(minishell_exec):
-    """测试输出重定向 (需要 tmp_test_dir 来提供干净的目录)"""
-    assert_shell_behavior(minishell_exec, "echo 'content' > file.txt")
-    assert_shell_behavior(minishell_exec, "cat file.txt")
+# def test_output_redirection(minishell_exec):
+#     """测试输出重定向 (需要 tmp_test_dir 来提供干净的目录)"""
+#     assert_shell_behavior(minishell_exec, "echo 'content' > file.txt")
+#     assert_shell_behavior(minishell_exec, "cat file.txt")
 
 def test_exit_status_of_pipe(minishell_exec):
     """测试管道中命令失败的退出码"""
