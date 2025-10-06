@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/04 20:20:10 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/06 15:22:11 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -264,12 +264,10 @@ bool    heredoc_body_to_expand(t_list *tokens)
     return (false);
 }
 
-t_redir *create_redir_struct(t_list **tokens, t_simple_cmd *cmd, t_list *argv_list)
+t_redir *create_redir_struct(t_list **tokens, t_simple_cmd *cmd, t_list *argv_list, t_token_type redir_type)
 {
     t_redir *redir;
-    t_token_type    redir_type;
 
-    redir_type = peek_token_type(*tokens);
     redir = (t_redir *)malloc(sizeof(t_redir));
     if (!redir)
         return (free_parsed_simple_cmd(cmd, argv_list), NULL);
@@ -285,7 +283,9 @@ t_redir *create_redir_struct(t_list **tokens, t_simple_cmd *cmd, t_list *argv_li
 int add_redir_to_cmd(t_list **tokens, t_simple_cmd *cmd, t_list *argv_list)
 {
     t_redir *redir;
+    t_token_type    redir_type;
 
+    redir_type = peek_token_type(*tokens);
     consume_token(tokens);
     if (!*tokens || peek_token_type(*tokens) != WORD || is_ambiguous_redirect(*tokens))
     {
@@ -294,7 +294,7 @@ int add_redir_to_cmd(t_list **tokens, t_simple_cmd *cmd, t_list *argv_list)
             return (print_ambiguous_redirect(*tokens), 0);
         return (parser_error(*tokens), 0);
     }
-    redir = create_redir_struct(tokens, cmd, argv_list);
+    redir = create_redir_struct(tokens, cmd, argv_list, redir_type);
     if (!redir)
         return (free_parsed_simple_cmd(cmd,argv_list), 0);
     ft_lstadd_back(&cmd->redirs, ft_lstnew(redir));
