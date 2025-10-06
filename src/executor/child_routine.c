@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 21:23:04 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/06 20:22:17 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,6 @@
 
 int     setup_redirections(t_simple_cmd *cmd);
 
-
 /**
  * @brief Handles errors after execve fails, prints a message, and exits.
  * This function does not return.
@@ -34,7 +33,7 @@ static void	handle_exec_error(char *path, char **argv, char **envp)
 	// Print a standardized error message to STDERR.
 	// Format: minishell: command_name: error_string
 	ft_fprintf(2, "minishell: %s: %s\n", argv[0], strerror(errno));
-	
+
 	// Free allocated resources before exiting.
 	free(path);
 	// free_string_array(envp); // You should have a function to free char**
@@ -54,7 +53,7 @@ static void	handle_exec_error(char *path, char **argv, char **envp)
 		// The standard exit code is 126.
 		exit(CMD_NOT_EXECUTE);
 	}
-	
+
 	// For all other errors (e.g., ENOMEM), exit with a generic failure code.
 	exit(EXIT_FAILURE);
 }
@@ -84,7 +83,7 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
         // free_all_child_resources(NULL, NULL, shell_data); // Free everything before exit
         exit(CMD_NOT_FOUND);
     }
-    
+
     // Check if the resolved path points to a directory.
     if (stat(path, &path_stat) == 0 && S_ISDIR(path_stat.st_mode))
     {
@@ -106,7 +105,7 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
 	// Execute the command. This will replace the current process image.
 	// If it returns, an error has occurred.
 	execve(path, cmd->argv, envp);
-	
+
 	// If execve returns, it's always an error. Call the dedicated handler.
 	handle_exec_error(path, cmd->argv, envp);
 }
@@ -119,11 +118,18 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
  */
 void	child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
 {
+	int status;
 	// In the child, first set up all I/O redirections.
 	// If redirection fails (e.g., file cannot be opened), exit with failure.
 	if (setup_redirections(cmd) != 0)
 		exit(EXIT_FAILURE);
 
+	if(is_builtin(cmd->argv[0]))
+	{
+		status = exec_builtin(cmd->argv, shell_data);
+		exit(status);
+	}
+	else
 	// Delegate the core logic of command execution to a helper function.
-	prepare_and_execute(cmd, shell_data);
+		prepare_and_execute(cmd, shell_data);
 }

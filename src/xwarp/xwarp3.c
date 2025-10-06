@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/09 14:42:17 by helin             #+#    #+#             */
-/*   Updated: 2025/08/12 15:31:57 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/06 21:19:26 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,6 @@ int	xchdir(const char *path)
 	if (chdir(path) == -1)
 	{
 		perror("chdir failed");
-		exit(EXIT_FAILURE);
 	}
 	return (0);
 }
