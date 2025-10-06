@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:23:41 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 21:34:39 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/06 21:24:28 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,7 @@ int	builtin_export(char **argv, t_shell_data *shell_data)
         char *eq_ptr = ft_strchr(argv[i], '=');
         char *key;
         char *value = NULL;
-        
+
         if(eq_ptr)
         {
             *eq_ptr = '\0';
@@ -68,7 +68,7 @@ int	builtin_export(char **argv, t_shell_data *shell_data)
             }
         }
         if(eq_ptr) *eq_ptr = '=';
-        
+
         i++;
     }
     return (exit_status);
