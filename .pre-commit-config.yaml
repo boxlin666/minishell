@@ -1,0 +1,41 @@
+# .pre-commit-config.yaml
+
+# List of repositories containing pre-commit hooks.
+repos:
+  # Standard hooks that are useful for any project.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0 # Use a specific version for reproducibility
+    hooks:
+      # Fixes files that end in whitespace.
+      - id: trailing-whitespace
+      # Ensures that a file is either empty or ends with one newline.
+      - id: end-of-file-fixer
+      # Checks YAML files for parseable syntax.
+      - id: check-yaml
+      # Prevents adding large files (e.g., >5MB) to the repository.
+      - id: check-added-large-files
+
+  # Hooks for our Python test scripts.
+  # We use 'ruff', a modern and extremely fast Python linter and formatter.
+  #- repo: https://github.com/astral-sh/ruff-pre-commit
+  #  rev: v0.5.5
+  #  hooks:
+      # Runs the linter to catch potential bugs in Python code.
+  #    - id: ruff
+  #      args: [--fix] # Automatically fix what it can
+      # Runs the formatter to ensure consistent Python code style.
+  #    - id: ruff-format
+
+  # Hook for Norminette (essential for 42 projects).
+  # This uses a 'local' hook, meaning it runs a command on your machine.
+  # It assumes you have 'norminette' installed and available in your PATH.
+  #- repo: local
+  #  hooks:
+  #    - id: norminette
+  #      name: Norminette check
+  #      entry: norminette
+  #      language: system
+        # Run only on .c and .h files in these directories.
+  #      files: ^(src/|includes/).*\.[ch]$
+        # Exclude specific files if needed, e.g., third-party libraries.
+        # exclude: src/libft/
