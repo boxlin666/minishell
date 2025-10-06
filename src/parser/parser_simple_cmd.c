@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/06 18:54:14 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/06 21:16:37 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,6 +91,24 @@ t_ast_node  *parse_simple_command_helper(t_list *argv_list, t_simple_cmd *cmd)
     return (node);
 }
 
+bool    start_with_empty_var(t_list *tokens)
+{
+    t_token *token_struct;
+    t_list  *seg_list;
+    t_segment   *seg_struct;
+
+    if (!tokens)
+        return (false);
+    token_struct = (t_token *)tokens->content;
+    if (token_struct->type != WORD)
+        return (false);
+    seg_list = (t_list *)token_struct->segments;
+    seg_struct = (t_segment *)seg_list->content; 
+    if (ft_lstsize(seg_list) == 1 && seg_struct->seg_type == VAR_EXPANSION && ft_strlen(token_struct->result) == 0)
+        return (true);
+    return (false);
+}
+
 t_ast_node *parse_simple_command(t_list **tokens)
 {
     t_simple_cmd *cmd;
@@ -101,6 +119,8 @@ t_ast_node *parse_simple_command(t_list **tokens)
     if (!cmd)
         return (NULL);
     argv_list = NULL;
+    if (start_with_empty_var(*tokens) == true)
+        consume_token(tokens);
     while (is_simple_cmd_start(*tokens))
     {
         if (peek_token_type(*tokens) == WORD)
