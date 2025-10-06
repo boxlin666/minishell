@@ -12,6 +12,7 @@ outfile
 *.log
 no*
 __pycache__
+file.txt
 # minishell files
 minishell
 *.tmp
