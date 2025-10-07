@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/06 18:36:06 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/07 22:33:24 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -130,8 +130,6 @@ int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
 	if (ast_root->type == NODE_CMD
 		&& is_parent_builtin(ast_root->data.cmd_node))
 		return (exec_builtin(ast_root->data.cmd_node->argv, shell_data));
-	if (prepare_heredocs_ast(ast_root, shell_data) != 0)
-		return (1); // Interrupted by user (e.g., Ctrl+C in heredoc)
 	status = execute_node(ast_root, shell_data, &pid_list);
 	if (status != 0) // An error occurred during setup/forking.
 	{

@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/05 21:56:27 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/07 22:30:37 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,6 +72,17 @@ int execute_command(char *line, t_shell_data *shell_data)
 		return (0);
 	head2 = expand_token_list(head, g_exit_status, shell_data);
 	ast_root = build_ast(head2);
+	if (ast_root)
+    {
+        if (prepare_heredocs_ast(ast_root, shell_data) != 0)
+        {
+            // 如果 heredoc 被 Ctrl+C 中断，需要处理错误
+            // 这里可以根据项目要求返回特定状态码或进行清理
+            free_ast(ast_root);
+            ft_lstclear(&head2, delete_token);
+            return (130); // 130 is the typical exit code for Ctrl+C
+        }
+    }
 	// print_ast(ast_root);
 	status = executor(ast_root, shell_data);
 	if(head2)
@@ -83,12 +94,12 @@ int execute_command(char *line, t_shell_data *shell_data)
 /**
  * @brief  main loop of minishell
  *
- * @param  envp: environment variable 
+ * @param  envp: environment variable
  */
 void	shell_loop(t_shell_data *shell_data)
 {
 	char	*line;
-	
+
 	while (1)
 	{
 		if(shell_data->is_interactive)

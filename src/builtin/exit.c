@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 00:02:20 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/07 20:29:35 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ int builtin_exit(char **argv, t_shell_data *shell_data)
     {
         exit(g_exit_status);
     }
-    
+
     // Case 2: One or more arguments are provided.
     // We must first validate if the first argument is a number.
     if (!is_valid_exit_arg(argv[1], &exit_code))
@@ -82,7 +82,7 @@ int builtin_exit(char **argv, t_shell_data *shell_data)
         g_exit_status = 1;
         return (g_exit_status);
     }
-    
+
     // Case 3: Exactly one argument is provided, and it is numeric.
     // We cast the exit code to an unsigned char to ensure it is within
     // the valid 0-255 range, then exit.
