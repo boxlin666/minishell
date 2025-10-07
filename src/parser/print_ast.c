@@ -3,15 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   print_ast.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:27:22 by helin             #+#    #+#             */
-/*   Updated: 2025/10/06 17:10:04 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/07 21:37:24 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include"parser.h"
+#include "parser.h" // Assumed to contain all necessary struct definitions
+#include <stdio.h>
 
+// No changes needed for this helper function.
 static void print_indent(int depth)
 {
     int i = 0;
@@ -23,6 +25,7 @@ static void print_indent(int depth)
     }
 }
 
+// No changes needed for this helper function.
 static const char *get_node_type_str(t_node_type type)
 {
     if (type == NODE_CMD)
@@ -36,14 +39,37 @@ static const char *get_node_type_str(t_node_type type)
     return ("INVALID");
 }
 
+/**
+ * @brief  [NEW HELPER] Returns the string representation for a redirection type.
+ * @param  type The redirection type enum.
+ * @return A string literal (e.g., "<", ">>").
+ */
+static const char *get_redir_type_str(t_redir_type type)
+{
+    if (type == REDIR_INPUT)
+        return ("<");
+    if (type == REDIR_OUTPUT)
+        return (">");
+    if (type == _REDIR_APPEND)
+        return (">>");
+    if (type == REDIR_HEREDOC)
+        return ("<<");
+    return ("?"); // Should not happen
+}
+
+/**
+ * @brief [IMPROVED] Prints the details of a simple command node.
+ * Now prints redirections in a compact, indented format.
+ */
 static void print_simple_cmd(t_simple_cmd *cmd, int depth)
 {
     int i;
+    t_list *redir_node;
+    t_redir *redir;
 
-    (void)  depth; // Currently unused, but can be used for indentation if needed.
     if (!cmd)
         return;
-    // Print the command and its arguments
+    // Print the command and its arguments in a single line.
     printf(" [");
     i = 0;
     if (cmd->argv)
@@ -57,70 +83,51 @@ static void print_simple_cmd(t_simple_cmd *cmd, int depth)
         }
     }
     printf("]\n");
-    if (cmd->redirs)
+
+    // Print all redirections associated with this command, with increased indentation.
+    redir_node = cmd->redirs;
+    while (redir_node)
     {
-        t_list *redirs = cmd->redirs;
-        t_redir *redir_struct;
-        while (redirs)
-        {
-            redir_struct = (t_redir *)redirs->content;
-            printf("redir->filename = %s\n", redir_struct->filename);
-            if (redir_struct->type == REDIR_NONE)
-                printf("redir_struct->type is REDIR_NONE.\n");
-            else if (redir_struct->type == REDIR_INPUT)
-                printf("redir_struct->type is REDIR_INPUT.\n");
-            else if (redir_struct->type == REDIR_OUTPUT)
-                printf("redir_struct->type is REDIR_OUTPUT.\n");
-            else if (redir_struct->type == _REDIR_APPEND)
-                printf("redir_struct->type is _REDIR_APPEND.\n");
-            else if (redir_struct->type == REDIR_HEREDOC)
-                printf("redir_struct->type is REDIR_HEREDOC.\n");
-            if (redir_struct->to_expand == true)
-                printf("redir_struct to expand is true.\n");
-            else
-                printf("redir_struct to expand is false.\n");
-            printf("redir_struct->heredoc_fd = %d\n", redir_struct->heredoc_fd);
-            redirs = redirs->next;
-        }
+        redir = (t_redir *)redir_node->content;
+        print_indent(depth + 1); // Indent redirections further.
+        printf("REDIR: %s \"%s\" (expand: %s, heredoc_fd: %d)\n",
+               get_redir_type_str(redir->type),
+               redir->filename,
+               redir->to_expand ? "true" : "false",
+               redir->heredoc_fd);
+        redir_node = redir_node->next;
     }
-    // (Optional) You can also loop through cmd->redirects and print them.
-    // print_redirects(cmd->redirects, depth + 1);
 }
 
+/**
+ * @brief [IMPROVED] Recursively prints the AST with a more intuitive tree structure.
+ */
 static void print_ast_recursive(t_ast_node *node, int depth)
 {
-    // Base case: If the node is NULL, we've reached the end of a branch.
     if (!node)
-    {
-        print_indent(depth);
-        printf("<null>\n");
-        return;
-    }
+        return; // Simplified base case.
 
-    // 1. Print the current node's info (Root)
+    // 1. Print the current node's info with proper indentation.
     print_indent(depth);
     printf("NODE: %s", get_node_type_str(node->type));
 
-    // For command nodes, print their argv on the same line.
+    // 2. Handle different node types.
     if (node->type == NODE_CMD)
     {
+        // For command nodes, print their details and stop recursion.
         print_simple_cmd(node->data.cmd_node, depth);
-        return; // CMD nodes are leaves, no children to recurse on.
     }
-    printf("\n"); // Newline for operator nodes
-
-    // 2. Recurse on children (Left and Right, if they exist)
-    if (node->type == NODE_PIPE || node->type == NODE_AND || node->type == NODE_OR)
+    else // For operator nodes (PIPE, AND, OR)
     {
-        print_indent(depth);
-        printf(" L: \n");
+        printf("\n"); // Newline after the operator type.
+        // Recurse on children with increased depth.
+        // This creates a more natural tree view without extra "L:"/"R:" lines.
         print_ast_recursive(node->data.binary_op.left, depth + 1);
-        print_indent(depth);
-        printf(" R: \n");
         print_ast_recursive(node->data.binary_op.right, depth + 1);
     }
 }
 
+// No changes needed for the main wrapper function.
 void print_ast(t_ast_node *root)
 {
     if (!root)

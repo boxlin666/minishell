@@ -96,15 +96,15 @@ def test_complex_pipe(minishell_exec):
     command = "echo 'line one\\nline two\\nline three' | grep 'two' | wc -c"
     assert_shell_behavior(minishell_exec, command)
 
-# def test_heredoc(minishell_exec):
-#     """Tests here-document '<<' functionality."""
-#     command = """
-# cat << EOF
-# This is line 1.
-# This is line 2.
-# EOF
-# """
-#     assert_shell_behavior(minishell_exec, command.strip())
+def test_heredoc(minishell_exec):
+    """Tests here-document '<<' functionality."""
+    command = """
+cat << EOF
+This is line 1.
+This is line 2.
+EOF
+"""
+    assert_shell_behavior(minishell_exec, command.strip())
 
 def test_stateful_commands(minishell_exec):
     """Tests commands that change the shell's state, like 'cd' and 'export'."""
