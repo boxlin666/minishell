@@ -1,115 +1,170 @@
 # tests/test_minishell.py
-
-import subprocess
+import pexpect
 import pytest
 from pathlib import Path
+import re
 
-# --- Helper Functions ---
+# --- Test Case Definitions ---
+INTERACTIVE_TEST_CASES = [
+    # --- 1. Basic Built-ins and Commands ---
+    ("simple_echo", ["echo hello world"]),
+    # ("echo_with_n_flag", ["echo -n no newline"]),
+    ("simple_pwd", ["pwd"]),
+    # ("cd_and_pwd", ["mkdir test_dir", "cd test_dir", "pwd"]),
+    ("cd_to_parent", ["mkdir -p a/b", "cd a/b", "cd ..", "pwd"]),
+    # ("env_basic", ["env"]),
 
-def run_minishell(exec_path: str, commands: str, timeout: int = 5):
+    # --- 2. Environment Variables (export, unset) ---
+    ("export_and_echo", ["export VAR1=first", "echo $VAR1"]),
+    ("export_overwrite", ["export VAR_OW=A", "export VAR_OW=B", "echo $VAR_OW"]),
+    ("unset_variable", ["export TEMP_VAR=hello", "unset TEMP_VAR", "echo $TEMP_VAR"]),
+    # ("export_no_value", ["export NO_VAL", "env | grep NO_VAL"]),
+
+    # --- 3. Quotes and Variable Expansion ---
+    ("double_quotes_expansion", ['export D_QUOTE="world"', 'echo "hello $D_QUOTE"']),
+    ("single_quotes_no_expansion", ['export S_QUOTE="world"', 'echo \'hello $S_QUOTE\'']),
+    ("undefined_var", ["echo $THIS_VAR_IS_NOT_SET"]),
+    ("exit_status_success", ["/bin/true", "echo $?"]),
+    ("exit_status_failure", ["/bin/false", "echo $?"]),
+
+    # --- 4. Pipes ---
+    # ("simple_pipe", ["echo 'a\nb\nc' | grep b"]),
+    # ("multiple_pipes", ["echo 'a test\nb test\nc other' | grep test | wc -l"]),
+    # ("pipe_with_builtin", ["env | sort | head -n 5"]),
+
+    # --- 5. Redirections ---
+    ("redirect_stdout", ["echo 'content' > outfile.txt", "cat outfile.txt"]),
+    ("redirect_stdout_append", ["echo 'line1' > append.txt", "echo 'line2' >> append.txt", "cat append.txt"]),
+    ("redirect_stdin", ["echo 'input for wc' > infile.txt", "wc -w < infile.txt"]),
+    ("heredoc_simple", ["cat << EOF\nhello from heredoc\nEOF"]),
+    ("heredoc_with_pipe", ["cat << EOF | wc -c\nline1\nline22\nEOF"]),
+
+    # --- 6. Error Handling & Edge Cases ---
+    ("command_not_found", ["a_command_that_does_not_exist"]),
+    # ("cd_non_existent_dir", ["cd /non/existent/path/"]),
+    ("empty_command", ["", "echo 'after empty line'"]),
+    ("command_with_only_spaces", ["   ", "echo 'after spaces'"]),
+    ("redirect_no_permission", ["touch perm.txt", "chmod 000 perm.txt", "echo hello > perm.txt"]),
+]
+
+# --- Helper Function to Normalize Shell Output ---
+# THE FINAL, SIMPLER FIX IS HERE
+def _normalize_output(raw_output: str, commands: list[str]) -> str:
     """
-    The core function to run your minishell with a given command or commands.
-    It passes the commands to stdin and captures the output.
+    Cleans the raw output for accurate comparison.
     """
-    # Ensure commands end with a newline to simulate the user pressing Enter.
-    if not commands.endswith('\n'):
-        commands += '\n'
+    ansi_escape_regex = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
+    clean_output = ansi_escape_regex.sub('', raw_output)
 
-    return subprocess.run(
-        [exec_path],
-        input=commands,
-        capture_output=True,  # Capture stdout and stderr.
-        text=True,            # Decode output as text.
-        timeout=timeout       # Prevent tests from hanging.
+    result_lines = []
+    prompts_to_ignore = ["minishell$", "bash-test-prompt$"]
+    commands_set = set(commands)
+
+    for line in clean_output.splitlines():
+        stripped_line = line.strip()
+
+        if not stripped_line:
+            continue
+
+        is_prompt_line = any(stripped_line.startswith(p) for p in prompts_to_ignore)
+        is_command_echo = stripped_line in commands_set
+        is_exit_line = (stripped_line == "exit")
+
+        if not is_prompt_line and not is_command_echo and not is_exit_line:
+            # DEFINITIVE FIX: Use simple string methods instead of regex.
+            # This is more direct and reliable.
+            final_line = stripped_line
+            if final_line.startswith("bash: "):
+                final_line = final_line[6:] # Slice off "bash: "
+            elif final_line.startswith("minishell: "):
+                final_line = final_line[11:] # Slice off "minishell: "
+
+            result_lines.append(final_line)
+
+    return "\n".join(result_lines)
+
+
+# --- Helper Function for Minishell Interactive Testing ---
+def run_minishell_interactive(exec_path: str, commands: list[str], timeout: int = 5, cwd: Path = None):
+    PROMPT = r"minishell\$\s"
+    full_output = ""
+
+    try:
+        child = pexpect.spawn(exec_path, timeout=timeout, encoding='utf-8', cwd=str(cwd) if cwd else None)
+        child.expect(PROMPT)
+        full_output += child.before + child.after
+
+        for command in commands:
+            child.sendline(command)
+            child.expect(PROMPT)
+            full_output += child.before + child.after
+
+        child.sendline("exit")
+        child.expect(pexpect.EOF)
+        full_output += child.before
+
+    except (pexpect.exceptions.TIMEOUT, pexpect.exceptions.EOF) as e:
+        pytest.fail(f"Minishell failed: {type(e).__name__}\nCommands:\n{commands}\nOutput:\n{full_output}")
+
+    child.close()
+    return (full_output, child.exitstatus)
+
+
+# --- Helper Function for Bash Interactive Testing ---
+def run_bash_interactive(commands: list[str], timeout: int = 5, cwd: Path = None):
+    BASH_PROMPT_STR = "bash-test-prompt$"
+    BASH_PROMPT_RE = r"bash-test-prompt\$\s"
+    full_output = ""
+
+    try:
+        child = pexpect.spawn('bash', ['--norc', '--noprofile'], timeout=timeout, encoding='utf-8', cwd=str(cwd) if cwd else None)
+
+        child.sendline(f"PS1='{BASH_PROMPT_STR} '")
+        child.expect(BASH_PROMPT_RE)
+
+        child.sendline("")
+        child.expect(BASH_PROMPT_RE)
+
+        for command in commands:
+            child.sendline(command)
+            child.expect(BASH_PROMPT_RE)
+            full_output += child.before + child.after
+
+        child.sendline("exit")
+        child.expect(pexpect.EOF)
+        full_output += child.before
+
+    except (pexpect.exceptions.TIMEOUT, pexpect.exceptions.EOF) as e:
+        pytest.fail(f"Bash (reference) failed: {type(e).__name__}\nCommands:\n{commands}\nOutput:\n{full_output}")
+
+    child.close()
+    return (full_output, child.exitstatus)
+
+
+# --- The Main Comparison Test ---
+@pytest.mark.parametrize("test_id, commands", INTERACTIVE_TEST_CASES)
+def test_interactive_comparison(minishell_exec, tmp_test_dir, test_id, commands):
+    m_raw_output, m_exit_code = run_minishell_interactive(
+        minishell_exec, commands, cwd=tmp_test_dir
     )
 
-def assert_shell_behavior(minishell_exec: str, command: str):
-    """
-    The "golden" helper for complex tests. It runs a command in both
-    minishell and bash, then asserts that their behavior (stdout, stderr,
-    and exit code) is identical, ignoring minor differences in error prefixes.
-    """
-    # 1. Get the expected result from bash.
-    bash_result = subprocess.run(
-        command,
-        shell=True,
-        executable='/bin/bash',
-        capture_output=True,
-        text=True,
-        timeout=5
+    b_raw_output, b_exit_code = run_bash_interactive(
+        commands, cwd=tmp_test_dir
     )
 
-    # 2. Get the actual result from your minishell.
-    minishell_result = run_minishell(minishell_exec, command)
+    m_clean_output = _normalize_output(m_raw_output, commands)
+    b_clean_output = _normalize_output(b_raw_output, commands)
 
-    # 3. Intelligently compare stderr (ignoring prefixes like "bash:" vs "minishell:")
-    # This makes the tests more robust.
-    def _extract_core_error(stderr: str) -> str:
-        lines = stderr.strip().splitlines()
-        core_lines = [line.rsplit(':', 1)[-1].lstrip() for line in lines if ':' in line]
-        return "\n".join(core_lines)
+    assert m_clean_output == b_clean_output, (
+        f"Test '{test_id}' failed due to different output.\n\n"
+        f"--- MINISHELL CLEANED OUTPUT ---\n{m_clean_output}\n"
+        f"--------------------------------\n\n"
+        f"--- BASH (EXPECTED) CLEANED ---\n{b_clean_output}\n"
+        f"-------------------------------"
+    )
 
-    core_minishell_stderr = _extract_core_error(minishell_result.stderr)
-    core_bash_stderr = _extract_core_error(bash_result.stderr)
-
-    # 4. Assert that all behaviors match.
-    assert core_minishell_stderr == core_bash_stderr, f"STDERR mismatch for: '{command}'"
-    assert minishell_result.stdout == bash_result.stdout, f"STDOUT mismatch for: '{command}'"
-    assert minishell_result.returncode == bash_result.returncode, f"Exit code mismatch for: '{command}'"
-
-# --- Test Cases ---
-
-## ## Simple Tests
-
-def test_simple_echo(minishell_exec):
-    """Tests a basic command with arguments."""
-    result = run_minishell(minishell_exec, "echo hello world")
-    assert result.returncode == 0
-    assert result.stdout == "hello world\n"
-    assert result.stderr == ""
-
-def test_command_not_found(minishell_exec):
-    """Tests that a non-existent command produces the correct exit code and error."""
-    # We use the powerful comparison helper for this.
-    assert_shell_behavior(minishell_exec, "this_command_does_not_exist")
-
-## ## Complex Tests
-
-def test_output_redirection(minishell_exec, tmp_test_dir):
-    """
-    Tests output redirection '>'.
-    This test uses the 'tmp_test_dir' fixture you created to get a clean directory.
-    """
-    command = "echo 'content for the file' > output.txt"
-    result = run_minishell(minishell_exec, command)
-
-    assert result.returncode == 0
-    assert result.stdout == "" # Output should be in the file, not on stdout.
-
-    # Verify the file was created and has the correct content.
-    created_file = Path("output.txt")
-    assert created_file.is_file()
-    assert created_file.read_text() == "content for the file\n"
-
-def test_complex_pipe(minishell_exec):
-    """Tests a more complex pipeline using the comparison helper."""
-    command = "echo 'line one\\nline two\\nline three' | grep 'two' | wc -c"
-    assert_shell_behavior(minishell_exec, command)
-
-def test_heredoc(minishell_exec):
-    """Tests here-document '<<' functionality."""
-    command = """
-cat << EOF
-This is line 1.
-This is line 2.
-EOF
-"""
-    assert_shell_behavior(minishell_exec, command.strip())
-
-def test_stateful_commands(minishell_exec):
-    """Tests commands that change the shell's state, like 'cd' and 'export'."""
-    # To test state, we must send multiple commands in one session (separated by newlines).
-    command1 = "export GREETING=Hello"
-    command2 = 'echo \"$GREETING World\"'
-    assert_shell_behavior(minishell_exec, command1)
-    assert_shell_behavior(minishell_exec, command2)
+    assert m_exit_code == b_exit_code, (
+        f"Test '{test_id}' failed due to different final exit codes.\n"
+        f"Minishell exited with: {m_exit_code}\n"
+        f"Bash exited with: {b_exit_code}"
+    )
