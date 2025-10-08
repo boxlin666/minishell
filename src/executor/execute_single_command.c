@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/06 18:37:04 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/08 21:59:26 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,27 @@ int execute_simple_command(t_simple_cmd *cmd, t_shell_data *shell_data, t_list *
     // If the command is empty (e.g., just redirections like '> file'),
     // the redirections are handled, but there's nothing to execute.
     if (!cmd || !cmd->argv || !cmd->argv[0] )
-        return (0); // SUCCESS
+    {
+        // 初始化 infile 和 outfile，因为 apply_redirections 依赖它们
+		cmd->infile = STDIN_FILENO;
+		cmd->outfile = STDOUT_FILENO;
+
+		// 调用 apply_redirections 来实现文件创建/截断/追加的副作用
+		if (apply_redirections(cmd) != 0)
+		{
+			// 如果 open() 失败，apply_redirections 会返回错误
+			// 我们需要确保关闭所有可能已成功打开的fd
+			close_cmd_fds(cmd);
+			// 返回错误码，以便更新 $?
+			return (1);
+		}
+
+		// 关键步骤：我们只想要 open() 的副作用，不想要保持文件打开。
+		// 所以在成功应用重定向后，立即关闭刚刚打开的文件描述符。
+		close_cmd_fds(cmd);
+
+		return (0); // 成功处理
+    }
     pid = fork();
     if (pid == -1)
     {

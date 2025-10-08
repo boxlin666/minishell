@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 20:55:07 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/08 22:00:41 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,5 +31,6 @@ void child_routine(t_simple_cmd *cmd, t_shell_data *shell_data);
 int prepare_heredocs_ast(t_ast_node *node, t_shell_data *shell_data);
 char *find_cmd_path(char *cmd, t_env *env_list);
 void    print_simple_cmd(t_simple_cmd *cmd, int index);
-
+void	close_cmd_fds(t_simple_cmd *cmd);
+int	apply_redirections(t_simple_cmd *cmd);
 #endif

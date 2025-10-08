@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 21:20:09 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 08:03:20 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/08 22:00:20 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@
  * redirected (i.e., not standard FDs).
  * @param cmd The command structure containing the file descriptors.
  */
-static void	close_cmd_fds(t_simple_cmd *cmd)
+void	close_cmd_fds(t_simple_cmd *cmd)
 {
 	// If infile was redirected from the standard input, close it.
 	if (cmd->infile != STDIN_FILENO)
@@ -67,7 +67,7 @@ static int	open_file_for_redir(t_redir *redir)
  * @param cmd The command to process redirections for.
  * @return 0 on success, 1 on failure.
  */
-static int	apply_redirections(t_simple_cmd *cmd)
+int	apply_redirections(t_simple_cmd *cmd)
 {
 	t_list	*redir_node;
 	t_redir	*redir;
