@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:44:43 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 21:07:36 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/09 22:01:53 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,7 +78,19 @@ char	*find_cmd_path(char *cmd, t_env *env_list)
 	// 2. Search for the command in the PATH environment variable.
 	path_node = env_get(env_list, "PATH");
 	if (!path_node || !path_node->value)
-		return (NULL); // PATH not set or empty, cannot search.
+	{
+        // Fallback: Check if the command exists in the current directory.
+        // We still need to check if it's executable.
+        if (access(cmd, X_OK) == 0)
+        {
+            // If we just return strdup(cmd), execve might not find it
+            // because it doesn't automatically search CWD.
+            // It's safer to build an explicit relative path like "./cmd".
+            full_path = ft_strjoin("./", cmd);
+            return (full_path);
+        }
+        return (NULL); // Not in CWD either, so command not found.
+    }
 	paths = ft_split(path_node->value, ':');
 	if (!paths)
 		return (NULL); // Malloc error in ft_split.
@@ -100,5 +112,5 @@ char	*find_cmd_path(char *cmd, t_env *env_list)
 		i++;
 	}
 	free_split(paths);
-	return (NULL); // Command not found in any PATH directory.
+	return (NULL);
 }

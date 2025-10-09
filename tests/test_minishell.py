@@ -18,6 +18,7 @@ INTERACTIVE_TEST_CASES = [
     ("export_and_echo", ["export VAR1=first", "echo $VAR1"]),
     ("export_overwrite", ["export VAR_OW=A", "export VAR_OW=B", "echo $VAR_OW"]),
     ("unset_variable", ["export TEMP_VAR=hello", "unset TEMP_VAR", "echo $TEMP_VAR"]),
+    ("unset_PATH", ["unset PATH", "pwd","cd /bin", "ls | wc -l"]),
     # ("export_no_value", ["export NO_VAL", "env | grep NO_VAL"]),
 
     # --- 3. Quotes and Variable Expansion ---
@@ -28,7 +29,7 @@ INTERACTIVE_TEST_CASES = [
     ("exit_status_failure", ["/bin/false", "echo $?"]),
 
     # --- 4. Pipes ---
-    # ("simple_pipe", ["echo 'a\nb\nc' | grep b"]),
+    ("simple_pipe", ["echo 'abc' | grep b"]),
     # ("multiple_pipes", ["echo 'a test\nb test\nc other' | grep test | wc -l"]),
     # ("pipe_with_builtin", ["env | sort | head -n 5"]),
 
@@ -48,6 +49,8 @@ INTERACTIVE_TEST_CASES = [
 
     # --- .Syntax Errors
     ("single_redir_in", [">"]),
+    ("cmd not found", [".."]),
+    ("Is a directory", ["../"]),
 ]
 
 # --- Helper Function to Normalize Shell Output ---
