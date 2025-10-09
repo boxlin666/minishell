@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/07 22:30:37 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/09 18:09:56 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	if (!head)
 		return (2);
 	if (is_empty_cmd_line(head))
-		return (0);
+		return (ft_lstclear(&head, delete_token), 0);
 	head2 = expand_token_list(head, g_exit_status, shell_data);
 	ast_root = build_ast(head2);
 	if (ast_root)
