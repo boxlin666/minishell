@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/05 18:52:15 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/09 20:16:34 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -184,6 +184,9 @@ int			expander_helper(char *src, char *dst, int exit_code,
 int			handle_var_normal(char *dst, char *var_name, int *index_dst, t_shell_data *shell_data);
 int			handle_var_exit_code(int exit_code, int *index_dst, char *dst);
 int			dollar_ended_str(char *str);
+
+//expander_globbing.c
+t_list	*expand_globbing(t_list *token_list);
 
 //print_lexer.c
 void		print_token_list(t_list *list);
