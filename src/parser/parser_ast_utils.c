@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_ast_utils.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/06 17:48:25 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/09 20:39:45 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,9 +24,9 @@ t_token_type    peek_token_type(t_list *tokens)
 void    *parser_error(t_list *tokens)
 {
     t_token *token_struct;
- 
-    ft_fprintf(2, "minishell: syntax error near unexpected token '");
-    if (!tokens || peek_token_type(tokens) == TOKEN_EOF) 
+
+    ft_fprintf(2, "minishell: syntax error near unexpected token `");
+    if (!tokens || peek_token_type(tokens) == TOKEN_EOF)
         ft_fprintf(2, "newline");
     else
     {

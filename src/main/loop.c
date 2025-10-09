@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/09 18:09:56 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/09 20:29:42 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,6 +83,10 @@ int execute_command(char *line, t_shell_data *shell_data)
             return (130); // 130 is the typical exit code for Ctrl+C
         }
     }
+	else
+	{
+		return 2;
+	}
 	// print_ast(ast_root);
 	status = executor(ast_root, shell_data);
 	if(head2)
