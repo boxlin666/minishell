@@ -45,6 +45,9 @@ INTERACTIVE_TEST_CASES = [
     ("empty_command", ["", "echo 'after empty line'"]),
     ("command_with_only_spaces", ["   ", "echo 'after spaces'"]),
     ("redirect_no_permission", ["touch perm.txt", "chmod 000 perm.txt", "echo hello > perm.txt"]),
+
+    # --- .Syntax Errors
+    ("single_redir_in", [">"]),
 ]
 
 # --- Helper Function to Normalize Shell Output ---
@@ -78,7 +81,7 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
                 final_line = final_line[6:] # Slice off "bash: "
             elif final_line.startswith("minishell: "):
                 final_line = final_line[11:] # Slice off "minishell: "
-
+            final_line = final_line.replace('`', "'")
             result_lines.append(final_line)
 
     return "\n".join(result_lines)
