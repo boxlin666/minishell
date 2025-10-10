@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   loop.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/07 22:30:37 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/10 21:20:08 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,6 +62,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 {
 	t_list		*head;
 	t_list		*head2;
+	t_list		*head3;
 	t_ast_node	*ast_root;
 	int			status;
 
@@ -71,7 +72,10 @@ int execute_command(char *line, t_shell_data *shell_data)
 	if (is_empty_cmd_line(head))
 		return (0);
 	head2 = expand_token_list(head, g_exit_status, shell_data);
-	ast_root = build_ast(head2);
+	if (!head2)
+		return (ft_lstclear(&head, delete_token), 2);
+	head3 = expand_globbing(head2);	
+	ast_root = build_ast(head3);
 	if (ast_root)
     {
         if (prepare_heredocs_ast(ast_root, shell_data) != 0)
@@ -79,14 +83,14 @@ int execute_command(char *line, t_shell_data *shell_data)
             // 如果 heredoc 被 Ctrl+C 中断，需要处理错误
             // 这里可以根据项目要求返回特定状态码或进行清理
             free_ast(ast_root);
-            ft_lstclear(&head2, delete_token);
+            ft_lstclear(&head3, delete_token);
             return (130); // 130 is the typical exit code for Ctrl+C
         }
     }
 	// print_ast(ast_root);
 	status = executor(ast_root, shell_data);
-	if(head2)
-		ft_lstclear(&head2, delete_token);
+	if(head3)
+		ft_lstclear(&head3, delete_token);
 	free_ast(ast_root);
 	return (status);
 }
