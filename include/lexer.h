@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/09 20:16:34 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/10 18:12:50 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
 # include <stdio.h>
 # include <stdlib.h>
 # include <unistd.h>
+# include <dirent.h>
 # include "libft.h"
 
 /**
@@ -132,6 +133,23 @@ typedef struct s_expander_index
 	int		src;
 	int		dst;
 }	t_expander_index;
+
+typedef	struct s_glob
+{
+	DIR	*dir;
+	struct	dirent *entry;
+	char	**result;
+	int		nbr_file;
+}	t_glob;
+
+typedef	struct	s_glob_lists
+{
+	t_list	*head_token_list;
+	t_list	*prev;
+	t_list	*next;
+	t_list	*new_token_list;
+	t_list	*tail_new_token_list;
+}	t_glob_lists;
 
 //lexer_refiner.c
 t_list		*create_segments(char *str);
