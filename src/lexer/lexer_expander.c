@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_expander.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 22:08:37 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/05 17:32:21 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/10 21:38:05 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,11 +15,11 @@
 #include "minishell.h"
 
 /**
-* @brief join s1 and s2 into one string, 
+* @brief join s1 and s2 into one string,
 * if all of them are NULL, return NULL.
 * if only one of them is NULL,
 * then copy paste the content of another one.
-* this is a helper function for "assemble segments" 
+* this is a helper function for "assemble segments"
 * to help append each expanded
 * segment content into one string.
 */
@@ -90,38 +90,50 @@ char	*expand_variable(t_list *cur_seg_node, t_segment *cur_seg_struct,
 * segments linked list, then we need to trim the "$" at the end of the str_expand
 */
 
-/** otherwise (if the str_expand ended by "$" and it is the last node 
-* from segments linked list), we need to keep the entier str_expand content and 
+/** otherwise (if the str_expand ended by "$" and it is the last node
+* from segments linked list), we need to keep the entier str_expand content and
 * append it into str.
  */
-char	*assemble_segments(t_list *cur_seg_node, int exit_code,
-			int prev_heredoc, t_shell_data *shell_data)
+/**
+ * @brief (修改后) 将分段内容组装成字符串，如果分段是变量则展开。
+ * expand_variable 函数应该足够智能，能处理所有展开的边界情况。
+ */
+char    *assemble_segments(t_list *cur_seg_node, int exit_code,
+            int prev_heredoc, t_shell_data *shell_data)
 {
-	t_segment	*cur_seg_struct;
-	char		*str_expand;
-	char		*str;
-	char		*tmp;
+    t_segment   *cur_seg_struct;
+    char        *str_expand;
+    char        *str;
+    char        *tmp;
 
-	str = NULL;
-	while (cur_seg_node)
-	{
-		cur_seg_struct = (t_segment *)cur_seg_node->content;
-		str_expand = expand_variable(cur_seg_node, cur_seg_struct,
-				exit_code, prev_heredoc, shell_data);
-		if (!str_expand)
-			return (free(str), NULL);
-		if (dollar_ended_str(str_expand)
-			&& cur_seg_node->next && ft_strcmp("$", str_expand))
-			str_expand[ft_strlen(str_expand) - 1] = '\0';
-		tmp = ft_strjoin_expand(str, str_expand);
-		if (!tmp)
-			return (free(str_expand), free(str), NULL);
-		free(str_expand);
-		free(str);
-		str = tmp;
-		cur_seg_node = cur_seg_node->next;
-	}
-	return (str);
+    str = NULL;
+    while (cur_seg_node)
+    {
+        cur_seg_struct = (t_segment *)cur_seg_node->content;
+
+        // 我们完全信任 expand_variable，它返回的结果应该是干净、完整且正确的。
+        // 它不应该返回一个在中间过程需要被修正的、带有多余'$'的字符串。
+        str_expand = expand_variable(cur_seg_node, cur_seg_struct,
+                exit_code, prev_heredoc, shell_data);
+        if (!str_expand)
+            return (free(str), NULL);
+
+        // ====================================================================
+        // 核心修改：删除了下面这段补丁逻辑。
+        // if (dollar_ended_str(str_expand)
+        //     && cur_seg_node->next && ft_strcmp("$", str_expand))
+        //     str_expand[ft_strlen(str_expand) - 1] = '\0';
+        // ====================================================================
+
+        tmp = ft_strjoin_expand(str, str_expand);
+        if (!tmp)
+            return (free(str_expand), free(str), NULL);
+        free(str_expand);
+        free(str);
+        str = tmp;
+        cur_seg_node = cur_seg_node->next;
+    }
+    return (str);
 }
 
 /*
