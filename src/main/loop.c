@@ -70,7 +70,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	if (!head)
 		return (2);
 	if (is_empty_cmd_line(head))
-		return (0);
+		return (ft_lstclear(&head, delete_token), 0);
 	head2 = expand_token_list(head, g_exit_status, shell_data);
 	if (!head2)
 		return (ft_lstclear(&head, delete_token), 2);
@@ -87,6 +87,10 @@ int execute_command(char *line, t_shell_data *shell_data)
             return (130); // 130 is the typical exit code for Ctrl+C
         }
     }
+	else
+	{
+		return 2;
+	}
 	// print_ast(ast_root);
 	status = executor(ast_root, shell_data);
 	if(head3)

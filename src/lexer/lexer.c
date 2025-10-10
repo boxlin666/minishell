@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:41:15 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/26 21:59:01 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/09 20:39:35 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -104,12 +104,12 @@ int	check_illegal_meta_char(t_segment *seg_node)
 		&& (seg_node->seg_type == D_QUOTED_VAR
 			|| seg_node->seg_type == LITERAL
 			|| seg_node->seg_type == VAR_EXPANSION))
-		return (ft_putstr_fd("syntax error near unexpected token '&'\n", 2), 1);
+		return (ft_putstr_fd("syntax error near unexpected token `&'\n", 2), 1);
 	if (ft_strchr(seg_node->content, ';')
 		&& (seg_node->seg_type == D_QUOTED_VAR
 			|| seg_node->seg_type == LITERAL
 			|| seg_node->seg_type == VAR_EXPANSION))
-		return (ft_putstr_fd("syntax error near unexpected token ';'\n", 2), 1);
+		return (ft_putstr_fd("syntax error near unexpected token `;'\n", 2), 1);
 	return (0);
 }
 

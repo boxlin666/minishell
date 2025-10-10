@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/25 20:00:11 by helin             #+#    #+#             */
-/*   Updated: 2025/09/25 20:06:30 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/10 13:42:44 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,8 @@ static void	ft_format_handler(int fd, va_list args, const char format)
 		ft_putstr_fd(va_arg(args, char *), fd);
 	else if (format == 'd')
 		ft_putnbr_fd(va_arg(args, int), fd);
+	else if (format == 'c')
+		ft_putchar_fd(va_arg(args, int), fd);
 }
 
 /*
