@@ -27,6 +27,9 @@ INTERACTIVE_TEST_CASES = [
     ("undefined_var", ["echo $THIS_VAR_IS_NOT_SET"]),
     ("exit_status_success", ["/bin/true", "echo $?"]),
     ("exit_status_failure", ["/bin/false", "echo $?"]),
+    ("echo space var", ['echo "   $   "']),
+    ("echo vars", ['echo "$USER$HOME"']),
+    #("echo vars with dollar", ['echo "$USER$HOME$"']),
 
     # --- 4. Pipes ---
     ("simple_pipe", ["echo 'abc' | grep b"]),
