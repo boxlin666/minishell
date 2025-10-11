@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/03 15:17:08 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/10 21:51:36 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/11 18:20:02 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,7 +49,7 @@ void	print_token_list(t_list *list)
 	while (list)
 	{
 		token = (t_token *)list->content;
-		printf("token->content = |%s| ", token->content);
+		/*printf("token->content = |%s| ", token->content);
 		if (token->type == WORD)
 			printf("token->type = WORD");
 		else if (token->type == PIPE)
@@ -74,8 +74,8 @@ void	print_token_list(t_list *list)
 			printf("token->type = TOKEN_EOF");
 		printf("\n");
 		print_segment_list(token->segments);
-		printf("====token->result = |%s|====\n\n", token->result);
-		// printf("%s", token->result);
+		printf("====token->result = |%s|====\n\n", token->result);*/
+		 printf("%s", token->result);
 		if (list->next)
 			printf(" ");
 		list = list->next;

@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/09 21:58:14 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/11 17:49:22 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -117,13 +117,13 @@ void lexer_test(int argc, char **argv, char **envp)
     NULL};
 
 	if (argc == 2) 
-	{ 
+	{
 		char *argv_copy[10];
 		for (int i = 0; argv_list[i]; i++)
  			argv_copy[i] = strdup(argv_list[i]);
 		argv_copy[9] = NULL;
-		shell_data.env_list = env_from_envp(envp); 
-		builtin_export(argv_copy, &shell_data); 
+		shell_data.env_list = env_from_envp(envp);
+		builtin_export(argv_copy, &shell_data);
 		head = refine_token_list(argv[1]);
 		head2 = expand_token_list(head, 0, &shell_data);
 		if (!head2)
@@ -134,10 +134,10 @@ void lexer_test(int argc, char **argv, char **envp)
 			return ;
 		}
 		head3 = expand_globbing(head2);
-		print_token_list(head3); 
-		ft_lstclear(&head3, delete_token); 
+		print_token_list(head3);
+		ft_lstclear(&head3, delete_token);
 		for (int i = 0; argv_copy[i]; i++)
-    		free(argv_copy[i]);
+    			free(argv_copy[i]);
 		free_env_list(shell_data.env_list);
 	}
 }
