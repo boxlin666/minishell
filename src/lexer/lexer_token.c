@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:28:57 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/17 21:53:17 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/11 21:06:55 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -132,6 +132,8 @@ int	add_double_c_token(t_lexer *lexer, char c_cmd_line1, char c_cmd_line2)
 		token_type = REDIR_APPEND;
 	else if (c_cmd_line1 == '<' && c_cmd_line2 == '<')
 		token_type = HEREDOC;
+	else if (c_cmd_line1 == '>' && c_cmd_line2 == '|')
+		token_type = REDIR_OUT;
 	else if (c_cmd_line1 == '|' && c_cmd_line2 == '|')
 		token_type = OR_OP;
 	else if (c_cmd_line1 == '&' && c_cmd_line2 == '&')
