@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/05 18:52:15 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/10 20:53:23 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,7 @@
 # include <stdio.h>
 # include <stdlib.h>
 # include <unistd.h>
+# include <dirent.h>
 # include "libft.h"
 
 /**
@@ -133,6 +134,23 @@ typedef struct s_expander_index
 	int		dst;
 }	t_expander_index;
 
+typedef	struct s_glob
+{
+	DIR	*dir;
+	struct	dirent *entry;
+	char	**result;
+	int		nbr_file;
+}	t_glob;
+
+typedef	struct	s_glob_lists
+{
+	t_list	*head_token_list;
+	t_list	*prev;
+	t_list	*next;
+	t_list	*new_token_list;
+	t_list	*tail_new_token_list;
+}	t_glob_lists;
+
 //lexer_refiner.c
 t_list		*create_segments(char *str);
 
@@ -184,6 +202,29 @@ int			expander_helper(char *src, char *dst, int exit_code,
 int			handle_var_normal(char *dst, char *var_name, int *index_dst, t_shell_data *shell_data);
 int			handle_var_exit_code(int exit_code, int *index_dst, char *dst);
 int			dollar_ended_str(char *str);
+
+//expander_globbing_scan.c
+int		count_nbr_file(t_token *cur_token_struct);
+void	init_glob_struct(t_token *cur_token_struct, t_glob *glob, bool *status);
+char	**fill_array_result(t_token *cur_token_struct, t_glob *glob, bool *status);
+char	**read_files_to_array(t_token *cur_token_struct, bool *status);
+
+//expander_globbing.c
+t_list	*convert_argv_to_list(char **argv, bool *status);
+t_list	*create_expanded_token_list(t_list *token_list, bool *status);
+void	insert_new_token_list(t_glob_lists *glob_list, t_list *token_list, bool *status);
+t_list	*expand_globbing(t_list *token_list);
+
+//lexer_expander_globbing_utils.c
+void	sort_result(char **result);
+void	free_result(char **result);
+void	free_partial_result(char **result, int filled);
+
+//globbing_match.c
+int		ft_fnmatch(char *pattern, char *string);
+
+//globbing_check.c
+bool	should_be_expand(t_list *token_list);
 
 //print_lexer.c
 void		print_token_list(t_list *list);

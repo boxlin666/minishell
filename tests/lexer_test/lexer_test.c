@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/05 21:02:14 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/09 21:58:14 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -102,7 +102,8 @@ void	free_env_list(t_env *env_list)
 void lexer_test(int argc, char **argv, char **envp) 
 { 
 	t_shell_data shell_data; t_list *head; 
-	t_list *head2; 
+	t_list *head2;
+	t_list	*head3;
 	char *argv_list[] = {
     "export",
     "VAR=var",
@@ -132,8 +133,9 @@ void lexer_test(int argc, char **argv, char **envp)
 			free_env_list(shell_data.env_list);
 			return ;
 		}
-		print_token_list(head2); 
-		ft_lstclear(&head2, delete_token); 
+		head3 = expand_globbing(head2);
+		print_token_list(head3); 
+		ft_lstclear(&head3, delete_token); 
 		for (int i = 0; argv_copy[i]; i++)
     		free(argv_copy[i]);
 		free_env_list(shell_data.env_list);
