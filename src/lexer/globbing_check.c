@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 18:23:18 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/10 20:49:19 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/11 17:25:03 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,7 @@ bool	should_be_expand(t_list *token_list)
 	while (seg_list)
 	{
 		seg_node = (t_segment *)seg_list->content;
-		if (seg_node->seg_type == WORD && ft_strchr(seg_node->content, '*'))
+		if (seg_node->seg_type == LITERAL && ft_strchr(seg_node->content, '*'))
 			to_expand = true;
 		seg_list = seg_list->next;
 	}
