@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander_segment.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/10 22:05:45 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/11 19:44:26 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -137,11 +137,13 @@ char    *expander(char *src, int exit_code, t_shell_data *shell_data)
             // 如果'$'是字符串的最后一个字符，或者其后的字符不是合法的变量字符
             // (字母数字、下划线)也不是特殊变量'?'，那么就把它当作普通字符处理。
             // 这就正确处理了 "$ "、"$/"、"$=" 等情况。
-            if (next_char == '\0' || (!ft_isalnum(next_char) && next_char != '_' && next_char != '?'))
-            {
+			if (ft_isdigit(next_char) || next_char == '$' || next_char == '!' || next_char == '#' || next_char == '*' || next_char == '@' || next_char == '-') 
+				index.src += 2;
+            else if (next_char == '\0' || (!ft_isalnum(next_char) && next_char != '_' && next_char != '?'))
+			{
                 // 只把 '$' 本身复制过去，然后继续处理下一个字符
                 ft_memcpy(&dst[index.dst++], &src[index.src++], 1);
-            }
+            }	
             else
             {
                 // 确认是一个需要展开的变量后，才调用辅助函数
