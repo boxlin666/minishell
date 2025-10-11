@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   loop.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/10 21:20:08 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/11 20:33:47 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,7 +74,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	head2 = expand_token_list(head, g_exit_status, shell_data);
 	if (!head2)
 		return (ft_lstclear(&head, delete_token), 2);
-	head3 = expand_globbing(head2);	
+	head3 = expand_globbing(head2);
 	ast_root = build_ast(head3);
 	if (ast_root)
     {
