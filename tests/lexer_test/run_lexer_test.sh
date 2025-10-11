@@ -19,6 +19,7 @@ export SPECIAL='a b c'
 export EMPTY=''
 touch infile
 
+[
 # test list
 TESTS=(
     "ls		-l"
@@ -103,6 +104,7 @@ world	coucou blabla"
     "echo \"\$\"\"\$\""
     "echo \"\$\"\$"
     "echo \$\"\$\""
+    "echo \$HOME\$USER\$"
 )
 
 for i in "${!TESTS[@]}"; do
@@ -146,4 +148,6 @@ done
 rm -f infile
 rm -f file
 rm -f outfile
+
+
 
