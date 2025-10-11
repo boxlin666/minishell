@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:26:59 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/08 22:20:13 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/11 21:06:53 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,6 +78,7 @@ int	is_double_c_token(char c_cmd_line1, char c_cmd_line2)
 {
 	if ((c_cmd_line1 == '>' && c_cmd_line2 == '>')
 		|| (c_cmd_line1 == '<' && c_cmd_line2 == '<')
+		|| (c_cmd_line1 == '>' && c_cmd_line2 == '|')
 		|| (c_cmd_line1 == '|' && c_cmd_line2 == '|')
 		|| (c_cmd_line1 == '&' && c_cmd_line2 == '&'))
 		return (1);
