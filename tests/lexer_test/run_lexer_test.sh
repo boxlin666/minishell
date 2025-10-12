@@ -107,6 +107,7 @@ world	coucou blabla"
     "echo \$HOME\$USER\$"
     ">| echo hello"
     "echo hello ; "
+    "\$EMPTY \$EMPTY echo hello world"
 )
 
 for i in "${!TESTS[@]}"; do
