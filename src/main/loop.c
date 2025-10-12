@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/11 21:55:33 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/12 19:02:22 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,6 +63,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	t_list		*head;
 	t_list		*head2;
 	t_list		*head3;
+	t_list		*head4;
 	t_ast_node	*ast_root;
 	int			status;
 
@@ -73,9 +74,12 @@ int execute_command(char *line, t_shell_data *shell_data)
 	if (!head2)
 		return (2);
 	head3 = expand_globbing(head2);
-	if (is_empty_cmd_line(head3))
-		return (ft_lstclear(&head3, delete_token), 0);
-	ast_root = build_ast(head3);
+	if (!head3)
+		return (ft_lstclear(&head3, delete_token), 2);
+	head4 = remove_empty_token(head3);
+	if (is_empty_cmd_line(head4))
+		return (ft_lstclear(&head4, delete_token), 0);
+	ast_root = build_ast(head4);
 	if (ast_root)
     {
         if (prepare_heredocs_ast(ast_root, shell_data) != 0)
@@ -83,7 +87,7 @@ int execute_command(char *line, t_shell_data *shell_data)
             // 如果 heredoc 被 Ctrl+C 中断，需要处理错误
             // 这里可以根据项目要求返回特定状态码或进行清理
             free_ast(ast_root);
-            ft_lstclear(&head3, delete_token);
+            ft_lstclear(&head4, delete_token);
             return (130); // 130 is the typical exit code for Ctrl+C
         }
     }
@@ -93,8 +97,8 @@ int execute_command(char *line, t_shell_data *shell_data)
 	}
 	// print_ast(ast_root);
 	status = executor(ast_root, shell_data);
-	if(head3)
-		ft_lstclear(&head3, delete_token);
+	if(head4)
+		ft_lstclear(&head4, delete_token);
 	free_ast(ast_root);
 	return (status);
 }

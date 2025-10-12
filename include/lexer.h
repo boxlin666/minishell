@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/10 20:53:23 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/12 18:32:24 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -202,6 +202,9 @@ int			expander_helper(char *src, char *dst, int exit_code,
 int			handle_var_normal(char *dst, char *var_name, int *index_dst, t_shell_data *shell_data);
 int			handle_var_exit_code(int exit_code, int *index_dst, char *dst);
 int			dollar_ended_str(char *str);
+
+//remove_empty_token.c
+t_list	*remove_empty_token(t_list *token_list);
 
 //expander_globbing_scan.c
 int		count_nbr_file(t_token *cur_token_struct);
