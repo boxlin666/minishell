@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_single_command.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/08 21:59:26 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/13 18:27:52 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,6 +60,7 @@ int execute_simple_command(t_simple_cmd *cmd, t_shell_data *shell_data, t_list *
     if (pid == 0)
     {
         // --- Child Process ---
+        setup_signal_child();
         child_routine(cmd, shell_data);
     }
 
