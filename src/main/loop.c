@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/12 19:02:22 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/13 21:38:53 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 #include <readline/readline.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <signal.h>
 
 extern volatile sig_atomic_t g_exit_status;
 /**
@@ -114,6 +115,7 @@ void	shell_loop(t_shell_data *shell_data)
 
 	while (1)
 	{
+		setup_signal_interactive();
 		if(shell_data->is_interactive)
 			line = read_input();
 		else
