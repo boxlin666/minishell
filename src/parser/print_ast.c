@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:27:22 by helin             #+#    #+#             */
-/*   Updated: 2025/10/07 21:37:24 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/13 11:40:31 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,6 +36,8 @@ static const char *get_node_type_str(t_node_type type)
         return ("AND (&&)");
     if (type == NODE_OR)
         return ("OR (||)");
+    if (type == NODE_GROUP)
+        return ("GROUP()");
     return ("INVALID");
 }
 

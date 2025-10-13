@@ -43,6 +43,8 @@ INTERACTIVE_TEST_CASES = [
     ("redirect_stdin", ["echo 'input for wc' > infile.txt", "wc -w < infile.txt"]),
     ("heredoc_simple", ["cat << EOF\nhello from heredoc\nEOF"]),
     ("heredoc_with_pipe", ["cat << EOF | wc -c\nline1\nline22\nEOF"]),
+    ("fail but need heredoc", ["cat << stop | cat > >\nhello\nstop"]),
+    # ("complex test", ["ls | cat << stop | ls -la | cat << stop1 | ls | cat << stop2 | ls -la >> out | cat << stop3"]),
 
     # --- 6. Error Handling & Edge Cases ---
     ("command_not_found", ["a_command_that_does_not_exist"]),

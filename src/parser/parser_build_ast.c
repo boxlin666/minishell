@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_build_ast.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/06 19:08:01 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/13 11:39:01 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,8 +15,8 @@
 #include "xwarp.h"
 
 /**
- * @brief Check if the start token is valid before pipeline 
- * or the start token is valid after pipeline 
+ * @brief Check if the start token is valid before pipeline
+ * or the start token is valid after pipeline
  */
 bool	is_command_boundary_ok(t_list *tokens)
 {
@@ -31,48 +31,70 @@ bool	is_command_boundary_ok(t_list *tokens)
 }
 
 /**
- * @brief Parses the highest precedence units: 
- * a grouped command or a simple command.
- * Parentheses are now treated purely for precedence grouping.
- * @param tokens A pointer to the current position in the token list.
- * @return An AST node representing the parsed unit.
- * @note sub_ast represents the AST parsed inside the parentheses.
- * 1st check if the start token is valid to generate a simple command
- * 2nd generate the sub ast node
- * 3rd if the unit is not ended up by ")", then syntax error
- * if not covered by "()", then it is just a simple cmd
+ * @brief 解析最高优先级的单元：一个被括号分组的命令或一个简单命令。
+ * @param tokens 指向 token 链表当前位置的指针。
+ * @return 代表解析单元的 AST 节点。
  */
-t_ast_node	*parse_unit(t_list **tokens)
+t_ast_node  *parse_unit(t_list **tokens)
 {
-	t_ast_node	*sub_ast;
+    t_ast_node  *sub_ast;    // 括号内命令解析出的子树
+    t_ast_node  *group_node; // 包裹子树的、代表分组的父节点
 
-	if (peek_token_type(*tokens) == LPAREN)
-	{
-		consume_token(tokens);
-		if (is_command_boundary_ok(*tokens))
-			return (parser_error(*tokens));
-		sub_ast = parse_and_or(tokens);
-		if (!sub_ast)
-			return (NULL);
-		if (peek_token_type(*tokens) != RPAREN)
-		{
-			free_ast(sub_ast);
-			return (parser_error(*tokens));
-		}
-		consume_token(tokens);
-		return (sub_ast);
-	}
-	else
-		return (parse_simple_command(tokens));
+    if (peek_token_type(*tokens) == LPAREN)
+    {
+        consume_token(tokens); // 消费掉 '('
+        if (!is_command_boundary_ok(*tokens))
+            return (parser_error(*tokens)); // 语法检查，如 "()" 或 "(|...)"
+
+        sub_ast = parse_and_or(tokens); // 递归地解析括号内的所有内容
+        if (!sub_ast)
+            return (NULL); // 如果内部解析失败，直接返回
+
+        if (peek_token_type(*tokens) != RPAREN)
+        {
+            free_ast(sub_ast); // 如果没有找到匹配的 ')'，释放已创建的子树并报错
+            return (parser_error(*tokens));
+        }
+        consume_token(tokens); // 消费掉 ')'
+
+        // --- 关键改动 1: 创建一个 NODE_GROUP 节点来包裹子树 ---
+        group_node = create_group_node(sub_ast);
+        if (!group_node)
+        {
+            free_ast(sub_ast); // 如果节点创建失败，清理并返回 NULL
+            return (NULL);
+        }
+
+        // --- 关键改动 2: 在 ')' 之后，继续解析可能存在的重定向 ---
+        // 这里的逻辑和你解析简单命令的重定向部分应该是一样的。
+        // 你可能需要一个类似 add_redir_to_node 的函数来避免代码重复。
+        while (is_redirection(peek_token_type(*tokens)))
+        {
+            // 此处调用一个函数来处理重定向，并将其添加到 group_node->redirs 列表中。
+            // 这个函数的实现会和你 parse_simple_command 中的重定向处理逻辑类似。
+            // 如果添加重定向失败，需要释放所有已分配的资源。
+            //
+            // 假设你有一个函数 int add_redir_to_cmd(t_list **tokens, t_simple_cmd *cmd, ...);
+            // 你可能需要一个更通用的版本: int add_redir_to_ast_node(t_list **tokens, t_ast_node *node);
+            // 这里为了演示，我们假设存在这样一个函数并返回 bool 值。
+            if (add_redir_to_ast_node(tokens, group_node) == false)
+            {
+                 free_ast(group_node);
+                 return (parser_error(*tokens));
+            }
+        }
+        return (group_node); // 返回包裹后的 group_node，而不是 sub_ast
+    }
+    else
+        return (parse_simple_command(tokens));
 }
-
 /**
  * @brief Parses a pipeline (a series of commands connected by '|').
  * Pipe has a higher precedence than AND/OR.
  * @param tokens A pointer to the current position in the token list.
  * @return An AST node representing the entire pipeline.
  * @note 1st check if the start token is valid before pipeline.
- * 2nd after finishing parsing for the left node, 
+ * 2nd after finishing parsing for the left node,
  * we parse the right side of the pipeline in the loop.
  * 3rd assemble the left node and right node, left node becomes root.
  */
