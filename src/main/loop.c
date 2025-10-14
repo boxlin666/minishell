@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/13 21:38:53 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/14 20:19:24 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -115,7 +115,6 @@ void	shell_loop(t_shell_data *shell_data)
 
 	while (1)
 	{
-		setup_signal_interactive();
 		if(shell_data->is_interactive)
 			line = read_input();
 		else

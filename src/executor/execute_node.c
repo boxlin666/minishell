@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/13 21:40:27 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/14 20:19:34 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,6 @@ int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
     status = 0;
     if (!node)
         return (status);
-    setup_signal_non_interactive();
     // For simple commands, execute and add PID to the list.
     if (node->type == NODE_CMD)
         return (execute_simple_command(node->data.cmd_node, shell_data, pid_list));
