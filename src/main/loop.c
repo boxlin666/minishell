@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/13 11:41:09 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/15 13:17:39 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@
 #include <readline/readline.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <signal.h>
 
 extern volatile sig_atomic_t g_exit_status;
 /**
