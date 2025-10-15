@@ -3,14 +3,15 @@
 /*                                                        :::      ::::::::   */
 /*   parser_redirection.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/13 11:10:55 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/15 22:26:53 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "parser.h"
+#include "lexer.h"
 #include "minishell.h"
 #include "xwarp.h"
 
@@ -35,6 +36,7 @@ t_redir_type    convert_token_type_to_redir_type(t_token_type type)
 int is_ambiguous_redirect(t_list *token)
 {
     t_token *token_struct;
+    t_token *next_token_struct;
     t_list  *seg_list;
     t_segment   *seg_struct;
 
@@ -42,6 +44,11 @@ int is_ambiguous_redirect(t_list *token)
         return (0);
     token_struct = (t_token *)token->content;
     if (token_struct->type != WORD)
+        return (0);
+    next_token_struct = (t_token *)(token->next)->content;
+    if (token_struct->globbing_new_token == true && next_token_struct->globbing_new_token == true)
+        return (1);
+    if (!token_struct->segments)
         return (0);
     seg_list = (t_list *)token_struct->segments;
     seg_struct = (t_segment *)seg_list->content;
@@ -58,6 +65,11 @@ void    print_ambiguous_redirect(t_list *token)
 
     token_struct = (t_token *)token->content;
     seg_list = (t_list *)token_struct->segments;
+    if (!seg_list)
+    {
+        ft_fprintf(2, "minishell: %s ambiguous redirect\n", token_struct->before_wildcard);
+        return;
+    }
     seg_struct = (t_segment *)seg_list->content;
     ft_fprintf(2, "minishell: %s ambiguous redirect\n", seg_struct->content);
 }

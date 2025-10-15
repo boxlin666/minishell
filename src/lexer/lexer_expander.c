@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_expander.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 22:08:37 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/10 21:38:05 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/15 19:52:14 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@
 * to help append each expanded
 * segment content into one string.
 */
-static	char	*ft_strjoin_expand(char *s1, char *s2)
+char	*ft_strjoin_expand(char *s1, char *s2)
 {
 	size_t	len1;
 	size_t	len2;
@@ -115,10 +115,12 @@ char    *assemble_segments(t_list *cur_seg_node, int exit_code,
         // 它不应该返回一个在中间过程需要被修正的、带有多余'$'的字符串。
         str_expand = expand_variable(cur_seg_node, cur_seg_struct,
                 exit_code, prev_heredoc, shell_data);
-        if (!str_expand)
+		if (!str_expand)
             return (free(str), NULL);
-
-        // ====================================================================
+		cur_seg_struct->str_expand = ft_strdup(str_expand);
+		if (!cur_seg_struct->str_expand)
+			return (free(str_expand), free(str), NULL);
+		// ====================================================================
         // 核心修改：删除了下面这段补丁逻辑。
         // if (dollar_ended_str(str_expand)
         //     && cur_seg_node->next && ft_strcmp("$", str_expand))

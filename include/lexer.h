@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/12 18:32:24 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/15 22:29:51 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -106,6 +106,7 @@ typedef struct s_segment
 {
 	t_seg_type	seg_type;
 	char		*content;
+	char		*str_expand;
 }	t_segment;
 
 /**
@@ -121,6 +122,9 @@ typedef struct s_token
 	char			*content;
 	t_list			*segments;
 	char			*result;
+	char			*wildcard;
+	char			*before_wildcard;
+	bool	globbing_new_token;
 }	t_token;
 
 /**
@@ -185,6 +189,7 @@ void		delete_token(void *content);
 void		clean_up_lexer(t_lexer *lexer, char *err_msg);
 
 //lexer_expander.c
+char	*ft_strjoin_expand(char *s1, char *s2);
 t_list		*expand_token_list(t_list *token_list, int exit_code, t_shell_data *shell_data);
 
 //expander_utils.c
@@ -213,7 +218,7 @@ char	**fill_array_result(t_token *cur_token_struct, t_glob *glob, bool *status);
 char	**read_files_to_array(t_token *cur_token_struct, bool *status);
 
 //expander_globbing.c
-t_list	*convert_argv_to_list(char **argv, bool *status);
+t_list	*convert_argv_to_list(t_list *token_list, char **argv, bool *status);
 t_list	*create_expanded_token_list(t_list *token_list, bool *status);
 void	insert_new_token_list(t_glob_lists *glob_list, t_list *token_list, bool *status);
 t_list	*expand_globbing(t_list *token_list);
@@ -227,6 +232,7 @@ void	free_partial_result(char **result, int filled);
 int		ft_fnmatch(char *pattern, char *string);
 
 //globbing_check.c
+char	*add_backlash(char *str);
 bool	should_be_expand(t_list *token_list);
 
 //print_lexer.c

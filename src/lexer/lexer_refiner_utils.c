@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/08 23:43:45 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/11 00:01:30 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/15 18:19:04 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,6 +24,8 @@ void	delete_segment(void *content)
 	segment = (t_segment *)content;
 	if (segment->content)
 		free(segment->content);
+	if (segment->str_expand)
+		free(segment->str_expand);
 	free(segment);
 }
 
