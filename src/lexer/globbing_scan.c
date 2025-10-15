@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   lexer_globbing_scan.c                              :+:      :+:    :+:   */
+/*   globbing_scan.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 18:23:18 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/10 20:53:27 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/15 19:51:41 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,7 +77,7 @@ char	**fill_array_result(t_token *cur_token_struct, t_glob *glob, bool *status)
 			glob->entry = readdir(glob->dir);
 			continue ;
 		}
-		if (ft_fnmatch(cur_token_struct->result, glob->entry->d_name))
+		if (ft_fnmatch(cur_token_struct->wildcard, glob->entry->d_name))
 		{
 			glob->result[i] = ft_strdup(glob->entry->d_name);
 			if (!glob->result[i])

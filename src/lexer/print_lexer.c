@@ -6,13 +6,12 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/03 15:17:08 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/12 18:53:40 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/15 22:33:30 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lexer.h"
 #include "libft.h"
-
 
 void	print_segment_list(t_list *seg_list)
 {

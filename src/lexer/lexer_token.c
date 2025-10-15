@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:28:57 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/11 21:06:55 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/15 20:30:28 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,7 @@ t_token	*create_token_node(char *buffer)
 {
 	t_token	*new_token;
 
-	new_token = malloc(sizeof(t_token));
+	new_token = ft_calloc(1, sizeof(t_token));
 	if (!new_token)
 		return (NULL);
 	new_token->content = ft_strdup(buffer);

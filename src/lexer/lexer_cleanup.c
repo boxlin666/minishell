@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 17:51:33 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/09/17 21:54:59 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/15 22:27:16 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,10 @@ void	delete_token(void *content)
 		ft_lstclear(&token->segments, delete_segment);
 	if (token->result)
 		free(token->result);
+	if (token->wildcard)
+		free(token->wildcard);
+	if (token->before_wildcard)
+		free(token->before_wildcard);
 	free(token);
 }
 
