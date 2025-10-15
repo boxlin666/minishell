@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_node.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/14 20:19:34 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/15 14:00:56 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,6 +110,11 @@ int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
         // Only if the left side FAILED (status != 0), execute the right side.
         if (status != 0)
             status = execute_node(node->data.binary_op.right, shell_data, pid_list);
+    }
+    else if (node->type == NODE_GROUP)
+    {
+        // 关键步骤：递归调用 execute_node 来执行括号内的子树
+        status = execute_node(node->data.group_node, shell_data, pid_list);
     }
     return (status);
 }
