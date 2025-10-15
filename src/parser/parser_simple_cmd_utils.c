@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_simple_cmd_utils.c                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/06 18:54:15 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/13 10:52:57 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,8 +89,24 @@ bool    heredoc_body_to_expand(t_list *tokens)
     if (token_struct->type != WORD)
             return (false);
     seg_list = (t_list *)token_struct->segments;
-    seg_struct = (t_segment *)seg_list->content; 
+    seg_struct = (t_segment *)seg_list->content;
     if (ft_lstsize(seg_list) == 1 && seg_struct->seg_type == LITERAL)
         return (true);
     return (false);
+}
+
+t_ast_node *create_group_node(t_ast_node *sub_ast)
+{
+    t_ast_node  *group_node;
+
+    // 分配内存
+    group_node = malloc(sizeof(t_ast_node));
+    if (!group_node)
+        return (NULL);
+
+    // 初始化节点
+    group_node->type = NODE_GROUP;
+    group_node->redirs = NULL; // 初始化重定向列表为空
+    group_node->data.group_node = sub_ast; // 将括号内的子树链接到新节点上
+    return (group_node);
 }

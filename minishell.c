@@ -34,7 +34,7 @@ int main(int argc, char **argv, char **envp)
         {
             ft_fprintf(2, "minishell: -c: option requires an argument\n");
             return (2);
-		}      
+		}
         line = join_argv(argc, argv);
         g_exit_status = execute_command(line, &shell_data);
         free(line);

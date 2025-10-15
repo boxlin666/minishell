@@ -18,10 +18,10 @@ volatile sig_atomic_t g_exit_status = 0;
 
 /** @brief Handle SIGINT (Ctrl C) in interactive mode.
 * @details This handler is active when the shell is waiting for user input via
-* readline. It prevents the shell from exiting. 
-* Furthermore, it cancels the current input line, 
+* readline. It prevents the shell from exiting.
+* Furthermore, it cancels the current input line,
 * moves to a new line, and instructs readline to
-* reprint a new prompt. 
+* reprint a new prompt.
 * It also sets the global exit status to 130.
 */
 void handle_sigint_interactive(int sig)
@@ -35,7 +35,7 @@ void handle_sigint_interactive(int sig)
 }
 /** @brief Handles SIGINT (Ctrl+C) in non-interactive mode.
  *  This handler is active when the shell is waiting for child
- * processes to complete. It does nothing visually but 
+ * processes to complete. It does nothing visually but
  * only to capture SIGINT and prevent parent shell from terminating.
 */
 void handle_sigint_non_interactive(int sig)
@@ -44,8 +44,8 @@ void handle_sigint_non_interactive(int sig)
 }
 /** @brief Handles SIGQUIT (Ctrl+ \) in non-interactive mode.
  *  This handler is active when the shell is waiting for child
- * processes to complete. It does nothing but only to prevent 
- * parent shell from terminating. 
+ * processes to complete. It does nothing but only to prevent
+ * parent shell from terminating.
  * */
 void handle_sigquit_non_interactive(int sig)
 {
@@ -58,12 +58,12 @@ void handle_sigquit_non_interactive(int sig)
  * processes (ex: before calling waitpid). It sets SIGINT and SIGQUIT to
  * be caught by empty handlers.
  */
-void setup_signal_non_interactive(void) 
+void setup_signal_non_interactive(void)
 {
     struct sigaction sa;
 
     sigemptyset(&sa.sa_mask);
-    sa.sa_flags = 0; 
+    sa.sa_flags = 0;
     sa.sa_handler = handle_sigint_non_interactive;
     sigaction(SIGINT, &sa, NULL);
     sa.sa_handler = handle_sigquit_non_interactive;
@@ -76,7 +76,7 @@ void setup_signal_non_interactive(void)
  * for user input via readline. It sets SIGINT to refresh a new prompt and
  * sets SIGQUIT to be ignored (SIG_IGN).
  */
-void    setup_signal_interactive(void) 
+void    setup_signal_interactive(void)
 {
 	struct  sigaction sa;
 
@@ -92,7 +92,7 @@ void    setup_signal_interactive(void)
  * redefine the SIGINT SIGQUIT, so the children process could
  * be interrupted or quit sucessfully by hitting Ctrl+C / Ctrl +/
  */
-void    setup_signal_child(void) 
+void    setup_signal_child(void)
 {
 	struct  sigaction sa;
 
