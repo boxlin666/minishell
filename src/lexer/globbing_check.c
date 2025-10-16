@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 18:23:18 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/15 20:49:18 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/16 16:54:06 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,6 +90,8 @@ bool	should_be_expand_helper(char *str)
 
 	i = 0;
 	to_expand = false;
+	if (!str)
+		return (to_expand);
 	while (str[i])
 	{
 		if (str[i] == '\\' && str[i + 1] == '*')

@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/08 23:43:45 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/15 18:19:04 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/16 16:48:09 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,7 +38,7 @@ t_segment	*create_segment_node(char *buffer)
 {
 	t_segment	*new_segment;
 
-	new_segment = malloc(sizeof(t_segment));
+	new_segment = ft_calloc(1, sizeof(t_segment));
 	if (!new_segment)
 		return (NULL);
 	new_segment->content = ft_strdup(buffer);
