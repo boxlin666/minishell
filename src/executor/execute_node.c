@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/15 14:00:56 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/16 16:57:43 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,9 @@ int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
     // For pipes, the logic is complex. The fork-twice model is one way.
     else if (node->type == NODE_PIPE)
     {
+        // For pipes, we launch two children concurrently. The parent shell will
+        // wait for them later. The exit status of a pipe is the status of its
+        // rightmost command, which is handled by wait_for_children.
         int pipe_fd[2];
         pid_t pid1, pid2;
 
@@ -40,76 +43,64 @@ int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
         pid1 = xfork();
         if (pid1 == 0)
         {
-            // --- Left child of pipe ---
             t_list *child_pids = NULL;
             int exit_status;
-
             setup_signal_child();
             xclose(pipe_fd[0]);
             xdup2(pipe_fd[1], STDOUT_FILENO);
             xclose(pipe_fd[1]);
-
-            // The child executes its subtree with its OWN pid list.
-            execute_node(node->data.binary_op.left, shell_data, &child_pids);
-
-            // The child MUST wait for its OWN children before exiting.
-            exit_status = wait_for_children(child_pids);
+            exit_status = execute_node(node->data.binary_op.left, shell_data, &child_pids);
+            // If the left side is not a simple command, it might have its own children.
+            // We must wait for them before this pipe process exits.
+            if (ft_lstsize(child_pids) > 0)
+                exit_status = wait_for_children(child_pids);
             ft_lstclear(&child_pids, NULL);
             exit(exit_status);
         }
         pid2 = xfork();
         if (pid2 == 0)
         {
-            // --- Right child of pipe ---
             t_list *child_pids = NULL;
             int exit_status;
-
             setup_signal_child();
             xclose(pipe_fd[1]);
             xdup2(pipe_fd[0], STDIN_FILENO);
             xclose(pipe_fd[0]);
-
-            execute_node(node->data.binary_op.right, shell_data, &child_pids);
-            exit_status = wait_for_children(child_pids);
+            exit_status = execute_node(node->data.binary_op.right, shell_data, &child_pids);
+            if (ft_lstsize(child_pids) > 0)
+                exit_status = wait_for_children(child_pids);
             ft_lstclear(&child_pids, NULL);
             exit(exit_status);
         }
         xclose(pipe_fd[0]);
         xclose(pipe_fd[1]);
-
-        // The parent only tracks its direct children (pid1 and pid2).
         ft_lstadd_back(pid_list, ft_lstnew((void *)(long)pid1));
         ft_lstadd_back(pid_list, ft_lstnew((void *)(long)pid2));
+        // This return is a placeholder. The real status is determined by the caller
+        // after waiting for the PIDs we just added to the list.
+        return (0);
     }
-    // For AND, we must execute, WAIT, check status, then maybe execute again.
-    else if (node->type == NODE_AND)
+    else if (node->type == NODE_AND || node->type == NODE_OR)
     {
-        t_list *left_pids = NULL;
+        t_list *child_pids = NULL;
 
-        // 1. Execute the left side, collecting its PIDs in a temporary list.
-        execute_node(node->data.binary_op.left, shell_data, &left_pids);
-        // 2. CRITICAL: Wait for the left side to finish and get its true exit status.
-        status = wait_for_children(left_pids);
-        // 3. Clean up the temporary list.
-        ft_lstclear(&left_pids, NULL);
+        // 1. Execute the left side.
+        status = execute_node(node->data.binary_op.left, shell_data, &child_pids);
+        // 2. Wait for the left side to finish to get its true status.
+        if (ft_lstsize(child_pids) > 0)
+            status = wait_for_children(child_pids);
+        ft_lstclear(&child_pids, NULL);
 
-        // 4. Only if the left side succeeded (status == 0), execute the right side.
-        // The right side's PIDs are added to the main list passed from the caller.
-        if (status == 0)
-            status = execute_node(node->data.binary_op.right, shell_data, pid_list);
-    }
-    // For OR, the logic is similar but the condition is inverted.
-    else if (node->type == NODE_OR)
-    {
-        t_list *left_pids = NULL;
-
-        execute_node(node->data.binary_op.left, shell_data, &left_pids);
-        status = wait_for_children(left_pids);
-        ft_lstclear(&left_pids, NULL);
-
-        // Only if the left side FAILED (status != 0), execute the right side.
-        if (status != 0)
-            status = execute_node(node->data.binary_op.right, shell_data, pid_list);
+        // 3. Conditionally execute the right side based on the left's status.
+        if ((node->type == NODE_AND && status == 0) || \
+            (node->type == NODE_OR && status != 0))
+        {
+            // 4. IMPORTANT: Execute AND WAIT for the right side to get its status.
+            status = execute_node(node->data.binary_op.right, shell_data, &child_pids);
+            if (ft_lstsize(child_pids) > 0)
+                status = wait_for_children(child_pids);
+            ft_lstclear(&child_pids, NULL);
+        }
     }
     else if (node->type == NODE_GROUP)
     {
