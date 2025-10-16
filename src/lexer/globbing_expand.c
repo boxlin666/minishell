@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 18:23:18 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/15 22:26:36 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/16 22:48:05 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,7 +110,7 @@ t_list	*expand_globbing(t_list *token_list)
 		else
 			glob_list.prev = token_list;
 		token_list = glob_list.next;
-		if (peek_token_type(token_list) == HEREDOC)
+		if (glob_list.prev && peek_token_type(glob_list.prev) == HEREDOC)
 			prev_heredoc = 1;
 		else
 			prev_heredoc = 0;
