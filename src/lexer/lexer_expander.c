@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 22:08:37 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/15 19:52:14 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/16 18:02:54 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,14 +65,11 @@ char	*expand_variable(t_list *cur_seg_node, t_segment *cur_seg_struct,
 			if (cur_seg_node->next)
 				str_expand = ft_strdup("");
 			else
-				str_expand = ft_strdup("$");
+				str_expand = ft_strdup("$");	
 		}
 		else if (!ft_strcmp(cur_seg_struct->content, "$")
 			&& cur_seg_struct->seg_type == D_QUOTED_VAR)
 			str_expand = ft_strdup("$");
-		else if (dollar_ended_str(cur_seg_struct->content)
-			&& ft_strcmp("$$", cur_seg_struct->content))
-			str_expand = ft_strdup(cur_seg_struct->content);
 		else
 			str_expand = expander(cur_seg_struct->content, exit_code, shell_data);
 		return (str_expand);
@@ -150,7 +147,10 @@ char	*get_cur_token_struct_result(t_token *cur_token_struct, int exit_code,
 
 	if (cur_token_struct->segments)
 	{
-		token_result = assemble_segments(cur_token_struct->segments, exit_code,
+		if (!ft_strcmp(cur_token_struct->content, "$$"))
+			token_result = ft_strdup("");
+		else
+			token_result = assemble_segments(cur_token_struct->segments, exit_code,
 				prev_heredoc, shell_data);
 		if (!token_result)
 			return (NULL);
