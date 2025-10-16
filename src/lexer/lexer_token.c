@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:28:57 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/15 20:30:28 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/16 22:27:26 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,7 @@ t_token	*create_token_node(char *buffer)
 		free(new_token);
 		return (NULL);
 	}
+	new_token->globbing_new_token = false;
 	new_token->segments = NULL;
 	new_token->result = NULL;
 	return (new_token);

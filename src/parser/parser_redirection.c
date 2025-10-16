@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/15 22:26:53 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/16 22:23:18 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,6 +46,8 @@ int is_ambiguous_redirect(t_list *token)
     if (token_struct->type != WORD)
         return (0);
     next_token_struct = (t_token *)(token->next)->content;
+    if (token_struct->globbing_new_token == false)
+        return (0);
     if (token_struct->globbing_new_token == true && next_token_struct->globbing_new_token == true)
         return (1);
     if (!token_struct->segments)
