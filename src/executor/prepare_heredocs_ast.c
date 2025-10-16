@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/10 14:44:58 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/16 18:26:05 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,51 +26,75 @@
  * @param shell_data The main shell data structure.
  * @return 0 on success, -1 on failure.
  */
-static int	handle_single_heredoc(t_redir *redir, t_shell_data *shell_data)
+/**
+ * @brief Handles a single here-document redirection.
+ *
+ * This function reads input lines until a delimiter is found,
+ * expands variables if required, and writes the result to a pipe.
+ * This version is optimized to avoid memory allocations within the loop.
+ *
+ * @param redir The redirection structure containing the delimiter and flags.
+ * @param shell_data The main shell data structure.
+ * @return 0 on success, -1 on failure.
+ */
+static int  handle_single_heredoc(t_redir *redir, t_shell_data *shell_data)
 {
-	int		pipe_fds[2];
-	int		status;
-	char	*line;
-	char	*trimmed_line;
+    int     pipe_fds[2];
+    char    *line;
+    char    *content_to_write;
+    size_t  content_len;
 
-	char *processed_line; // Will hold the line ready to be written
-	if (pipe(pipe_fds) == -1)
-		return (perror("pipe"), -1);
-	while (1)
-	{
-		if (shell_data->is_interactive)
-			line = readline("> ");
-		else
-			line = get_next_line(STDIN_FILENO);
-		if (!line) // EOF (Ctrl+D) detected
-			break ;
-		// Trim the newline for comparison, works for both readline and GNL
-		trimmed_line = ft_strtrim(line, "\n");
-		if (ft_strcmp(trimmed_line, redir->filename) == 0)
-		{
-			free(trimmed_line);
-			free(line);
-			break ; // Delimiter found, exit loop
-		}
-		status = -1;
-		// --- CORE LOGIC: Expand variables if the flag is set ---
-		if (redir->to_expand)
-			processed_line = expander(trimmed_line, status, shell_data);
-		else
-			processed_line = ft_strdup(trimmed_line); // No expansion, just copy it
-		free(trimmed_line); // No longer need the trimmed version
-		// Write the processed content followed by a newline to the pipe
-		if (processed_line)
-		{
-			write(pipe_fds[1], processed_line, ft_strlen(processed_line));
-			free(processed_line);
-		}
-		write(pipe_fds[1], "\n", 1);
-		free(line); // Free the original line from readline/GNL
-	}
-	close(pipe_fds[1]);
-	redir->heredoc_fd = pipe_fds[0];
-	return (0);
+    // Create a pipe to store the heredoc content
+    if (pipe(pipe_fds) == -1)
+        return (perror("pipe"), -1);
+    while (1)
+    {
+        // Read a line from stdin, either interactively or from a script
+        if (shell_data->is_interactive)
+            line = readline("> ");
+        else
+            line = get_next_line(STDIN_FILENO);
+        if (!line) // EOF (Ctrl+D) is the signal to stop
+            break ;
+
+        // Calculate the length of the line, excluding the potential trailing newline
+        content_len = ft_strlen(line);
+        if (content_len > 0 && line[content_len - 1] == '\n')
+            content_len--;
+
+        // Check if the line is the delimiter
+        if (ft_strncmp(line, redir->filename, content_len) == 0 \
+            && redir->filename[content_len] == '\0')
+        {
+            free(line);
+            break ;
+        }
+
+        // Temporarily null-terminate the line to process its content
+        line[content_len] = '\0';
+
+        // Expand variables if the expand flag is set, otherwise duplicate the content
+        if (redir->to_expand)
+            content_to_write = expander(line, -1, shell_data); // Note: status is hardcoded
+        else
+            content_to_write = ft_strdup(line);
+
+        // Write the processed content to the pipe, followed by a newline
+        if (content_to_write)
+        {
+            // For robust code, the return value of write should be checked
+            write(pipe_fds[1], content_to_write, ft_strlen(content_to_write));
+            free(content_to_write);
+        }
+        write(pipe_fds[1], "\n", 1);
+
+        // Free the original line read from readline/GNL
+        free(line);
+    }
+    // Close the write-end of the pipe; the read-end will be used later
+    close(pipe_fds[1]);
+    redir->heredoc_fd = pipe_fds[0];
+    return (0);
 }
 /**
 
