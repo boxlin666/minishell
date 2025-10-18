@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/10/13 18:10:29 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/18 16:37:26 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,7 @@ int main(int argc, char **argv, char **envp)
         return (g_exit_status);
     }
     shell_data.is_interactive = isatty(STDIN_FILENO);
+    setup_signal_interactive();
     shell_loop(&shell_data);
     return (g_exit_status);
 }
