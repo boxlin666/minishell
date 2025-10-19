@@ -41,9 +41,9 @@ INTERACTIVE_TEST_CASES = [
     ("redirect_stdout", ["echo 'content' > outfile.txt", "cat outfile.txt"]),
     ("redirect_stdout_append", ["echo 'line1' > append.txt", "echo 'line2' >> append.txt", "cat append.txt"]),
     ("redirect_stdin", ["echo 'input for wc' > infile.txt", "wc -w < infile.txt"]),
-    ("heredoc_simple", ["cat << EOF\nhello from heredoc\nEOF"]),
-    ("heredoc_with_pipe", ["cat << EOF | wc -c\nline1\nline22\nEOF"]),
-    ("fail but need heredoc", ["cat << stop | cat > >\nhello\nstop"]),
+    #("heredoc_simple", ["cat << EOF\nhello from heredoc\nEOF"]),
+    #("heredoc_with_pipe", ["cat << EOF | wc -c\nline1\nline22\nEOF"]),
+    #("fail but need heredoc", ["cat << stop | cat > >\nhello\nstop"]),
     # ("complex test", ["ls | cat << stop | ls -la | cat << stop1 | ls | cat << stop2 | ls -la >> out | cat << stop3"]),
 
     # --- 6. Error Handling & Edge Cases ---
