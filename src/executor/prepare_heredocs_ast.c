@@ -3,57 +3,59 @@
 /*                                                        :::      ::::::::   */
 /*   prepare_heredocs_ast.c                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/16 18:26:05 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/19 22:52:03 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include <minishell.h>
 #include "executor.h"
 #include "lexer.h"
+#include <termios.h>
+#include <sys/types.h>
+#include <sys/wait.h>
 #include <readline/readline.h>
-
 /**
- * @brief Handles a single here-document redirection, with variable expansion.
- *
-	* This function creates a pipe and reads from stdin. Based on the redir->to_expand
- * flag (set during parsing), it either expands variables in each line before
- * writing to the pipe or writes the line literally. It also fixes memory leaks
- * and double-free bugs from the previous version.
- *
- * @param redir The redirection structure for the heredoc.
- * @param shell_data The main shell data structure.
- * @return 0 on success, -1 on failure.
+ * @brief Restores the default terminal attributes for a child process.
+ * @details Readline puts the terminal in a special mode. A forked child
+ * inherits this state, which can prevent Ctrl+C from generating a SIGINT.
+ * This function resets the terminal's local flags to a sane default
+ * state where signal generation (ISIG) is enabled.
  */
-/**
- * @brief Handles a single here-document redirection.
- *
- * This function reads input lines until a delimiter is found,
- * expands variables if required, and writes the result to a pipe.
- * This version is optimized to avoid memory allocations within the loop.
- *
- * @param redir The redirection structure containing the delimiter and flags.
- * @param shell_data The main shell data structure.
- * @return 0 on success, -1 on failure.
- */
-static int  handle_single_heredoc(t_redir *redir, t_shell_data *shell_data)
+void restore_terminal_for_child(void)
 {
-    int     pipe_fds[2];
+    struct termios  term_attrs;
+
+    // 获取当前的终端属性
+    if (tcgetattr(STDIN_FILENO, &term_attrs) == -1)
+    {
+        perror("tcgetattr");
+        return;
+    }
+    // 启用 ISIG (将 Ctrl+C 等转换为信号)
+    // 也可以考虑启用 ICANON (规范模式) 和 ECHO (回显)
+    // 但 ISIG 是解决你问题的关键
+    term_attrs.c_lflag |= ISIG;
+    term_attrs.c_lflag &= ~ECHOCTL;
+    // 立即应用新的设置
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &term_attrs) == -1)
+    {
+        perror("tcsetattr");
+    }
+}
+
+void    run_heredoc_loop(int pipe_write_fd, t_redir *redir, t_shell_data *shell_data) 
+{
     char    *line;
     char    *content_to_write;
-    size_t  content_len;
+    size_t   content_len;
 
-    // Create a pipe to store the heredoc content
-    if (pipe(pipe_fds) == -1)
-        return (perror("pipe"), -1);
     while (1)
     {
-        // Read a line from stdin, either interactively or from a script
-        if (shell_data->is_interactive)
-            line = readline("> ");
-        else
-            line = get_next_line(STDIN_FILENO);
+        write(1, "> ", 2);
+        line = get_next_line(STDIN_FILENO); 
         if (!line) // EOF (Ctrl+D) is the signal to stop
             break ;
 
@@ -83,19 +85,70 @@ static int  handle_single_heredoc(t_redir *redir, t_shell_data *shell_data)
         if (content_to_write)
         {
             // For robust code, the return value of write should be checked
-            write(pipe_fds[1], content_to_write, ft_strlen(content_to_write));
+            write(pipe_write_fd, content_to_write, ft_strlen(content_to_write));
             free(content_to_write);
         }
-        write(pipe_fds[1], "\n", 1);
+        write(pipe_write_fd, "\n", 1);
 
         // Free the original line read from readline/GNL
         free(line);
     }
     // Close the write-end of the pipe; the read-end will be used later
-    close(pipe_fds[1]);
-    redir->heredoc_fd = pipe_fds[0];
-    return (0);
+    close(pipe_write_fd);
+    exit(0);
 }
+
+/**
+ * @brief Handles a single here-document redirection, with variable expansion.
+ *
+	* This function creates a pipe and reads from stdin. Based on the redir->to_expand
+ * flag (set during parsing), it either expands variables in each line before
+ * writing to the pipe or writes the line literally. It also fixes memory leaks
+ * and double-free bugs from the previous version.
+ *
+ * @param redir The redirection structure for the heredoc.
+ * @param shell_data The main shell data structure.
+ * @return 0 on success, -1 on failure.
+ */
+static int  handle_single_heredoc(t_redir *redir, t_shell_data *shell_data)
+{
+    int     pipe_fds[2];
+    pid_t   pid;
+    int     status;
+
+    // Create a pipe to store the heredoc content
+    if (pipe(pipe_fds) == -1)
+        return (perror("pipe"), -1);
+    setup_signal_wait_heredoc();
+    pid = fork();
+    if (pid == -1)
+        return (-1);
+    if (pid == 0)
+    {
+        restore_terminal_for_child();
+        setup_signal_heredoc();
+        close(pipe_fds[0]);
+        run_heredoc_loop(pipe_fds[1], redir, shell_data);
+        exit(0);
+    }
+    close(pipe_fds[1]);
+    waitpid(pid, &status, 0);
+    setup_signal_interactive();
+    if (WIFSIGNALED(status) && WTERMSIG(status) == SIGINT)
+    {
+        write(1, "\n", 1);
+        close(pipe_fds[0]);
+        return (-1);
+    }
+    if (WIFEXITED(status) && WEXITSTATUS(status) == 0)
+    {
+       redir->heredoc_fd = pipe_fds[0];
+       return (0);
+    }
+    close(pipe_fds[0]);
+    return (-1);
+}
+
 /**
 
 	* @brief Iterates through all redirections of a simple command and processes heredocs.
