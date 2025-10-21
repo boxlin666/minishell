@@ -6,44 +6,49 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/19 22:52:03 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/21 16:22:42 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <minishell.h>
 #include "executor.h"
 #include "lexer.h"
+#include "signals.h"
 #include <termios.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <readline/readline.h>
+
 /**
  * @brief Restores the default terminal attributes for a child process.
  * @details Readline puts the terminal in a special mode. A forked child
- * inherits this state, which can prevent Ctrl+C from generating a SIGINT.
- * This function resets the terminal's local flags to a sane default
- * state where signal generation (ISIG) is enabled.
+ * inherits this state. To avoid printing "^C" or "^\" in heredoc mode, 
+ * and handle signal correctely.
+ * we need to reset the terminal into default mode.
+ * To ensure that:
+ *   1. The child process can respond to signals like Ctrl+C (SIGINT) and Ctrl+\ (SIGQUIT),
+ *   2. Control characters like ^C and ^\ are not printed to the terminal,
+ * we adjust the terminal attributes:
+ *
+ * - tcgetattr(): Get the current terminal settings.
+ * - ISIG: Enable signal generation so the child can handle Ctrl+C/Ctrl+\ signals.
+ * - ~ECHOCTL: Disable printing of control characters for a cleaner heredoc experience.
+ * - tcsetattr(): Apply the updated terminal attributes immediately.
  */
+
 void restore_terminal_for_child(void)
 {
     struct termios  term_attrs;
 
-    // 获取当前的终端属性
     if (tcgetattr(STDIN_FILENO, &term_attrs) == -1)
     {
         perror("tcgetattr");
         return;
-    }
-    // 启用 ISIG (将 Ctrl+C 等转换为信号)
-    // 也可以考虑启用 ICANON (规范模式) 和 ECHO (回显)
-    // 但 ISIG 是解决你问题的关键
+    } 
     term_attrs.c_lflag |= ISIG;
     term_attrs.c_lflag &= ~ECHOCTL;
-    // 立即应用新的设置
-    if (tcsetattr(STDIN_FILENO, TCSANOW, &term_attrs) == -1)
-    {
-        perror("tcsetattr");
-    }
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &term_attrs) == -1) 
+        perror("tcsetattr"); 
 }
 
 void    run_heredoc_loop(int pipe_write_fd, t_redir *redir, t_shell_data *shell_data) 
