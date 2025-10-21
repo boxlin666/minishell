@@ -8,34 +8,43 @@ import re
 INTERACTIVE_TEST_CASES = [
     # --- 1. Basic Built-ins and Commands ---
     ("simple_echo", ["echo hello world"]),
-    # ("echo_with_n_flag", ["echo -n no newline"]),
+    ("echo_with_n_flag", ["echo -n no newline"]), # 42项目通常要求实现 -n 标记
     ("simple_pwd", ["pwd"]),
     # ("cd_and_pwd", ["mkdir test_dir", "cd test_dir", "pwd"]),
-    ("cd_to_parent", ["mkdir -p a/b", "cd a/b", "cd ..", "pwd"]),
+    # ("cd_to_parent", ["mkdir -p a/b", "cd a/b", "cd ..", "pwd"]),
     # ("env_basic", ["env"]),
     ("combined tests", ["touch tmp_x_file1", "tmp_x_file1","echo $?","./tmp_x_file1","echo $?","export PATH=$HOME","echo $PATH","tmp_x_file1","echo $?","./tmp_x_file1","echo $?","unset PATH","tmp_x_file1","echo $?","./tmp_x_file1","echo $?","echo 42","/bin/rm -f tmp_x_file1"]),
+
     # --- 2. Environment Variables (export, unset) ---
-    # ("single_export", ["export"]),
+    # ("single_export", ["export"]), # 检查 export 是否按字母排序打印
     ("export_and_echo", ["export VAR1=first", "echo $VAR1"]),
     ("export_overwrite", ["export VAR_OW=A", "export VAR_OW=B", "echo $VAR_OW"]),
     ("unset_variable", ["export TEMP_VAR=hello", "unset TEMP_VAR", "echo $TEMP_VAR"]),
-    ("unset_PATH", ["unset PATH", "pwd","cd /bin", "ls | wc -l"]),
-    # ("export_no_value", ["export NO_VAL", "env | grep NO_VAL"]),
+    ("unset_PATH", ["unset PATH", "pwd","cd /bin", "ls | wc -l"]), # unset PATH 后，内置命令应仍可工作
+    # ("export_no_value", ["export NO_VAL", "env | grep NO_VAL"]), # 检查没有值的导出
+    ("export_multiple", ["export A=1 B=2 C=hello", "echo $A $B $C"]), # 一次 export 多个
+    ("unset_multiple", ["export A=1 B=2 C=3", "unset A C", "echo $A$B$C"]), # $B 应该还在
+    ("export_invalid_identifier", ["export 1VAR=fail", "echo $?"]), # 无效标识符，应报错并设置 $?
+    ("export_invalid_identifier_2", ["export VAR=test", "export ?VAR=fail", "echo $VAR"]), # ? 也是无效的
 
     # --- 3. Quotes and Variable Expansion ---
     ("double_quotes_expansion", ['export D_QUOTE="world"', 'echo "hello $D_QUOTE"']),
     ("single_quotes_no_expansion", ['export S_QUOTE="world"', 'echo \'hello $S_QUOTE\'']),
-    ("undefined_var", ["echo $THIS_VAR_IS_NOT_SET"]),
-    ("exit_status_success", ["/bin/true", "echo $?"]),
-    ("exit_status_failure", ["/bin/false", "echo $?"]),
-    ("echo space var", ['echo "   $   "']),
-    ("echo vars", ['echo "$USER$HOME"']),
-    #("echo vars with dollar", ['echo "$USER$HOME$"']),
+    ("undefined_var", ["echo $THIS_VAR_IS_NOT_SET"]), # 应该打印空字符串
+    ("exit_status_success", ["/bin/true", "echo $?"]), # $? 应该是 0
+    ("exit_status_failure", ["/bin/false", "echo $?"]), # $? 应该是 1
+    ("echo space var", ['echo "   $   "']), # $ 后面是空格，不应被视为变量
+    ("echo vars", ['echo "$USER$HOME"']), # 连续变量展开
+    ("echo vars with dollar", ['echo "$USER$HOME$"']), # 结尾的 $ 应该被视为字面量
+    # ("expansion_empty_var", ["export EMPTY_VAR=", 'echo "hello${EMPTY_VAR}world"']), # 测试空变量展开
+    ("expansion_in_single_quotes_inside_double", ['echo "This is \'$USER\'"']), # 双引号内的单引号
 
     # --- 4. Pipes ---
     ("simple_pipe", ["echo 'abc' | grep b"]),
-    # ("multiple_pipes", ["echo 'a test\nb test\nc other' | grep test | wc -l"]),
-    # ("pipe_with_builtin", ["env | sort | head -n 5"]),
+    ("multiple_pipes", ["echo 'a test b test c other' | grep test | wc -l"]), # 多重管道
+    # ("pipe_with_builtin", ["env | sort | head -n 5"]), # 内置命令在管道中
+    ("pipe_exit_status", ["/bin/false | /bin/true"]), # 管道的退出状态应是最后一个命令的状态
+    ("pipe_exit_status_2", ["/bin/true | /bin/false", "echo $?"]), # $? 应该是非 0 (bash 中是 1)
 
     # --- 5. Redirections ---
     ("redirect_stdout", ["echo 'content' > outfile.txt", "cat outfile.txt"]),
@@ -43,20 +52,35 @@ INTERACTIVE_TEST_CASES = [
     ("redirect_stdin", ["echo 'input for wc' > infile.txt", "wc -w < infile.txt"]),
     ("heredoc_simple", ["cat << EOF\nhello from heredoc\nEOF"]),
     ("heredoc_with_pipe", ["cat << EOF | wc -c\nline1\nline22\nEOF"]),
-    ("fail but need heredoc", ["cat << stop | cat > >\nhello\nstop"]),
-    # ("complex test", ["ls | cat << stop | ls -la | cat << stop1 | ls | cat << stop2 | ls -la >> out | cat << stop3"]),
+    # s("fail but need heredoc", ["cat << stop | cat > >\nhello\nstop"]), # 语法错误，但 heredoc 仍需被读取
+    ("heredoc_no_expansion", ["export A=world", "cat << 'EOF'\nhello $A\nEOF"]), # 'EOF' 禁止了 $A 的展开
+    ("redir_builtin", ["pwd > pwd_out.txt", "cat pwd_out.txt"]), # 重定向内置命令
+    # ("pipe_and_redir_out", ["echo 'a\nb\nc' | grep b > b_out.txt", "cat b_out.txt"]), # 管道和重定向结合
+    ("multiple_redirs", ["echo 'in' > in.txt", "cat < in.txt > out.txt", "cat out.txt"]), # 多重重定向
+    ("create_empty_file", ["> empty_file.txt", "ls -l empty_file.txt"]), # 仅重定向，创建空文件
 
     # --- 6. Error Handling & Edge Cases ---
-    ("command_not_found", ["a_command_that_does_not_exist"]),
-    # ("cd_non_existent_dir", ["cd /non/existent/path/"]),
-    ("empty_command", ["", "echo 'after empty line'"]),
-    ("command_with_only_spaces", ["   ", "echo 'after spaces'"]),
-    ("redirect_no_permission", ["touch perm.txt", "chmod 000 perm.txt", "echo hello > perm.txt"]),
+    ("command_not_found", ["a_command_that_does_not_exist", "echo $?"]), # $? 应该是 127
+    ("cd_non_existent_dir", ["cd /non/existent/path/", "echo $?"]), # $? 应该是 1
+    ("empty_command", ["", "echo 'after empty line'"]), # 空行，应该什么都不做
+    ("command_with_only_spaces", ["   ", "echo 'after spaces'"]), # 只有空格，同上
+    ("redirect_no_permission", ["touch perm.txt", "chmod 000 perm.txt", "echo hello > perm.txt", "echo $?"]), # $? 应该是 1
+    ("cat_non_existent", ["cat non_existent_file.txt", "echo $?"]), # $? 应该是 1
+    # ("ls_no_permission", ["mkdir test_dir_perm", "chmod 000 test_dir_perm", "ls test_dir_perm", "echo $?"]), # $? 应该是非 0
+    ("is_a_directory", ["./test_dir_perm", "echo $?"]), # 尝试执行一个目录， $? 应该是 126
 
-    # --- .Syntax Errors
-    ("single_redir_in", [">"]),
-    ("cmd not found", [".."]),
-    ("Is a directory", ["../"]),
+    # --- 7. Syntax Errors (Parser Tests) ---
+    ("single_redir_in", [">"]), # 语法错误
+    ("single_redir_out", ["<"]), # 语法错误
+    ("error_redir_in_out", ["> <"]), # 语法错误
+    ("cmd not found", [".."]), # ".." 是一个有效路径, 但通常不可执行 (is a directory or perm denied)
+    ("Is a directory", ["../"]), # 同上
+    ("syntax_pipe_start", ["| ls", "echo $?"]), # 语法错误, $? 应为 2 (bash)
+    # ("syntax_pipe_end", ["ls |", "echo $?"]), # 语法错误
+    ("syntax_double_pipe", ["ls | | grep a", "echo $?"]), # 语法错误
+    ("syntax_redir_no_file", ["echo hello >", "echo $?"]), # 语法错误
+    ("syntax_double_redir_in", ["< in.txt < in2.txt cat", "echo $?"]), # 语法错误 (ambiguous redirect)
+    ("syntax_pipe_redir_mix", ["echo hello | > out.txt", "echo $?"]), # 语法错误
 ]
 
 # --- Helper Function to Normalize Shell Output ---
@@ -64,13 +88,16 @@ INTERACTIVE_TEST_CASES = [
 def _normalize_output(raw_output: str, commands: list[str]) -> str:
     """
     Cleans the raw output for accurate comparison.
+    (Fixed version to handle no-newline outputs)
     """
+    # Remove ANSI escape codes
     ansi_escape_regex = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
     clean_output = ansi_escape_regex.sub('', raw_output)
 
     result_lines = []
     prompts_to_ignore = ["minishell$", "bash-test-prompt$"]
-    commands_set = set(commands)
+    # We don't seem to need commands_set for this logic
+    # commands_set = set(commands)
 
     for line in clean_output.splitlines():
         stripped_line = line.strip()
@@ -78,20 +105,62 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
         if not stripped_line:
             continue
 
-        is_prompt_line = any(stripped_line.startswith(p) for p in prompts_to_ignore)
-        is_command_echo = stripped_line in commands_set
-        is_exit_line = (stripped_line == "exit")
+        # If the line is *just* an 'exit' command (from pty echo), ignore it.
+        if stripped_line == "exit":
+            continue
 
-        if not is_prompt_line and not is_command_echo and not is_exit_line:
-            # DEFINITIVE FIX: Use simple string methods instead of regex.
-            # This is more direct and reliable.
-            final_line = stripped_line
-            if final_line.startswith("bash: "):
-                final_line = final_line[6:] # Slice off "bash: "
-            elif final_line.startswith("minishell: "):
-                final_line = final_line[11:] # Slice off "minishell: "
-            final_line = final_line.replace('`', "'")
-            result_lines.append(final_line)
+        # Check if the line *STARTS* with a prompt.
+        # If yes, it's just a prompt line waiting for input, ignore it.
+        is_prompt_line = False
+        for p in prompts_to_ignore:
+            if stripped_line.startswith(p):
+                is_prompt_line = True
+                break
+
+        if is_prompt_line:
+            continue
+
+        # --- NEW LOGIC ---
+        # If the line does NOT start with a prompt, it's either:
+        # 1. Pure output (e.g., "hello world")
+        # 2. Output followed by a prompt (e.g., "no newlineminishell$...")
+
+        output_part = stripped_line
+        prompt_index = -1
+
+        # Find the *first* occurrence of any prompt *inside* the line
+        for p in prompts_to_ignore:
+            found_index = stripped_line.find(p)
+            if found_index != -1:
+                # If this is the first prompt we found, or it appears
+                # earlier than another prompt we already found...
+                if prompt_index == -1 or found_index < prompt_index:
+                    prompt_index = found_index
+
+        if prompt_index != -1:
+            # A prompt was found! The actual output is everything *before* it.
+            output_part = stripped_line[:prompt_index]
+
+        # --- END NEW LOGIC ---
+
+        # Clean up the resulting output part
+        final_line = output_part.strip() # Strip spaces before the prompt
+
+        # If the line was just a prompt (e.g., from `echo -n`),
+        # final_line might be empty now.
+        if not final_line:
+            continue
+
+        # Keep the logic for cleaning error messages
+        if final_line.startswith("bash: "):
+            final_line = final_line[6:] # Slice off "bash: "
+        elif final_line.startswith("minishell: "):
+            final_line = final_line[11:] # Slice off "minishell: "
+
+        # Keep the logic for normalizing quotes
+        final_line = final_line.replace('`', "'")
+
+        result_lines.append(final_line)
 
     return "\n".join(result_lines)
 

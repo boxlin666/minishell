@@ -6,12 +6,13 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 17:56:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/11 19:34:10 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/21 15:32:27 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "libft.h"
 #include "builtin.h"
-#include "stdio.h"
+#include <stdio.h>
 
 /*
 ** builtin_env: Implements the "env" built-in with extended error handling.
@@ -56,7 +57,7 @@ int	builtin_env(char **argv, t_shell_data *shell_data)
 	{
 		// We print the standard error message for an invalid option.
 		// argv[1] contains the full option, e.g., "-a".
-		fprintf(stderr, "env: invalid option -- '%c'\n", argv[1][1]);
+		ft_fprintf(2, "env: invalid option -- '%c'\n", argv[1][1]);
 		// Exit code 126 is often used for "Command invoked cannot execute".
 		return (126);
 	}
@@ -69,7 +70,7 @@ int	builtin_env(char **argv, t_shell_data *shell_data)
 	{
 		// This error message mimics the shell's output when execve fails
 		// because the command does not exist.
-		fprintf(stderr, "env: ‘%s’: No such file or directory\n", argv[1]);
+		ft_fprintf(2, "env: ‘%s’: No such file or directory\n", argv[1]);
 		// Exit code 127 is the standard for "command not found".
 		return (127);
 	}
