@@ -25,7 +25,7 @@ LEX_TEST_NAME = lexer_test
 LEX_SRCS = $(shell find src -name "*.c") ./tests/lexer_test/lexer_test.c
 
 PARSE_TEST_NAME = parser_test
-PARSE_SRCS = $(shell find src/lexer -name "*.c") $(shell find src/parser -name "*.c") ./tests/parser_test/parser_test.c
+PARSE_SRCS = $(shell find src -name "*.c") ./tests/parser_test/parser_test.c
 
 all: $(NAME)
 

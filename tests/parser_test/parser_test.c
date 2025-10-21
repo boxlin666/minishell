@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/06 16:35:31 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/21 22:10:47 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -104,6 +104,8 @@ void	parser_test(int argc, char **argv, char **envp)
 { 
 	t_shell_data shell_data; t_list *head; 
 	t_list *head2;
+	t_list *head3;
+	t_list *head4;
 	t_ast_node *root;
 	char *argv_list[] = {
 	"export",
@@ -134,10 +136,26 @@ void	parser_test(int argc, char **argv, char **envp)
 			free_env_list(shell_data.env_list);
 			return ;
 		}
-		print_token_list(head2); 
-		root = build_ast(head2);
+		head3 = expand_globbing(head2);
+		if (!head3)
+		{
+			for (int i = 0; argv_copy[i]; i++)
+				free(argv_copy[i]);
+			free_env_list(shell_data.env_list);
+			return ;
+		}
+		head4 = remove_empty_token(head3);
+		if (!head4)
+		{
+			for (int i = 0; argv_copy[i]; i++)
+				free(argv_copy[i]);
+			free_env_list(shell_data.env_list);
+			return ;
+		}
+		print_token_list(head4); 
+		root = build_ast(head4);
 		print_ast(root);
-		ft_lstclear(&head2, delete_token); 
+		ft_lstclear(&head4, delete_token); 
 		for (int i = 0; argv_copy[i]; i++)
 			free(argv_copy[i]);
 		free_env_list(shell_data.env_list);
