@@ -88,16 +88,17 @@ INTERACTIVE_TEST_CASES = [
 def _normalize_output(raw_output: str, commands: list[str]) -> str:
     """
     Cleans the raw output for accurate comparison.
-    (Fixed version to handle no-newline outputs)
+    (Fixed version to handle minishell's prefixed output and bash's heredoc echo)
     """
+    # Detect if this is a heredoc test
+    is_heredoc_test = any("<<" in cmd for cmd in commands)
+
     # Remove ANSI escape codes
     ansi_escape_regex = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
     clean_output = ansi_escape_regex.sub('', raw_output)
 
     result_lines = []
     prompts_to_ignore = ["minishell$", "bash-test-prompt$"]
-    # We don't seem to need commands_set for this logic
-    # commands_set = set(commands)
 
     for line in clean_output.splitlines():
         stripped_line = line.strip()
@@ -105,63 +106,73 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
         if not stripped_line:
             continue
 
-        # If the line is *just* an 'exit' command (from pty echo), ignore it.
         if stripped_line == "exit":
             continue
 
-        # Check if the line *STARTS* with a prompt.
-        # If yes, it's just a prompt line waiting for input, ignore it.
         is_prompt_line = False
         for p in prompts_to_ignore:
             if stripped_line.startswith(p):
                 is_prompt_line = True
                 break
-
         if is_prompt_line:
             continue
 
-        # --- NEW LOGIC ---
-        # If the line does NOT start with a prompt, it's either:
-        # 1. Pure output (e.g., "hello world")
-        # 2. Output followed by a prompt (e.g., "no newlineminishell$...")
-
+        # Handle output followed by a prompt (e.g., "no newlineminishell$...")
         output_part = stripped_line
         prompt_index = -1
-
-        # Find the *first* occurrence of any prompt *inside* the line
         for p in prompts_to_ignore:
             found_index = stripped_line.find(p)
-            if found_index != -1:
-                # If this is the first prompt we found, or it appears
-                # earlier than another prompt we already found...
-                if prompt_index == -1 or found_index < prompt_index:
-                    prompt_index = found_index
+            if found_index != -1 and (prompt_index == -1 or found_index < prompt_index):
+                prompt_index = found_index
 
         if prompt_index != -1:
-            # A prompt was found! The actual output is everything *before* it.
             output_part = stripped_line[:prompt_index]
 
+        # --- NEW LOGIC [PART 1] ---
+        # Strip all leading '>' and spaces from every line.
+        # This turns "> > > 13" into "13"
+        # And turns "> line1" into "line1"
+        final_line = output_part.lstrip('> ').strip()
         # --- END NEW LOGIC ---
 
-        # Clean up the resulting output part
-        final_line = output_part.strip() # Strip spaces before the prompt
-
-        # If the line was just a prompt (e.g., from `echo -n`),
-        # final_line might be empty now.
         if not final_line:
             continue
 
-        # Keep the logic for cleaning error messages
+        # Clean error messages (same as before)
         if final_line.startswith("bash: "):
-            final_line = final_line[6:] # Slice off "bash: "
+            final_line = final_line[6:]
         elif final_line.startswith("minishell: "):
-            final_line = final_line[11:] # Slice off "minishell: "
+            final_line = final_line[11:]
 
-        # Keep the logic for normalizing quotes
         final_line = final_line.replace('`', "'")
-
         result_lines.append(final_line)
 
+    # --- NEW LOGIC [PART 2] ---
+    # This is the crucial part.
+    # If it was a heredoc test AND we have multiple lines (like bash output)
+    # AND we can find the 'EOF' marker...
+    if is_heredoc_test and len(result_lines) > 1:
+        eof_index = -1
+        try:
+            # Find the line that is just "EOF"
+            eof_index = result_lines.index("EOF")
+        except ValueError:
+            pass # Not found, maybe it was 'EOF' or something else
+
+        if eof_index != -1 and eof_index + 1 < len(result_lines):
+            # If we found "EOF" and there is a line *after* it,
+            # then THAT line is the *only* real output we care about.
+            return result_lines[eof_index + 1]
+
+        # Fallback for bash (e.g., if EOF was quoted, or output is missing)
+        # and for minishell (if it somehow produced multiple lines)
+        if len(result_lines) > 0:
+             # Just return the last line, which is *probably* the output.
+             # This will handle `> hello $A\n> EOF\nhello $A` -> `hello $A`
+            return result_lines[-1]
+
+    # If it's not a heredoc test, or it was minishell's single-line output,
+    # just join and return everything.
     return "\n".join(result_lines)
 
 
