@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_ast_utils.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/09 20:39:45 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/21 22:12:17 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,7 +49,7 @@ t_ast_node  *create_binary_op_node(t_node_type type, t_ast_node *left, t_ast_nod
 {
     t_ast_node *node;
 
-    node = malloc(sizeof(t_ast_node));
+    node = ft_calloc(1, sizeof(t_ast_node));
     if (!node)
         return (NULL);
     node->type = type;

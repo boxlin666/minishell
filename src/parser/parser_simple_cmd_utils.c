@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_simple_cmd_utils.c                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/13 10:52:57 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/21 22:13:15 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -100,7 +100,7 @@ t_ast_node *create_group_node(t_ast_node *sub_ast)
     t_ast_node  *group_node;
 
     // 分配内存
-    group_node = malloc(sizeof(t_ast_node));
+    group_node = ft_calloc(1, sizeof(t_ast_node));
     if (!group_node)
         return (NULL);
 

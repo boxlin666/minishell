@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/16 22:23:18 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/21 22:12:51 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,7 +88,7 @@ t_redir *create_redir(t_list **tokens)
     t_token_type redir_token_type;
     char        *filename;
 
-    redir = malloc(sizeof(t_redir));
+    redir = ft_calloc(1, sizeof(t_redir));
     if (!redir)
         return (NULL);
     redir_token_type = peek_token_type(*tokens);

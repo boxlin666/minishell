@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/18 16:36:58 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/21 22:08:32 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,6 +95,7 @@ int execute_command(char *line, t_shell_data *shell_data)
     }
 	else
 	{
+		ft_lstclear(&head4, delete_token);
 		return 2;
 	}
 	// print_ast(ast_root);

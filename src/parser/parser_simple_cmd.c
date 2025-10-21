@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/12 18:58:49 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/21 22:14:37 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,7 +34,7 @@ t_redir *create_redir_struct(t_list **tokens, t_simple_cmd *cmd, t_list *argv_li
 {
     t_redir *redir;
 
-    redir = (t_redir *)malloc(sizeof(t_redir));
+    redir = ft_calloc(1, sizeof(t_redir));
     if (!redir)
         return (free_parsed_simple_cmd(cmd, argv_list), NULL);
     redir->type = convert_token_type_to_redir_type(redir_type);
@@ -83,7 +83,7 @@ t_ast_node  *parse_simple_command_helper(t_list *argv_list, t_simple_cmd *cmd)
             return (free_list_nodes_only(&argv_list),NULL);
         free_list_nodes_only(&argv_list);
     }
-    node = (t_ast_node *)malloc(sizeof(t_ast_node));
+    node = ft_calloc(1, sizeof(t_ast_node));
     if (!node)
         return (NULL);
     node->type = NODE_CMD;

@@ -1,8 +1,13 @@
 {
-   readline_still_reachable
-   Memcheck:Leak
-   match-leak-kinds: reachable
-   fun:malloc
-   ...
-   fun:readline
+	readline_all_leaks
+	Memcheck:Leak
+	...
+	obj:*/libreadline.so.*
 }
+{
+	tinfo_all_leaks;
+	Memcheck:Leak
+	...
+	obj:*/libtinfor.so.*
+}
+
