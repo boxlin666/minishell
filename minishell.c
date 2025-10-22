@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/10/18 16:37:26 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/22 14:21:47 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@
 #include "signals.h"
 #include "libft.h"
 #include "utils.h"
+#include "signals.h"
+
 extern volatile sig_atomic_t g_exit_status;
 
 int main(int argc, char **argv, char **envp)

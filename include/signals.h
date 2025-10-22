@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 10:11:38 by helin             #+#    #+#             */
-/*   Updated: 2025/10/19 18:37:31 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/22 14:28:38 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,8 @@
 
 #include <signal.h>
 #include <unistd.h>
+
+extern volatile sig_atomic_t g_signal;
 
 void    handle_sigint_interactive(int sig);
 void    setup_signal_interactive(void);
