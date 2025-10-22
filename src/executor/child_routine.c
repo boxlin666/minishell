@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/09 22:29:46 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/22 12:54:12 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -141,23 +141,41 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
 /**
  * @brief The main routine that runs inside a forked child process.
  * It sets up I/O and executes the command. Must not return on success.
+ *
  * @param cmd The command to execute.
  * @param shell_data Shell data with environment variables.
  */
-void	child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
+void    child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
 {
-	int	status;
+    int status;
 
-	// In the child, first set up all I/O redirections.
-	// If redirection fails (e.g., file cannot be opened), exit with failure.
-	if (setup_redirections(cmd) != 0)
-		exit(EXIT_FAILURE);
-	if (is_builtin(cmd->argv[0]))
-	{
-		status = exec_builtin(cmd->argv, shell_data);
-		exit(status);
-	}
-	else
-		// Delegate the core logic of command execution to a helper function.
-		prepare_and_execute(cmd, shell_data);
+    // In the child, first set up all I/O redirections.
+    // If redirection fails (e.g., file cannot be opened), exit with failure.
+    // This part must run *before* the command check,
+    // to handle cases like '> file'.
+    if (setup_redirections(cmd) != 0)
+        exit(EXIT_FAILURE);
+
+    // --- THIS IS THE FIX ---
+    // Check if there is actually a command to run.
+    // If cmd->argv or cmd->argv[0] is NULL, it's an "empty command"
+    // (like the right side of 'echo | > out.txt').
+    // Bash treats this as a success (exit 0).
+    if (!cmd->argv || !cmd->argv[0])
+    {
+        // We have successfully set up redirections (creating out.txt)
+        // and now we exit successfully, just like bash.
+        exit(0);
+    }
+    // --- END OF FIX ---
+
+    // If we are here, cmd->argv[0] is valid.
+    if (is_builtin(cmd->argv[0]))
+    {
+        status = exec_builtin(cmd->argv, shell_data);
+        exit(status);
+    }
+    else
+        // Delegate the core logic of command execution to a helper function.
+        prepare_and_execute(cmd, shell_data);
 }

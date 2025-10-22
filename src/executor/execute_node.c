@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/16 16:57:43 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/22 12:37:37 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,75 +27,51 @@ int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
     status = 0;
     if (!node)
         return (status);
-    // For simple commands, execute and add PID to the list.
+
+    // For simple commands, call your existing function
     if (node->type == NODE_CMD)
         return (execute_simple_command(node->data.cmd_node, shell_data, pid_list));
-    // For pipes, the logic is complex. The fork-twice model is one way.
+
+    // ============ 这是修改的核心 ============
     else if (node->type == NODE_PIPE)
     {
-        // For pipes, we launch two children concurrently. The parent shell will
-        // wait for them later. The exit status of a pipe is the status of its
-        // rightmost command, which is handled by wait_for_children.
-        int pipe_fd[2];
-        pid_t pid1, pid2;
+        t_list *cmd_list = NULL;
 
-        xpipe(pipe_fd);
-        pid1 = xfork();
-        if (pid1 == 0)
-        {
-            t_list *child_pids = NULL;
-            int exit_status;
-            setup_signal_child();
-            xclose(pipe_fd[0]);
-            xdup2(pipe_fd[1], STDOUT_FILENO);
-            xclose(pipe_fd[1]);
-            exit_status = execute_node(node->data.binary_op.left, shell_data, &child_pids);
-            // If the left side is not a simple command, it might have its own children.
-            // We must wait for them before this pipe process exits.
-            if (ft_lstsize(child_pids) > 0)
-                exit_status = wait_for_children(child_pids);
-            ft_lstclear(&child_pids, NULL);
-            exit(exit_status);
-        }
-        pid2 = xfork();
-        if (pid2 == 0)
-        {
-            t_list *child_pids = NULL;
-            int exit_status;
-            setup_signal_child();
-            xclose(pipe_fd[1]);
-            xdup2(pipe_fd[0], STDIN_FILENO);
-            xclose(pipe_fd[0]);
-            exit_status = execute_node(node->data.binary_op.right, shell_data, &child_pids);
-            if (ft_lstsize(child_pids) > 0)
-                exit_status = wait_for_children(child_pids);
-            ft_lstclear(&child_pids, NULL);
-            exit(exit_status);
-        }
-        xclose(pipe_fd[0]);
-        xclose(pipe_fd[1]);
-        ft_lstadd_back(pid_list, ft_lstnew((void *)(long)pid1));
-        ft_lstadd_back(pid_list, ft_lstnew((void *)(long)pid2));
-        // This return is a placeholder. The real status is determined by the caller
-        // after waiting for the PIDs we just added to the list.
-        return (0);
+        // 1. Flatten the pipe AST into a simple list of command nodes
+        //    e.g., PIPE(PIPE(A, B), C) -> [A, B, C]
+        flatten_pipeline(node, &cmd_list);
+
+        // 2. Call the new iterative executor
+        //    This function forks N times and adds all N pids to the list
+        status = execute_pipeline(cmd_list, shell_data, pid_list);
+
+        // 3. Clean up the temporary list structure
+        //    (We pass NULL as del_f, as we don't want to free the AST nodes)
+        ft_lstclear(&cmd_list, NULL);
+
+        // Return the launch status (0 on success)
+        // The *actual* exit status of the pipeline will be determined
+        // by the caller, who will call wait_for_children(pid_list).
+        return (status);
     }
+    // ==========================================
+
     else if (node->type == NODE_AND || node->type == NODE_OR)
     {
         t_list *child_pids = NULL;
 
-        // 1. Execute the left side.
+        // (你的 AND/OR 逻辑是正确的，保持不变)
+        // 1. Execute and WAIT for the left side
         status = execute_node(node->data.binary_op.left, shell_data, &child_pids);
-        // 2. Wait for the left side to finish to get its true status.
         if (ft_lstsize(child_pids) > 0)
             status = wait_for_children(child_pids);
         ft_lstclear(&child_pids, NULL);
 
-        // 3. Conditionally execute the right side based on the left's status.
+        // 2. Conditionally execute the right side
         if ((node->type == NODE_AND && status == 0) || \
             (node->type == NODE_OR && status != 0))
         {
-            // 4. IMPORTANT: Execute AND WAIT for the right side to get its status.
+            // 3. Execute and WAIT for the right side
             status = execute_node(node->data.binary_op.right, shell_data, &child_pids);
             if (ft_lstsize(child_pids) > 0)
                 status = wait_for_children(child_pids);
@@ -104,7 +80,8 @@ int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
     }
     else if (node->type == NODE_GROUP)
     {
-        // 关键步骤：递归调用 execute_node 来执行括号内的子树
+        // (你的 NODE_GROUP 逻辑保持不变)
+        // (按你要求，不作为 subshell，只是递归执行)
         status = execute_node(node->data.group_node, shell_data, pid_list);
     }
     return (status);

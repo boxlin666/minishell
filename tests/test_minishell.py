@@ -80,7 +80,7 @@ INTERACTIVE_TEST_CASES = [
     ("syntax_double_pipe", ["ls | | grep a", "echo $?"]), # 语法错误
     ("syntax_redir_no_file", ["echo hello >", "echo $?"]), # 语法错误
     ("syntax_double_redir_in", ["< in.txt < in2.txt cat", "echo $?"]), # 语法错误 (ambiguous redirect)
-    ("syntax_pipe_redir_mix", ["echo hello | > out.txt", "echo $?"]), # 语法错误
+    ("syntax_pipe_redir_mix", ["echo hello | > outfile", "echo $?"]), # 语法错误
 ]
 
 # --- Helper Function to Normalize Shell Output ---
