@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/10/08 22:00:41 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/22 12:38:30 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,4 +33,6 @@ char *find_cmd_path(char *cmd, t_env *env_list);
 void    print_simple_cmd(t_simple_cmd *cmd, int index);
 void	close_cmd_fds(t_simple_cmd *cmd);
 int	apply_redirections(t_simple_cmd *cmd);
+void flatten_pipeline(t_ast_node *node, t_list **cmd_list);
+int  execute_pipeline(t_list *cmd_list, t_shell_data *shell_data, t_list **pid_list);
 #endif
