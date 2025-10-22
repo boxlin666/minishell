@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/14 21:17:11 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/22 14:53:25 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,52 +83,61 @@ void	handle_special_signal(int status)
  * @param pid_list A list containing the PIDs of all child processes.
  * @return The exit status of the last command.
  */
+/**
+ * @brief Waits for all child processes to terminate and returns the status
+ * of the last command in the pipeline.
+ *
+ * (已修正) 移除了无效的 `terminated_pid == 0` 检查
+ * (已修正) 移除了 `signal_msg_printed` 标志，以匹配 bash 行为
+ */
 int wait_for_children(t_list *pid_list)
 {
     pid_t   last_pid;
     pid_t   terminated_pid;
     int     status;
     int     last_status;
-	bool	signal_msg_printed;
 
     if (!pid_list)
         return (0);
     last_pid = get_last_pid(pid_list);
-    last_status = 0;
-	signal_msg_printed = false;
-    // The main loop to reap all child processes.
+    last_status = 0; // 默认状态为 0
+    // 循环收集所有子进程
     while (1)
     {
-        // Wait for any child process.
         terminated_pid = waitpid(-1, &status, 0);
 
-        // Condition 1: An error occurred.
+        // Condition 1: 发生错误
         if (terminated_pid == -1)
         {
-            // If the error was an interruption by a signal, just continue waiting.
+            // 如果被信号中断, 继续等待
             if (errno == EINTR)
                 continue;
-            // For any other error (e.g., ECHILD - no more children), break the loop.
+            // 如果是 ECHILD (没有子进程了), 正常跳出循环
             break;
         }
 
-        // Condition 2: This is the same as `terminated_pid <= 0`, but clearer.
-        // waitpid returns 0 if WNOHANG is used, but here it means no children left.
-        if (terminated_pid == 0)
-            break;
-		if (WIFSIGNALED(status) && !signal_msg_printed)
-		{
-			handle_special_signal(status);
-			signal_msg_printed = true;
-		}
-        // If the terminated process is the last one in the pipeline,
-        // we extract its status code.
+        /* * 修正点:
+         * 移除了 'if (terminated_pid == 0)' 检查。
+         * 因为 waitpid(..., 0) 是阻塞调用, 它永远不会返回 0。
+         */
+
+        /*
+         * 修正点:
+         * 移除了 signal_msg_printed 标志。
+         * 每次 wait 到一个被信号终止的进程时都检查。
+         */
+        if (WIFSIGNALED(status))
+        {
+            handle_special_signal(status);
+        }
+
+        // 如果退出的是管道中的最后一个进程, 保存它的状态
         if (terminated_pid == last_pid)
         {
             if (WIFEXITED(status))
                 last_status = WEXITSTATUS(status);
             else if (WIFSIGNALED(status))
-			    last_status = 128 + WTERMSIG(status);
+                last_status = 128 + WTERMSIG(status);
         }
     }
     return (last_status);
@@ -136,36 +145,52 @@ int wait_for_children(t_list *pid_list)
 
 /**
  * @brief Main entry point for the AST executor.
- * Orchestrates heredoc preparation, execution, and waiting for children.
- * @param ast_root The root of the Abstract Syntax Tree.
- * @param shell_data The main shell data structure.
- * @return The exit status of the last executed command.
+ *
+ * (已修正) 在父进程 builtin 执行后恢复交互式信号
  */
-int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
+int executor(t_ast_node *ast_root, t_shell_data *shell_data)
 {
-	t_list	*pid_list;
-	int		status;
+    t_list  *pid_list;
+    int     status;
 
-	pid_list = NULL;
-	setup_signal_non_interactive();
-	if(!ast_root)
-		return 0;
-	if (ast_root->type == NODE_CMD
-		&& is_parent_builtin(ast_root->data.cmd_node))
-		return (exec_builtin(ast_root->data.cmd_node->argv, shell_data));
-	status = execute_node(ast_root, shell_data, &pid_list);
-	if (status != 0) // An error occurred during setup/forking.
-	{
-		// Clean up any PIDs that might have been created before the error.
-		wait_for_children(pid_list); // Wait for any stray processes
-		ft_lstclear(&pid_list, NULL);
-		return (status); // Return the specific error code.
-	}
-	// 3. Wait for all forked child processes to complete.
-	status = wait_for_children(pid_list);
-	setup_signal_interactive();
-	// 4. Clean up the PID list to prevent memory leaks.
-	ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
-	// 5. Return the actual final status of the command pipeline.
-	return (status);
+    pid_list = NULL;
+    setup_signal_non_interactive(); // 1. 设置非交互式信号处理
+    if(!ast_root)
+    {
+        setup_signal_interactive(); // <--- (小修正) 确保空输入也恢复信号
+        return (0);
+    }
+
+    // 2. 优化: 如果整个命令只是一个父进程 builtin
+    if (ast_root->type == NODE_CMD
+        && is_parent_builtin(ast_root->data.cmd_node))
+    {
+        status = exec_builtin(ast_root->data.cmd_node->argv, shell_data);
+        setup_signal_interactive(); // <--- 修正点: 执行后必须恢复信号
+        return (status);
+    }
+
+    // 3. 递归执行 AST 节点 (fork/pipe/execve...)
+    status = execute_node(ast_root, shell_data, &pid_list);
+
+    // 4. 检查执行器设置阶段是否出错 (例如 pipe/fork 失败)
+    if (status != 0)
+    {
+        wait_for_children(pid_list); // 清理任何可能已创建的子进程
+        ft_lstclear(&pid_list, NULL);
+        setup_signal_interactive(); // <--- 修正点: 出错返回前恢复信号
+        return (status); // 返回 setup 阶段的错误码 (例如 1)
+    }
+
+    // 5. Setup 成功, 等待所有子进程执行完毕
+    status = wait_for_children(pid_list);
+
+    // 6. 恢复交互式信号处理
+    setup_signal_interactive();
+
+    // 7. 清理 PID 列表 (NULL 是正确的, 因为 pid 存在 content 里)
+    ft_lstclear(&pid_list, NULL);
+
+    // 8. 返回最后一个命令的真实退出状态
+    return (status);
 }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_single_command.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/13 18:27:52 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/22 14:53:34 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,8 +32,6 @@ int execute_simple_command(t_simple_cmd *cmd, t_shell_data *shell_data, t_list *
     if (!cmd || !cmd->argv || !cmd->argv[0] )
     {
         // 初始化 infile 和 outfile，因为 apply_redirections 依赖它们
-		cmd->infile = STDIN_FILENO;
-		cmd->outfile = STDOUT_FILENO;
 
 		// 调用 apply_redirections 来实现文件创建/截断/追加的副作用
 		if (apply_redirections(cmd) != 0)

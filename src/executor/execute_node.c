@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 12:37:37 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/22 14:53:50 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,7 +68,7 @@ int execute_node(t_ast_node *node, t_shell_data *shell_data, t_list **pid_list)
         ft_lstclear(&child_pids, NULL);
 
         // 2. Conditionally execute the right side
-        if ((node->type == NODE_AND && status == 0) || \
+        if ((node->type == NODE_AND && status == 0) ||
             (node->type == NODE_OR && status != 0))
         {
             // 3. Execute and WAIT for the right side

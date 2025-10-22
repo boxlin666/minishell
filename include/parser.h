@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/10/13 11:11:05 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/22 14:10:34 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,9 +41,6 @@ typedef struct s_redir
 	char			*filename;    /**< For <, >, >>: the file path.
 	                               * For <<: the delimiter string. */
 	t_redir_type	type;         /**< The type of redirection from e_redir_type. */
-	int				heredoc_fd;   /**< EXECUTION-TIME data: The read-end fd of the
-	                               * pipe used for the here-document. Is -1 until
-	                               * the heredoc is processed by the executor. */
 	bool			to_expand;    /**< For <<: true if the delimiter was not quoted,
 	                               * meaning variables inside should be expanded. */
 }	t_redir;
@@ -54,15 +51,27 @@ typedef struct s_redir
  */
 typedef struct s_simple_cmd
 {
-	char **argv;
-	t_list *redirs;
+	char	**argv; /**< 命令及其参数的数组，例如 {"ls", "-l", NULL} */
 
-	char *path;
-	pid_t pid;
-	int infile;
-	int outfile;
-	bool is_builtin;
 }	t_simple_cmd;
+
+/**
+ * @struct s_exec_ctx
+ * @brief 传递执行时状态的上下文（用于绕过 Norm 的4参数限制）
+ *
+ * 这个结构体在递归执行 AST 时，在栈上创建并传递。
+ * 它携带了“当前”命令节点需要的所有运行时信息。
+ */
+typedef struct s_exec_ctx
+{
+	int		in_fd;		  // 当前命令应从哪里读取 (默认为 STDIN_FILENO)
+	int		out_fd;		  // 当前命令应写到哪里 (默认为 STDOUT_FILENO)
+
+	t_list	*env_list;	  // 环境变量
+	int		*last_status; // 指向 $? 的指针，以便修改它
+	t_list	**pid_list;	  // 指向一个 pid 列表的指针，用于收集管道中的所有 pid
+	bool	is_pipe;	  // (或其他标志) 标记当前是否在管道中
+}	t_exec_ctx;
 
 typedef enum e_node_type
 {
@@ -123,7 +132,7 @@ bool add_redir_to_ast_node(t_list **tokens, t_ast_node *node);
 //parser_simple_cmd.c
 int		create_tmp_argv_list(t_list **tokens, t_list **argv_list);
 int		add_redir_to_cmd(t_list **tokens, t_simple_cmd *cmd, t_list *argv_list);
-t_redir	*create_redir_struct(t_list **tokens, t_simple_cmd *cmd, t_list *argv_list, t_token_type redir_type);
+t_redir *create_redir_struct(t_list **tokens, t_token_type redir_type);
 t_ast_node	*parse_simple_command(t_list **tokens);
 t_ast_node	*parse_simple_command_helper(t_list *argv_list, t_simple_cmd *cmd);
 
