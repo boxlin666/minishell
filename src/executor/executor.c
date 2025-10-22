@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/14 21:17:11 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/22 16:33:28 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 #include "minishell.h"
 #include "stdio.h"
 #include "xwarp.h"
+#include "signals.h"
 #include <errno.h>
 #include <sys/types.h>
 
@@ -56,22 +57,13 @@ static pid_t	get_last_pid(t_list *pid_list)
 	return ((pid_t)(long)pid_list->content);
 }
 
-void	handle_special_signal(int status)
+//void	handle_special_signal(int status)
+void	handle_special_signal(int sig)
 {
-	int		term_sig;
-
-	term_sig = WTERMSIG(status);
-	if (WIFSIGNALED(status))
-	{
-		if (term_sig == SIGQUIT)
-		{
-			ft_fprintf(2, "Quit ");
-			if (WCOREDUMP(status))
-				ft_fprintf(2, "(core dumped)\n");
-		}
-		else if (term_sig == SIGINT)
-			ft_fprintf(2, "\n");
-	}
+	if (sig == SIGQUIT)
+		ft_fprintf(2, "(core dumped)\n");
+	else if (sig == SIGINT)
+		ft_fprintf(2, "\n");
 }
 
 /**
@@ -89,13 +81,13 @@ int wait_for_children(t_list *pid_list)
     pid_t   terminated_pid;
     int     status;
     int     last_status;
-	bool	signal_msg_printed;
+	//bool	signal_msg_printed;
 
     if (!pid_list)
         return (0);
     last_pid = get_last_pid(pid_list);
     last_status = 0;
-	signal_msg_printed = false;
+	//signal_msg_printed = false;
     // The main loop to reap all child processes.
     while (1)
     {
@@ -116,19 +108,17 @@ int wait_for_children(t_list *pid_list)
         // waitpid returns 0 if WNOHANG is used, but here it means no children left.
         if (terminated_pid == 0)
             break;
-		if (WIFSIGNALED(status) && !signal_msg_printed)
-		{
-			handle_special_signal(status);
-			signal_msg_printed = true;
-		}
-        // If the terminated process is the last one in the pipeline,
+       // If the terminated process is the last one in the pipeline,
         // we extract its status code.
         if (terminated_pid == last_pid)
         {
             if (WIFEXITED(status))
                 last_status = WEXITSTATUS(status);
             else if (WIFSIGNALED(status))
+			{
 			    last_status = 128 + WTERMSIG(status);
+				handle_special_signal(WTERMSIG(status));
+			}
         }
     }
     return (last_status);
@@ -164,6 +154,7 @@ int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
 	// 3. Wait for all forked child processes to complete.
 	status = wait_for_children(pid_list);
 	setup_signal_interactive();
+	g_signal = 0;
 	// 4. Clean up the PID list to prevent memory leaks.
 	ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
 	// 5. Return the actual final status of the command pipeline.

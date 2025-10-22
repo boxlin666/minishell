@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/18 17:28:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/21 14:25:58 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/22 15:10:55 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,7 +25,7 @@ void setup_signal_wait_heredoc(void)
     sigaction(SIGQUIT, &sa, NULL);
 }
 
-/** @brief reset the signal inside the process childrend  
+/** @brief reset the signal inside the process child
 */
 void setup_signal_heredoc(void)
 {
