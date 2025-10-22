@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:44:43 by helin             #+#    #+#             */
-/*   Updated: 2025/10/11 17:52:46 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/22 18:41:24 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,14 +39,17 @@ static char *join_path(const char *dir, const char *cmd)
 }
 
 /**
- * @brief Finds the full path for a given command, separating find logic from
- * permission checks.
+ * @brief (修正版) 查找命令的完整路径
+ *
+ * 修正点:
+ * 1. [BUG 1] 删除了 'PATH' 未设置时在 CWD 中搜索的
+ * 非标准逻辑。
+ * 2. [BUG 2] 正确处理了 'PATH' 中的空字符串 (::, :),
+ * 将其视作 CWD ('.')。
  *
  * @param cmd The command to find (e.g., "ls", "./minishell").
  * @param env_list The environment list to find the PATH variable.
- * @return A newly allocated string containing a potential path. The executor
- * is responsible for the final validation (e.g., checking execute permissions).
- * Returns NULL if the command is not found.
+ * @return A newly allocated string containing a potential path, or NULL.
  */
 char    *find_cmd_path(char *cmd, t_env *env_list)
 {
@@ -54,49 +57,57 @@ char    *find_cmd_path(char *cmd, t_env *env_list)
     char    *full_path;
     t_env   *path_node;
     int     i;
+    char    *dir_to_check; // [新] 用于处理 CWD
 
     if (!cmd || !*cmd)
         return (NULL);
-    // 1. 如果是绝对/相对路径，直接返回副本，让执行器处理。
+    // 1. 如果是绝对/相对路径，直接返回副本
     if (ft_strchr(cmd, '/'))
         return (ft_strdup(cmd));
-    // 2. 从环境变量中寻找 PATH。
+
+    // 2. 从环境变量中寻找 PATH
     path_node = env_get(env_list, "PATH");
-    // 3. 如果 PATH 未设置 (unset), 则在当前目录(CWD)中查找。
+
+    // 3. [修正 BUG 1] 如果 PATH 未设置 (unset),
+    //    对于不含'/'的命令, 我们不搜索任何地方。
     if (!path_node)
-    {
-        // *** 关键修正 ***
-        // 只检查文件是否存在 (F_OK)，不检查执行权限 (X_OK)。
-        // 这样才能把权限问题留给执行器去报告。
-        if (access(cmd, F_OK) == 0)
-        {
-            // execve 需要一个包含'/'的路径才能在当前目录执行，
-            // 所以我们返回 "./cmd" 而不是 "cmd"。
-            return (ft_strjoin("./", cmd));
-        }
-        return (NULL); // 在当前目录也不存在，命令确实找不到。
-    }
-    // 如果 PATH 被设为空字符串 (e.g. export PATH=""), 则不搜索任何地方。
+        return (NULL);
+
+    // 4. [正确] 如果 PATH 被设为空字符串 (e.g. export PATH=""),
+    //    不搜索任何地方。
     if (!path_node->value || !*(path_node->value))
         return (NULL);
-    // 4. PATH 存在且不为空，正常分割并搜索。
+
+    // 5. PATH 存在且不为空，正常分割并搜索
     paths = ft_split(path_node->value, ':');
     if (!paths)
-        return (NULL);
+        return (NULL); // Malloc 失败
+
     i = -1;
+    full_path = NULL;
     while (paths[++i])
     {
-        full_path = join_path(paths[i], cmd);
+        // 6. [修正 BUG 2] 检查空字符串, 它代表 CWD
+        if (*(paths[i]) == '\0')
+            dir_to_check = ".";
+        else
+            dir_to_check = paths[i];
+
+        full_path = join_path(dir_to_check, cmd);
         if (!full_path)
-            break ;
-        // 在 PATH 路径中，同样只检查文件是否存在 (F_OK)。
+            break ; // Malloc 失败, 跳出循环
+
+        // 7. [正确] 按照你的设计, 只检查文件是否存在 (F_OK)
+        //    权限问题留给 validate_path()。
         if (access(full_path, F_OK) == 0)
         {
             free_split(paths);
-            return (full_path);
+            return (full_path); // 找到了！
         }
-        free(full_path);
+        free(full_path); // 没找到, 释放路径, 继续循环
     }
+
+    // 8. 清理并返回
     free_split(paths);
-    return (NULL);
+    return (NULL); // 循环完毕, 未找到
 }

@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 12:35:34 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 14:12:43 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/22 17:58:53 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,149 +16,48 @@
 #include <stdio.h>
 #include <errno.h>
 
-// /**
-//  * @brief Traverses the pipe AST and flattens it into a list of nodes.
-//  * * For a left-recursive AST like PIPE(PIPE(A, B), C),
-//  * this function creates a t_list containing [A, B, C] in order.
-//  * The list contains pointers to the t_ast_node structs.
-//  *
-//  * @param node The current AST node (starts with the top-level PIPE node).
-//  * @param cmd_list A pointer to the t_list* that will be built.
-//  */
-// void flatten_pipeline(t_ast_node *node, t_list **cmd_list)
-// {
-//     if (node == NULL)
-//         return;
+/**
+ * @brief (新) 递归执行一个 NODE_PIPE
+ *
+ * 这是一个复杂的函数。它必须递归地设置管道。
+ *
+ * @param node 必须是 NODE_PIPE 类型
+ * @param ctx  执行上下文
+ * @return int 0 表示 setup 成功, 1 表示 pipe() 或 fork() 失败
+ */
+int	execute_pipeline(t_ast_node *node, t_exec_ctx *ctx)
+{
+	int		pipe_fds[2];
+	t_exec_ctx	left_ctx;
+	t_exec_ctx	right_ctx;
 
-//     // Recurse down the left side first
-//     if (node->type == NODE_PIPE)
-//     {
-//         flatten_pipeline(node->data.binary_op.left, cmd_list);
-//         // Add the right-hand side node (which could be CMD or GROUP)
-//         ft_lstadd_back(cmd_list, ft_lstnew(node->data.binary_op.right));
-//     }
-//     else
-//     {
-//         // This is the first command (the bottom-left leaf of the pipe tree)
-//         ft_lstadd_back(cmd_list, ft_lstnew(node));
-//     }
-// }
+	if (pipe(pipe_fds) == -1)
+		return (1); // Pipe 创建失败
 
-// /**
-//  * @brief Executes a flattened pipeline iteratively.
-//  * This is the core of "pipe reuse" and avoids process explosion.
-//  *
-//  * @param cmd_list    The flattened list of t_ast_node* to execute.
-//  * @param shell_data  The shell's environment data.
-//  * @param pid_list    The list to add all spawned child PIDs to.
-//  * @return int        0 on successful launch, 1 on critical error (pipe/fork).
-//  */
-// int  execute_pipeline(t_list *cmd_list, t_shell_data *shell_data, t_list **pid_list)
-// {
-//     t_list  *current_cmd_node = cmd_list;
-//     int     fd_in = STDIN_FILENO; // STDIN for the *first* command
-//     int     pipe_fd[2];
-//     pid_t   pid;
+	// 1. 拷贝上下文, 准备执行左侧 (例如 'ls')
+	left_ctx = *ctx;
+	left_ctx.out_fd = pipe_fds[1]; // 左侧的输出是管道的 *写* 端
+	left_ctx.is_pipe = true;       // 标记它在管道中
 
-//     while (current_cmd_node)
-//     {
-//         t_ast_node *ast_node = (t_ast_node *)current_cmd_node->content;
-//         int is_last_command = (current_cmd_node->next == NULL);
+	// 2. 拷贝上下文, 准备执行右侧 (例如 'wc')
+	right_ctx = *ctx;
+	right_ctx.in_fd = pipe_fds[0]; // 右侧的输入是管道的 *读* 端
 
-//         // 1. Create a new pipe, unless we are at the last command
-//         if (!is_last_command)
-//         {
-//             if (pipe(pipe_fd) == -1)
-//             {
-//                 perror("minishell: pipe");
-//                 if (errno == EMFILE || errno == ENFILE)
-//                     write(STDERR_FILENO, "minishell: error: Too many open files\n", 38);
-//                 // TODO: Here we should kill children we've already started.
-//                 return (1); // Critical failure
-//             }
-//         }
+	// 3. 递归执行左侧 (例如 ls > pipe_fds[1])
+	//    注意: execute_node 会 fork (如果 left 是 CMD 或 GROUP)
+	//    它会把 pid 加入到 *ctx->pid_list
+	execute_node(node->data.binary_op.left, &left_ctx);
 
-//         // 2. Fork one child process for this command
-//         pid = fork();
-//         if (pid == -1)
-//         {
-//             perror("minishell: fork");
-//             // TODO: Kill children + close pipe fds
-//             return (1); // Critical failure
-//         }
+	// 4. 关闭父进程中不再需要的管道 *写* 端
+	close(pipe_fds[1]);
 
-//         if (pid == 0)
-//         {
-//             // --- Child Process ---
-//             setup_signal_child();
+	// 5. 递归执行右侧 (例如 wc < pipe_fds[0])
+	//    如果 right 也是 PIPE, 这会再次调用 execute_pipeline
+	//    如果 right 是 CMD, 它会 fork 并把 pid 加入列表
+	execute_node(node->data.binary_op.right, &right_ctx);
 
-//             // 3. Connect STDIN (if not the first command)
-//             if (fd_in != STDIN_FILENO)
-//             {
-//                 xdup2(fd_in, STDIN_FILENO);
-//                 xclose(fd_in);
-//             }
+	// 6. 关闭父进程中不再需要的管道 *读* 端
+	close(pipe_fds[0]);
 
-//             // 4. Connect STDOUT (if not the last command)
-//             if (!is_last_command)
-//             {
-//                 xclose(pipe_fd[0]); // Child doesn't read from the *new* pipe
-//                 xdup2(pipe_fd[1], STDOUT_FILENO);
-//                 xclose(pipe_fd[1]);
-//             }
-
-//             // 5. Execute the command
-//             if (ast_node->type == NODE_CMD)
-//             {
-//                 child_routine(ast_node->data.cmd_node, shell_data);
-//             }
-//             else if (ast_node->type == NODE_GROUP)
-//             {
-//                 // The child process *becomes* the subshell for the group
-//                 t_list *group_pids = NULL;
-//                 int status = execute_node(ast_node->data.group_node, shell_data, &group_pids);
-//                 if (ft_lstsize(group_pids) > 0)
-//                     status = wait_for_children(group_pids);
-//                 ft_lstclear(&group_pids, NULL);
-//                 exit(status);
-//             }
-//             exit(127); // Should not be reached
-//         }
-
-//         // --- Parent Process ---
-//         // 6. Add the new child's PID to the main list
-//         ft_lstadd_back(pid_list, ft_lstnew((void *)(long)pid));
-
-//         // 7. Manage file descriptors for the *next* loop iteration
-//         if (fd_in != STDIN_FILENO)
-//         {
-//             xclose(fd_in); // Close the *old* read end
-
-//             // ******** THE FIX IS HERE ********
-//             // We must reset fd_in to a safe value after closing it,
-//             // otherwise the check after the loop will double-close.
-//             fd_in = STDIN_FILENO;
-//             // *******************************
-//         }
-
-//         if (!is_last_command)
-//         {
-//             xclose(pipe_fd[1]); // Parent doesn't write
-//             fd_in = pipe_fd[0]; // Save the read end for the next child
-//         }
-
-//         current_cmd_node = current_cmd_node->next;
-//     }
-
-//     // After the loop, the last fd_in (if it existed) has been closed
-//     // in the final loop iteration and reset to STDIN_FILENO.
-//     // The check below is now safe.
-//     if (fd_in != STDIN_FILENO)
-//     {
-//         // This *should* no longer be reachable, but as a safeguard,
-//         // it's fine to leave.
-//         xclose(fd_in);
-//     }
-
-//     return (0); // Successfully launched all processes
-// }
+	return (0); // Setup 成功
+}

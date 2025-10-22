@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 14:53:25 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/22 20:24:34 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -144,53 +144,91 @@ int wait_for_children(t_list *pid_list)
 }
 
 /**
- * @brief Main entry point for the AST executor.
+ * @brief (新函数) 初始化执行上下文 (t_exec_ctx)。
  *
- * (已修正) 在父进程 builtin 执行后恢复交互式信号
+ * 这个函数设置了执行开始时的
+ * 默认状态。
+ *
+ * @param ctx        要被初始化的上下文结构体
+ * @param shell_data 主 shell 数据 (用于 env 和 $?)
+ * @param pid_list   指向 pid 列表的指针
  */
-int executor(t_ast_node *ast_root, t_shell_data *shell_data)
+static void	init_exec_context(t_exec_ctx *ctx, t_shell_data *shell_data,
+								t_list **pid_list)
 {
-    t_list  *pid_list;
-    int     status;
+	ctx->in_fd = STDIN_FILENO;
+	ctx->out_fd = STDOUT_FILENO;
+	// ctx->env_list = shell_data->env_list;
+	// ctx->last_status = shell_data->last_status; // 假设 shell_data 中有 last_status
+	ctx->pid_list = pid_list;
+	ctx->is_pipe = false; // 顶层命令不在管道中
+    ctx->shell_data = shell_data;
+}
 
-    pid_list = NULL;
-    setup_signal_non_interactive(); // 1. 设置非交互式信号处理
-    if(!ast_root)
-    {
-        setup_signal_interactive(); // <--- (小修正) 确保空输入也恢复信号
-        return (0);
-    }
+/**
+ * @brief (修正版) Main entry point for the AST executor.
+ *
+ * 修正点:
+ * 1. 移除了有 Bug 的 'parent builtin' 优化。
+ * 2. 引入了 t_exec_ctx 来传递 I/O 和状态。
+ * 3. 添加了在执行前处理 heredoc 的步骤。
+ */
+int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
+{
+	t_list		*pid_list;
+	t_exec_ctx	ctx;
+	int			status;
 
-    // 2. 优化: 如果整个命令只是一个父进程 builtin
-    if (ast_root->type == NODE_CMD
-        && is_parent_builtin(ast_root->data.cmd_node))
-    {
-        status = exec_builtin(ast_root->data.cmd_node->argv, shell_data);
-        setup_signal_interactive(); // <--- 修正点: 执行后必须恢复信号
-        return (status);
-    }
+	pid_list = NULL;
+	if (!ast_root)
+		return (0);
 
-    // 3. 递归执行 AST 节点 (fork/pipe/execve...)
-    status = execute_node(ast_root, shell_data, &pid_list);
+	// 1. 设置非交互式信号 (父进程在等待时忽略 SIGINT/SIGQUIT)
+	setup_signal_non_interactive();
 
-    // 4. 检查执行器设置阶段是否出错 (例如 pipe/fork 失败)
-    if (status != 0)
-    {
-        wait_for_children(pid_list); // 清理任何可能已创建的子进程
-        ft_lstclear(&pid_list, NULL);
-        setup_signal_interactive(); // <--- 修正点: 出错返回前恢复信号
-        return (status); // 返回 setup 阶段的错误码 (例如 1)
-    }
+	// 2. (新步骤) 预处理所有 Heredocs
+	//    必须在任何 fork 或执行之前完成
+	//    如果 heredoc 被 Ctrl+C 中断, prepare_heredocs 会返回非 0 值
+	status = prepare_heredocs_ast(ast_root, shell_data);
+	if (status != 0)
+	{
+		setup_signal_interactive(); // 恢复信号
+		*shell_data->last_status = status; // 通常是 1 或 130
+		return (status);
+	}
 
-    // 5. Setup 成功, 等待所有子进程执行完毕
-    status = wait_for_children(pid_list);
+	// 3. (修正) 初始化执行上下文
+	//    注意: 我们把 shell_data->last_status 的 *地址* 传进去
+	init_exec_context(&ctx, shell_data, &pid_list);
 
-    // 6. 恢复交互式信号处理
-    setup_signal_interactive();
+	// 4. (修正) 递归执行 AST
+	//    移除了对 parent builtin 的特殊优化, 统一由 execute_node 处理
+	//    execute_node 内部会处理 fork/pipe/execve
+	//    如果 setup 失败 (如 pipe() or fork() 失败), 它会返回非 0 状态
+	status = execute_node(ast_root, &ctx);
 
-    // 7. 清理 PID 列表 (NULL 是正确的, 因为 pid 存在 content 里)
-    ft_lstclear(&pid_list, NULL);
+	// 5. 检查执行器 *设置阶段* (setup) 是否出错
+	//    (例如 fork 失败, status 会是 1)
+	if (status != 0)
+	{
+		wait_for_children(pid_list); // 尝试清理任何可能已启动的进程
+		ft_lstclear(&pid_list, NULL);
+		setup_signal_interactive();
+		*shell_data->last_status = status;
+		return (status); // 返回 setup 阶段的错误码 (例如 1)
+	}
 
-    // 8. 返回最后一个命令的真实退出状态
-    return (status);
+	// 6. Setup 成功, 等待所有子进程执行完毕
+	//    wait_for_children 会返回管道中最后一个命令的退出状态
+	status = wait_for_children(pid_list);
+
+	// 7. 恢复交互式信号处理
+	setup_signal_interactive();
+
+	// 8. 清理 PID 列表
+	ft_lstclear(&pid_list, NULL);
+
+	// 9. 更新并返回最后一个命令的真实退出状态
+	*shell_data->last_status = status;
+	return (status);
 }
