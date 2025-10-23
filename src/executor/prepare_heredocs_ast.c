@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 16:57:05 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 20:39:37 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,10 +38,10 @@ void restore_terminal_for_child(void)
 }
 
 /**
- * @brief (修正版) Heredoc 循环, 使用 readline 替代 GNL
+ * @brief (Debug 修正版) Heredoc 循环, 增加了调试打印
  *
  * @param pipe_write_fd 管道的写端
- * @param redir         Heredoc 重定向结构 (为了获取 delimiter 和 to_expand)
+ * @param redir         Heredoc 重定向结构
  * @param shell_data    用于变量展开
  */
 void    run_heredoc_loop(int pipe_write_fd, t_redir *redir, t_shell_data *shell_data)
@@ -49,30 +49,43 @@ void    run_heredoc_loop(int pipe_write_fd, t_redir *redir, t_shell_data *shell_
     char    *line;
     char    *content_to_write;
 
+    // --- 调试语句 (1) ---
+    // 打印 '---' 是为了让你看清楚 delimiter 左右是否有隐藏的空格或换行符
+    fprintf(stderr, "\n[HEREDOC DEBUG] Delimiter is: '---%s---'\n", redir->filename);
+    fprintf(stderr, "[HEREDOC DEBUG] to_expand is: %d\n", redir->to_expand);
+    // ---------------------
+
     while (1)
     {
-        // 1. 使用 readline 来打印提示符并读取输入
         line = readline("> ");
         if (!line) // EOF (Ctrl+D)
+        {
+            fprintf(stderr, "[HEREDOC DEBUG] EOF (Ctrl+D) received.\n");
             break ;
+        }
 
-        // 2. 检查 delimiter (readline 返回的 line 不包含 '\n')
+        // --- 调试语句 (2) ---
+        fprintf(stderr, "[HEREDOC DEBUG] Line read: '---%s---'\n", line);
+        // ---------------------
+
+        // 检查 delimiter
         if (ft_strcmp(line, redir->filename) == 0)
         {
+            fprintf(stderr, "[HEREDOC DEBUG] Delimiter matched. Exiting loop.\n");
             free(line);
             break ;
         }
 
-        // 3. 展开变量 (如果需要)
+        // 展开变量 (如果需要)
         if (redir->to_expand)
-            content_to_write = expander(line, -1, shell_data); // 假设 expander OK
+            content_to_write = expander(line, -1, shell_data);
         else
             content_to_write = ft_strdup(line);
 
-        // 4. 释放 readline 读取的原始行
+        // 释放 readline 读取的原始行
         free(line);
 
-        // 5. 将处理后的内容写入管道, 并 *加上换行符*
+        // 将处理后的内容写入管道, 并 *加上换行符*
         if (content_to_write)
         {
             write(pipe_write_fd, content_to_write, ft_strlen(content_to_write));
@@ -80,11 +93,12 @@ void    run_heredoc_loop(int pipe_write_fd, t_redir *redir, t_shell_data *shell_
         }
         write(pipe_write_fd, "\n", 1);
     }
-    // 6. 子进程完成任务, 关闭管道并退出
+
+    fprintf(stderr, "[HEREDOC DEBUG] Loop finished. Closing pipe and exiting child.\n");
+    // 子进程完成任务, 关闭管道并退出
     close(pipe_write_fd);
     exit(0);
 }
-
 /**
  * @brief (修正版) 处理单个 heredoc, 修复了 fd 保存的 bug
  *

@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 16:56:43 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 20:15:22 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,10 +109,6 @@ int wait_for_children(t_list *pid_list)
             break;
         }
 
-        // Condition 2: This is the same as `terminated_pid <= 0`, but clearer.
-        // waitpid returns 0 if WNOHANG is used, but here it means no children left.
-        if (terminated_pid == 0)
-            break;
        // If the terminated process is the last one in the pipeline,
         // we extract its status code.
         if (terminated_pid == last_pid)
@@ -155,70 +151,59 @@ static void	init_exec_context(t_exec_ctx *ctx, t_shell_data *shell_data,
  * @brief (修正版) Main entry point for the AST executor.
  *
  * 修正点:
- * 1. 移除了有 Bug 的 'parent builtin' 优化。
- * 2. 引入了 t_exec_ctx 来传递 I/O 和状态。
- * 3. 添加了在执行前处理 heredoc 的步骤。
+ * 1. 移除了重复的 ft_lstclear 调用。
  */
-int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
+int executor(t_ast_node *ast_root, t_shell_data *shell_data)
 {
-	t_list		*pid_list;
-	t_exec_ctx	ctx;
-	int			status;
+    t_list      *pid_list;
+    t_exec_ctx  ctx;
+    int         status;
 
-	pid_list = NULL;
-	if (!ast_root)
-		return (0);
+    pid_list = NULL;
+    if (!ast_root)
+        return (0);
 
-	// 1. 设置非交互式信号 (父进程在等待时忽略 SIGINT/SIGQUIT)
-	setup_signal_non_interactive();
+    // 1. 设置非交互式信号
+    setup_signal_non_interactive();
 
-	// 2. (新步骤) 预处理所有 Heredocs
-	//    必须在任何 fork 或执行之前完成
-	//    如果 heredoc 被 Ctrl+C 中断, prepare_heredocs 会返回非 0 值
-	status = prepare_heredocs_ast(ast_root, shell_data);
-	if (status != 0)
-	{
-		setup_signal_interactive(); // 恢复信号
-		shell_data->exit_status = status; // 通常是 1 或 130
-		return (status);
-	}
+    // 2. 预处理 Heredocs
+    status = prepare_heredocs_ast(ast_root, shell_data);
+    if (status != 0)
+    {
+        setup_signal_interactive();
+        shell_data->exit_status = status;
+        return (status);
+    }
 
-	// 3. (修正) 初始化执行上下文
-	//    注意: 我们把 shell_data->last_status 的 *地址* 传进去
-	init_exec_context(&ctx, shell_data, &pid_list);
+    // 3. 初始化执行上下文
+    init_exec_context(&ctx, shell_data, &pid_list);
 
-	// 4. (修正) 递归执行 AST
-	//    移除了对 parent builtin 的特殊优化, 统一由 execute_node 处理
-	//    execute_node 内部会处理 fork/pipe/execve
-	//    如果 setup 失败 (如 pipe() or fork() 失败), 它会返回非 0 状态
-	status = execute_node(ast_root, &ctx);
+    // 4. 递归执行 AST
+    status = execute_node(ast_root, &ctx);
 
-	// 5. 检查执行器 *设置阶段* (setup) 是否出错
-	//    (例如 fork 失败, status 会是 1)
-	if (status != 0)
-	{
-		wait_for_children(pid_list); // 尝试清理任何可能已启动的进程
-		ft_lstclear(&pid_list, NULL);
-		setup_signal_interactive();
-		shell_data->exit_status = status;
-		return (status); // 返回 setup 阶段的错误码 (例如 1)
-	}
+    // 5. 检查 setup 是否出错
+    if (status != 0)
+    {
+        wait_for_children(pid_list); // 尝试清理
+        ft_lstclear(&pid_list, NULL);
+        setup_signal_interactive();
+        shell_data->exit_status = status;
+        return (status);
+    }
 
-	// 6. Setup 成功, 等待所有子进程执行完毕
-	//    wait_for_children 会返回管道中最后一个命令的退出状态
-	status = wait_for_children(pid_list);
+    // 6. Setup 成功, 等待所有子进程
+    status = wait_for_children(pid_list);
 
-	// 7. 恢复交互式信号处理
-	setup_signal_interactive();
-	g_signal = 0;
-	// 4. Clean up the PID list to prevent memory leaks.
-	ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
-	// 5. Return the actual final status of the command pipeline.
+    // 7. 恢复交互式信号处理
+    setup_signal_interactive();
+    g_signal = 0;
 
-	// 8. 清理 PID 列表
-	ft_lstclear(&pid_list, NULL);
+    // 8. --- 【【【修复 Double Free BUG】】】 ---
+    //    ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
+    //    (你原来的第 8 步注释掉了第 7 步, 导致重复)
+    ft_lstclear(&pid_list, NULL); // 只需要调用一次
 
-	// 9. 更新并返回最后一个命令的真实退出状态
-	shell_data->exit_status = status;
-	return (status);
+    // 9. 更新并返回最后一个命令的真实退出状态
+    shell_data->exit_status = status;
+    return (status);
 }
