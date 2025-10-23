@@ -6,13 +6,11 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/18 17:28:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/22 15:10:55 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/23 16:11:08 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "signals.h"
-
-extern volatile sig_atomic_t g_exit_status;
 
 void setup_signal_wait_heredoc(void)
 {

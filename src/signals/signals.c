@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 10:10:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 18:44:50 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/23 16:11:20 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,6 @@
 #include "signals.h"
 
 volatile sig_atomic_t g_signal = 0;
-volatile sig_atomic_t g_exit_status = 0;
 
 /** @brief Handle SIGINT (Ctrl C) in interactive mode.
 * @details This handler is active when the shell is waiting for user input via

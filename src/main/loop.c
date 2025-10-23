@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 19:05:40 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/23 16:11:00 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,6 @@
 #include <stdlib.h>
 #include <signal.h>
 
-extern volatile sig_atomic_t g_exit_status;
 /**
  * read_input - Displays a prompt and reads user input from the terminal.
  *
@@ -72,7 +71,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	head = refine_token_list(line);
 	if (!head)
 		return (2);
-	head2 = expand_token_list(head, g_exit_status, shell_data);
+	head2 = expand_token_list(head, shell_data->exit_status, shell_data);
 	if (!head2)
 		return (2);
 	head3 = expand_globbing(head2);
@@ -139,14 +138,11 @@ void	shell_loop(t_shell_data *shell_data)
 		if (g_signal == SIGINT)
 		{
 			g_signal = 0;
-			g_exit_status = 130;
-			free(line);
-			line = NULL;
-			continue ;
+			shell_data->exit_status = 130;
 		}
 		if(!line)
 			break;
-		g_exit_status = execute_command(line, shell_data);
+		shell_data->exit_status = execute_command(line, shell_data);
 		free(line);
 		line = NULL;
 	}
