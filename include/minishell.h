@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:15:55 by helin             #+#    #+#             */
-/*   Updated: 2025/09/25 21:04:35 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 14:48:24 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ typedef struct s_shell_data
 	t_env *env_list;     /**< the node list of env variables */
 	bool is_interactive; /**< is interactive or not */
 	int heredoc_count; /**< the count of heredoc */
-
+	int	exit_status;
 	/* to expand */
 }		t_shell_data;
 

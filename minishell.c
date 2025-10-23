@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 14:21:47 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/23 16:11:46 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,8 +19,6 @@
 #include "libft.h"
 #include "utils.h"
 #include "signals.h"
-
-extern volatile sig_atomic_t g_exit_status;
 
 int main(int argc, char **argv, char **envp)
 {
@@ -38,12 +36,12 @@ int main(int argc, char **argv, char **envp)
             return (2);
 		}
         line = join_argv(argc, argv);
-        g_exit_status = execute_command(line, &shell_data);
+        shell_data.exit_status = execute_command(line, &shell_data);
         free(line);
-        return (g_exit_status);
+        return (shell_data.exit_status);
     }
     shell_data.is_interactive = isatty(STDIN_FILENO);
     setup_signal_interactive();
     shell_loop(&shell_data);
-    return (g_exit_status);
+    return (shell_data.exit_status);
 }

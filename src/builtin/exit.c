@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/10/07 20:29:35 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 16:10:40 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,8 +16,6 @@
 #include "signals.h"
 #include <stdio.h>
 #include <stdlib.h>
-
-extern volatile sig_atomic_t g_exit_status;
 
 /*
 ** is_valid_exit_arg
@@ -40,7 +38,7 @@ int is_valid_exit_arg(const char *arg, long *value);
 ** @param argv: The command arguments array, where argv[0] is "exit".
 **
 ** This function handles the standard behavior of the exit command:
-** - `exit`: Exits with the status of the last command (`g_exit_status`).
+** - `exit`: Exits with the status of the last command (`shell_data->exit_status`).
 ** - `exit [numeric]`: Exits with the provided numeric code (wrapped to 0-255).
 ** - `exit [non-numeric]`: Prints an error and exits with status 255.
 ** - `exit [numeric] [anything]`: Prints "too many arguments", does not exit,
@@ -56,10 +54,7 @@ int builtin_exit(char **argv, t_shell_data *shell_data)
     // Case 1: No arguments are provided ("exit").
     // The shell should exit with the status code of the last executed command.
     if (argv[1] == NULL)
-    {
-        exit(g_exit_status);
-    }
-
+        exit(shell_data->exit_status);
     // Case 2: One or more arguments are provided.
     // We must first validate if the first argument is a number.
     if (!is_valid_exit_arg(argv[1], &exit_code))
@@ -79,15 +74,15 @@ int builtin_exit(char **argv, t_shell_data *shell_data)
         // If a second argument exists, print an error, set the exit status
         // to 1 (indicating failure), but DO NOT exit the shell.
         ft_putstr_fd("minishell: exit: too many arguments\n", STDERR_FILENO);
-        g_exit_status = 1;
-        return (g_exit_status);
+        shell_data->exit_status = 1;
+        return (shell_data->exit_status);
     }
 
     // Case 3: Exactly one argument is provided, and it is numeric.
     // We cast the exit code to an unsigned char to ensure it is within
     // the valid 0-255 range, then exit.
-    g_exit_status = (unsigned char)exit_code;
-    exit(g_exit_status);
+    shell_data->exit_status = (unsigned char)exit_code;
+    exit(shell_data->exit_status);
 
     // This part of the code is unreachable because exit() terminates the program.
     // It's here to satisfy function return type requirements, but can be omitted
