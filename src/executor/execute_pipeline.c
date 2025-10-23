@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 12:35:34 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 17:58:53 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 18:22:12 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,48 +16,52 @@
 #include <stdio.h>
 #include <errno.h>
 
-/**
- * @brief (新) 递归执行一个 NODE_PIPE
- *
- * 这是一个复杂的函数。它必须递归地设置管道。
- *
- * @param node 必须是 NODE_PIPE 类型
- * @param ctx  执行上下文
- * @return int 0 表示 setup 成功, 1 表示 pipe() 或 fork() 失败
- */
-int	execute_pipeline(t_ast_node *node, t_exec_ctx *ctx)
+int execute_pipeline(t_ast_node *node, t_exec_ctx *ctx)
 {
-	int		pipe_fds[2];
-	t_exec_ctx	left_ctx;
-	t_exec_ctx	right_ctx;
+    int         pipe_fds[2];
+    t_exec_ctx  left_ctx;
+    t_exec_ctx  right_ctx;
 
-	if (pipe(pipe_fds) == -1)
-		return (1); // Pipe 创建失败
+    if (pipe(pipe_fds) == -1)
+        return (1); // Pipe 创建失败
 
-	// 1. 拷贝上下文, 准备执行左侧 (例如 'ls')
-	left_ctx = *ctx;
-	left_ctx.out_fd = pipe_fds[1]; // 左侧的输出是管道的 *写* 端
-	left_ctx.is_pipe = true;       // 标记它在管道中
+    // 1. 准备左侧 (例如 'yes')
+    left_ctx = *ctx;
+    left_ctx.out_fd = pipe_fds[1]; // 左侧的输出是管道的 *写* 端
+    left_ctx.is_pipe = true;
 
-	// 2. 拷贝上下文, 准备执行右侧 (例如 'wc')
-	right_ctx = *ctx;
-	right_ctx.in_fd = pipe_fds[0]; // 右侧的输入是管道的 *读* 端
+    // --- 【关键修复】---
+    // 告诉左侧子进程, 它必须关闭管道的 *读* 端 (pipe_fds[0])
+    left_ctx.fd_to_close = pipe_fds[0];
 
-	// 3. 递归执行左侧 (例如 ls > pipe_fds[1])
-	//    注意: execute_node 会 fork (如果 left 是 CMD 或 GROUP)
-	//    它会把 pid 加入到 *ctx->pid_list
-	execute_node(node->data.binary_op.left, &left_ctx);
+    // 2. 准备右侧 (例如 'wc')
+    right_ctx = *ctx;
+    right_ctx.in_fd = pipe_fds[0]; // 右侧的输入是管道的 *读* 端
 
-	// 4. 关闭父进程中不再需要的管道 *写* 端
-	close(pipe_fds[1]);
+    // 右侧子进程不需要额外关闭 FD, 因为父进程会帮它
+    // 在 fork 之前就关掉 pipe_fds[1]。
+    // 为安全起见, 设为 -1 (或一个无效值)
+    right_ctx.fd_to_close = -1;
 
-	// 5. 递归执行右侧 (例如 wc < pipe_fds[0])
-	//    如果 right 也是 PIPE, 这会再次调用 execute_pipeline
-	//    如果 right 是 CMD, 它会 fork 并把 pid 加入列表
-	execute_node(node->data.binary_op.right, &right_ctx);
+    // (注意: 你的原始 ctx 可能也有一个 fd_to_close,
+    //  所以 left_ctx 和 right_ctx 应该 *继承* 它,
+    //  但这会使设计复杂化。对于管道, 这样设置是可行的。)
 
-	// 6. 关闭父进程中不再需要的管道 *读* 端
-	close(pipe_fds[0]);
 
-	return (0); // Setup 成功
+    // 3. 递归执行左侧 (yes > pipe_fds[1])
+    //    子进程会继承 pipe_fds[0] 和 pipe_fds[1]
+    execute_node(node->data.binary_op.left, &left_ctx);
+
+    // 4. 关闭父进程中不再需要的管道 *写* 端
+    //    这可以防止右侧子进程继承它
+    close(pipe_fds[1]);
+
+    // 5. 递归执行右侧 (wc < pipe_fds[0])
+    //    子进程只会继承 pipe_fds[0]
+    execute_node(node->data.binary_op.right, &right_ctx);
+
+    // 6. 关闭父进程中不再需要的管道 *读* 端
+    close(pipe_fds[0]);
+
+    return (0); // Setup 成功
 }

@@ -6,15 +6,16 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 10:10:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/14 22:05:38 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/23 16:11:20 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include <readline/readline.h>
 #include <signal.h>
 #include <unistd.h>
+#include "signals.h"
 
-volatile sig_atomic_t g_exit_status = 0;
+volatile sig_atomic_t g_signal = 0;
 
 /** @brief Handle SIGINT (Ctrl C) in interactive mode.
 * @details This handler is active when the shell is waiting for user input via
@@ -27,7 +28,7 @@ volatile sig_atomic_t g_exit_status = 0;
 void handle_sigint_interactive(int sig)
 {
 	(void)sig;
-	g_exit_status = 130;
+	g_signal = SIGINT;
 	write(1, "\n", 1);
 	rl_replace_line("", 0);
 	rl_on_new_line();
@@ -41,6 +42,7 @@ void handle_sigint_interactive(int sig)
 void handle_sigint_non_interactive(int sig)
 {
     (void)sig;
+	g_signal =SIGINT;
 }
 /** @brief Handles SIGQUIT (Ctrl+ \) in non-interactive mode.
  *  This handler is active when the shell is waiting for child
@@ -50,6 +52,7 @@ void handle_sigint_non_interactive(int sig)
 void handle_sigquit_non_interactive(int sig)
 {
     (void)sig;
+	g_signal = SIGQUIT;
 }
 
 /**
@@ -81,7 +84,7 @@ void    setup_signal_interactive(void)
 	struct  sigaction sa;
 
 	sigemptyset(&sa.sa_mask);
-	sa.sa_flags = SA_RESTART;
+	sa.sa_flags = 0;
 	sa.sa_handler = handle_sigint_interactive;
 	sigaction(SIGINT, &sa, NULL);
 	sa.sa_handler = SIG_IGN;

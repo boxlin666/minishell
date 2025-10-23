@@ -6,20 +6,20 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 20:39:27 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 17:20:49 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 #include "executor.h"
 #include "libft.h"
+#include "signals.h"
 #include <readline/history.h>
 #include <readline/readline.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
 
-extern volatile sig_atomic_t g_exit_status;
 /**
  * read_input - Displays a prompt and reads user input from the terminal.
  *
@@ -71,7 +71,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	head = refine_token_list(line);
 	if (!head)
 		return (2);
-	head2 = expand_token_list(head, *shell_data->last_status, shell_data);
+	head2 = expand_token_list(head, shell_data->exit_status, shell_data);
 	if (!head2)
 		return (2);
 	head3 = expand_globbing(head2);
@@ -79,8 +79,10 @@ int execute_command(char *line, t_shell_data *shell_data)
 		return (ft_lstclear(&head3, delete_token), 2);
 	head4 = remove_empty_token(head3);
 	if (is_empty_cmd_line(head4))
+	{
 		return (ft_lstclear(&head4, delete_token), 0);
-	//print_token_list(head4);
+	}
+		//print_token_list(head4);
 	ast_root = build_ast(head4);
 	if (ast_root)
     {
@@ -115,6 +117,8 @@ void	shell_loop(t_shell_data *shell_data)
 {
 	char	*line;
 
+	line = NULL;
+	setup_signal_interactive();
 	while (1)
 	{
 		if(shell_data->is_interactive)
@@ -131,10 +135,16 @@ void	shell_loop(t_shell_data *shell_data)
 			else
 				line = NULL;
 		}
+		if (g_signal == SIGINT)
+		{
+			g_signal = 0;
+			shell_data->exit_status = 130;
+		}
 		if(!line)
 			break;
-		g_exit_status = execute_command(line, shell_data);
+		shell_data->exit_status = execute_command(line, shell_data);
 		free(line);
+		line = NULL;
 	}
 	env_clear(&shell_data->env_list);
 	clear_history();

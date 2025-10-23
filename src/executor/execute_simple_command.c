@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 20:34:14 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 18:24:34 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,12 +63,12 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
 
         // ⭐️ [BUG 2 修复]
         // 3c. 更新 $?
-        *ctx->shell_data->last_status = builtin_status;
+        ctx->shell_data->exit_status = builtin_status;
 
         // 4. (正确) 恢复父进程的 STDIN/STDOUT
         //    (restore_node_io 也会关闭 ctx->in_fd/out_fd 和 original_fds)
         restore_node_io(ctx, original_fds);
-        return (0); // Setup 成功, pid_list 为空
+        return (builtin_status); // Setup 成功, pid_list 为空
     }
 
     // 5. 否则 (是外部命令, 或在管道中) -> fork()
@@ -95,7 +95,13 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
         close(original_fds[1]);
 
         // 8. (如果还在管道中, 子进程还应关闭所有其他管道 FDs)
-
+        //    检查 execute_pipeline 是否要求我们关闭一个额外的 FD
+        //    (对于 'yes' 进程, ctx->fd_to_close == pipe_fds[0])
+        //    (对于 'head' 进程, ctx->fd_to_close == -1, 不执行)
+        if (ctx->fd_to_close != -1) // 假设 -1 是无效/“无需关闭”的标记
+        {
+            close(ctx->fd_to_close);
+        }
         // 9. ⭐️ [BUG 4 修复]
         //    执行 (假设 child_routine 需要 shell_data)
         child_routine(cmd, ctx->shell_data);

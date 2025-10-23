@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/10/18 16:37:26 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/23 17:27:05 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,7 +18,7 @@
 #include "signals.h"
 #include "libft.h"
 #include "utils.h"
-extern volatile sig_atomic_t g_exit_status;
+#include "signals.h"
 
 int main(int argc, char **argv, char **envp)
 {
@@ -26,6 +26,7 @@ int main(int argc, char **argv, char **envp)
     char            *line;
 
     shell_data.env_list = env_from_envp(envp);
+    shell_data.exit_status = 0;
 
     if (argc > 1 && ft_strcmp(argv[1], "-c") == 0)
     {
@@ -36,12 +37,12 @@ int main(int argc, char **argv, char **envp)
             return (2);
 		}
         line = join_argv(argc, argv);
-        g_exit_status = execute_command(line, &shell_data);
+        shell_data.exit_status = execute_command(line, &shell_data);
         free(line);
-        return (g_exit_status);
+        return (shell_data.exit_status);
     }
     shell_data.is_interactive = isatty(STDIN_FILENO);
     setup_signal_interactive();
     shell_loop(&shell_data);
-    return (g_exit_status);
+    return (shell_data.exit_status);
 }

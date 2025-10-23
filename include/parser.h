@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 18:53:09 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 18:21:42 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,6 +72,8 @@ typedef struct s_exec_ctx
 	int		*last_status; // 指向 $? 的指针，以便修改它
 	t_list	**pid_list;	  // 指向一个 pid 列表的指针，用于收集管道中的所有 pid
 	bool	is_pipe;	  // (或其他标志) 标记当前是否在管道中
+
+	int fd_to_close;  // 需要在执行后关闭的文件描述符
 	t_shell_data    *shell_data;
 }	t_exec_ctx;
 

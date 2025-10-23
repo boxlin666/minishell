@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 18:22:33 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 18:12:34 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -141,7 +141,7 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
 /**
  * @brief (修正版) 在 forked 子进程中运行的主程序。
  *
- * 假定: STDIN_FILENO 和 STDOUT_FILENO 已经被调用者 (execute_simple_command)
+ * 假定: STDIN_FILENO 和 STDOUT_FILENO 已经被调用者
  * 通过 dup2(ctx->in_fd/out_fd, ...) 设置完毕。
  *
  * 职责: 1. 检查是否为空命令 (如 '> file')
@@ -155,13 +155,8 @@ void    child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
 {
     int status;
 
-    // --- 修正点 ---
-    // 删除了对 setup_redirections(cmd) 的调用。
-    // I/O 应该在 fork() 之前就已经在 ctx 中准备好,
-    // 并在 fork() 之后、调用此函数之前, 通过 dup2 应用。
-
     // 检查是否没有命令 (例如 '>', '>> file', '< file')
-    // 你的这个检查非常棒, 完全正确。
+    // 这个检查非常好, 完全正确。
     if (!cmd->argv || !cmd->argv[0])
     {
         // I/O 重定向已经成功 (文件已创建/截断)
@@ -169,19 +164,37 @@ void    child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
         exit(0);
     }
 
-    // --- 剩余逻辑保持不变 ---
+    // --- 关键修复：信号处理 ---
+    // 你加的这三行非常正确！
+    // 确保子进程（如 'yes'）能被 SIGPIPE 正常终止。
+    signal(SIGINT, SIG_DFL);
+    signal(SIGQUIT, SIG_DFL);
+    signal(SIGPIPE, SIG_DFL);
 
     // 如果是内置命令 (echo, pwd, env, export (在管道中))
+    // (这里假定你的上层架构已经处理了不需要 fork 的 builtins,
+    //  例如 'cd', 'exit', 'unset' 等, 它们不应该进入 child_routine)
     if (is_builtin(cmd->argv[0]))
     {
-        // 注意: 这里的 exec_builtin 应该将结果打印到
-        // 已经被重定向的 STDOUT_FILENO 上。
+        // 在子进程中执行 builtin (例如 `pwd | wc`)
         status = exec_builtin(cmd->argv, shell_data);
-        exit(status);
+        exit(status); // 执行完毕, 子进程必须退出
     }
     else
     {
         // 否则, 准备并执行外部命令
         prepare_and_execute(cmd, shell_data);
+
+        // ---【严重 Bug 修复】---
+        // 如果 prepare_and_execute 返回了, 只能意味着 execve 失败了。
+        // (例如 "command not found" 或 "Permission denied")
+        //
+        // 子进程 *必须* 在这里退出！否则它将变成“僵尸”或“孤儿”
+        // 并返回到 fork 后的父进程逻辑中，导致混乱。
+        //
+        // 你的 prepare_and_execute 内部应该已经打印了错误消息。
+        // 我们在这里使用 127 退出码，这是 shell 对 "command not found"
+        // 的标准退出码。
+        exit(127);
     }
 }

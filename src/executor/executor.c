@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 20:24:34 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 16:56:43 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 #include "minishell.h"
 #include "stdio.h"
 #include "xwarp.h"
+#include "signals.h"
 #include <errno.h>
 #include <sys/types.h>
 
@@ -56,22 +57,13 @@ static pid_t	get_last_pid(t_list *pid_list)
 	return ((pid_t)(long)pid_list->content);
 }
 
-void	handle_special_signal(int status)
+//void	handle_special_signal(int status)
+void	handle_special_signal(int sig)
 {
-	int		term_sig;
-
-	term_sig = WTERMSIG(status);
-	if (WIFSIGNALED(status))
-	{
-		if (term_sig == SIGQUIT)
-		{
-			ft_fprintf(2, "Quit ");
-			if (WCOREDUMP(status))
-				ft_fprintf(2, "(core dumped)\n");
-		}
-		else if (term_sig == SIGINT)
-			ft_fprintf(2, "\n");
-	}
+	if (sig == SIGQUIT)
+		ft_fprintf(2, "(core dumped)\n");
+	else if (sig == SIGINT)
+		ft_fprintf(2, "\n");
 }
 
 /**
@@ -100,8 +92,9 @@ int wait_for_children(t_list *pid_list)
     if (!pid_list)
         return (0);
     last_pid = get_last_pid(pid_list);
-    last_status = 0; // 默认状态为 0
-    // 循环收集所有子进程
+    last_status = 0;
+	//signal_msg_printed = false;
+    // The main loop to reap all child processes.
     while (1)
     {
         terminated_pid = waitpid(-1, &status, 0);
@@ -116,28 +109,21 @@ int wait_for_children(t_list *pid_list)
             break;
         }
 
-        /* * 修正点:
-         * 移除了 'if (terminated_pid == 0)' 检查。
-         * 因为 waitpid(..., 0) 是阻塞调用, 它永远不会返回 0。
-         */
-
-        /*
-         * 修正点:
-         * 移除了 signal_msg_printed 标志。
-         * 每次 wait 到一个被信号终止的进程时都检查。
-         */
-        if (WIFSIGNALED(status))
-        {
-            handle_special_signal(status);
-        }
-
-        // 如果退出的是管道中的最后一个进程, 保存它的状态
+        // Condition 2: This is the same as `terminated_pid <= 0`, but clearer.
+        // waitpid returns 0 if WNOHANG is used, but here it means no children left.
+        if (terminated_pid == 0)
+            break;
+       // If the terminated process is the last one in the pipeline,
+        // we extract its status code.
         if (terminated_pid == last_pid)
         {
             if (WIFEXITED(status))
                 last_status = WEXITSTATUS(status);
             else if (WIFSIGNALED(status))
-                last_status = 128 + WTERMSIG(status);
+			{
+			    last_status = 128 + WTERMSIG(status);
+				handle_special_signal(WTERMSIG(status));
+			}
         }
     }
     return (last_status);
@@ -193,7 +179,7 @@ int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
 	if (status != 0)
 	{
 		setup_signal_interactive(); // 恢复信号
-		*shell_data->last_status = status; // 通常是 1 或 130
+		shell_data->exit_status = status; // 通常是 1 或 130
 		return (status);
 	}
 
@@ -214,7 +200,7 @@ int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
 		wait_for_children(pid_list); // 尝试清理任何可能已启动的进程
 		ft_lstclear(&pid_list, NULL);
 		setup_signal_interactive();
-		*shell_data->last_status = status;
+		shell_data->exit_status = status;
 		return (status); // 返回 setup 阶段的错误码 (例如 1)
 	}
 
@@ -224,11 +210,15 @@ int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
 
 	// 7. 恢复交互式信号处理
 	setup_signal_interactive();
+	g_signal = 0;
+	// 4. Clean up the PID list to prevent memory leaks.
+	ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
+	// 5. Return the actual final status of the command pipeline.
 
 	// 8. 清理 PID 列表
 	ft_lstclear(&pid_list, NULL);
 
 	// 9. 更新并返回最后一个命令的真实退出状态
-	*shell_data->last_status = status;
+	shell_data->exit_status = status;
 	return (status);
 }

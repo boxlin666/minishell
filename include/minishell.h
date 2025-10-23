@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:15:55 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 17:51:41 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 16:49:28 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ typedef struct s_shell_data
 	t_env *env_list;     /**< the node list of env variables */
 	bool is_interactive; /**< is interactive or not */
 	int heredoc_count; /**< the count of heredoc */
-	int *last_status;
+	int	exit_status;
 	/* to expand */
 }		t_shell_data;
 
