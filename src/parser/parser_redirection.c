@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_redirection.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 13:48:13 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 23:19:43 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,6 +93,7 @@ t_redir *create_redir(t_list **tokens)
         return (NULL);
     redir_token_type = peek_token_type(*tokens);
     redir->type = convert_token_type_to_redir_type(redir_token_type);
+    redir->heredoc_fd  = -1;
     if (redir_token_type == HEREDOC)
         redir->to_expand = heredoc_body_to_expand(*tokens);
     else
@@ -128,7 +129,6 @@ t_redir *create_redir(t_list **tokens)
         return (NULL);
     }
     redir->filename = filename;
-
     consume_token(tokens); // 消费文件名/分隔符 token
     return (redir);
 }

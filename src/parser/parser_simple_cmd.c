@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_simple_cmd.c                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 13:45:46 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 23:21:17 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,7 @@ int create_tmp_argv_list(t_list **tokens, t_list **argv_list)
 t_redir *create_redir_struct(t_list **tokens, t_token_type redir_type)
 {
 	t_redir *redir;
-
+	
 	redir = ft_calloc(1, sizeof(t_redir));
 	if (!redir)
 		return (NULL); // [!! 简化 !!] 失败时只返回 NULL，由调用者处理清理
@@ -76,7 +76,7 @@ t_redir *create_redir_struct(t_list **tokens, t_token_type redir_type)
 	// [!! 关键修改 !!]
 	// 删除了 redir->heredoc_fd = -1; 这一行。
 	// fd 是“执行时”数据，不应该出现在“解析时”的 AST 中。
-
+	redir->heredoc_fd = -1;
 	if (redir_type == HEREDOC)
 		redir->to_expand = heredoc_body_to_expand(*tokens);
 	else

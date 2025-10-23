@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   prepare_heredocs_ast.c                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 20:39:37 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 23:22:21 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -176,7 +176,6 @@ static int  process_node_heredocs(t_ast_node *node, t_shell_data *shell_data)
 
     if (!node || !node->redirs) // 节点为空或没有重定向
         return (0);
-
     current_redir_node = node->redirs;
     while (current_redir_node)
     {
