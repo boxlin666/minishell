@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 21:29:00 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/24 15:47:21 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -130,20 +130,18 @@ bool    is_redirection(t_token_type type);
 t_redir_type	convert_token_type_to_redir_type(t_token_type type);
 int		is_ambiguous_redirect(t_list *token);
 void	print_ambiguous_redirect(t_list *token);
-t_redir *create_redir(t_list **tokens);
-bool add_redir_to_ast_node(t_list **tokens, t_ast_node *node);
+//t_redir *create_redir(t_list **tokens);
+//bool add_redir_to_ast_node(t_list **tokens, t_ast_node *node);
 
 //parser_simple_cmd.c
 int		create_tmp_argv_list(t_list **tokens, t_list **argv_list);
-int		add_redir_to_cmd(t_list **tokens, t_simple_cmd *cmd, t_list *argv_list);
+int	add_redir_to_node(t_list **tokens, t_ast_node *node);
 t_redir *create_redir_struct(t_list **tokens, t_token_type redir_type);
 t_ast_node	*parse_simple_command(t_list **tokens);
-t_ast_node	*parse_simple_command_helper(t_list *argv_list, t_simple_cmd *cmd);
 
 //parser_simple_cmd_utils.c
 char	**convert_list_to_argv(t_list *argv_list);
 bool	is_simple_cmd_start(t_list *tokens);
 bool	heredoc_body_to_expand(t_list *tokens);
-void	free_parsed_simple_cmd(t_simple_cmd *cmd, t_list *argv_list);
 t_ast_node *create_group_node(t_ast_node *sub_ast);
 #endif

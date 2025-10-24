@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 23:22:18 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/24 15:40:36 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,8 +77,9 @@ t_ast_node  *parse_unit(t_list **tokens)
             // 假设你有一个函数 int add_redir_to_cmd(t_list **tokens, t_simple_cmd *cmd, ...);
             // 你可能需要一个更通用的版本: int add_redir_to_ast_node(t_list **tokens, t_ast_node *node);
             // 这里为了演示，我们假设存在这样一个函数并返回 bool 值。
-            if (add_redir_to_ast_node(tokens, group_node) == false)
-            {
+            //if (add_redir_to_ast_node(tokens, group_node) == false)
+			if (!add_redir_to_node(tokens, group_node))
+			{
                  free_ast(group_node);
                  return (parser_error(*tokens));
             }

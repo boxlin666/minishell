@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 23:22:21 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/24 15:20:01 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,29 +49,14 @@ void    run_heredoc_loop(int pipe_write_fd, t_redir *redir, t_shell_data *shell_
     char    *line;
     char    *content_to_write;
 
-    // --- 调试语句 (1) ---
-    // 打印 '---' 是为了让你看清楚 delimiter 左右是否有隐藏的空格或换行符
-    fprintf(stderr, "\n[HEREDOC DEBUG] Delimiter is: '---%s---'\n", redir->filename);
-    fprintf(stderr, "[HEREDOC DEBUG] to_expand is: %d\n", redir->to_expand);
-    // ---------------------
-
     while (1)
     {
         line = readline("> ");
         if (!line) // EOF (Ctrl+D)
-        {
-            fprintf(stderr, "[HEREDOC DEBUG] EOF (Ctrl+D) received.\n");
             break ;
-        }
-
-        // --- 调试语句 (2) ---
-        fprintf(stderr, "[HEREDOC DEBUG] Line read: '---%s---'\n", line);
-        // ---------------------
-
         // 检查 delimiter
         if (ft_strcmp(line, redir->filename) == 0)
         {
-            fprintf(stderr, "[HEREDOC DEBUG] Delimiter matched. Exiting loop.\n");
             free(line);
             break ;
         }
@@ -93,12 +78,11 @@ void    run_heredoc_loop(int pipe_write_fd, t_redir *redir, t_shell_data *shell_
         }
         write(pipe_write_fd, "\n", 1);
     }
-
-    fprintf(stderr, "[HEREDOC DEBUG] Loop finished. Closing pipe and exiting child.\n");
     // 子进程完成任务, 关闭管道并退出
     close(pipe_write_fd);
     exit(0);
 }
+
 /**
  * @brief (修正版) 处理单个 heredoc, 修复了 fd 保存的 bug
  *

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   redirection.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 21:20:09 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 20:04:47 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/24 18:19:47 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,10 +99,7 @@ int setup_node_io(t_ast_node *node, t_exec_ctx *ctx, int original_fds[2])
         new_fd = open_file_for_redir(redir);
         if (new_fd == -1)
         {
-            // 打开失败, 关闭我们 dup 的备份 fd
-            close(original_fds[0]);
-            close(original_fds[1]);
-            return (1); // 失败, open_file_for_redir 已经打印了错误
+           return (1); // 失败, open_file_for_redir 已经打印了错误
         }
         if (redir->type == REDIR_INPUT || redir->type == REDIR_HEREDOC)
         {

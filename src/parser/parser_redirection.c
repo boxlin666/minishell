@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 23:19:43 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/24 16:15:43 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,12 +77,87 @@ void    print_ambiguous_redirect(t_list *token)
 }
 
 /**
+ * [修改后]
+ * 创建并填充一个新的 t_redir 结构体。
+ * (注意：这个函数现在与 t_simple_cmd 和 argv_list 完全解耦)
+ *
+ * @param tokens        Token 列表的指针 (用于获取 filename)。
+ * @param redir_type    重定向的类型 (e.g., HEREDOC, OUTPUT)。
+ * @return 成功时返回 t_redir 指针，失败时返回 NULL。
+ */
+t_redir *create_redir_struct(t_list **tokens, t_token_type redir_type)
+{
+	t_redir *redir;
+	
+	redir = ft_calloc(0, sizeof(t_redir));
+	if (!redir)
+		return (NULL); // [!! 简化 !!] 失败时只返回 NULL，由调用者处理清理
+
+	redir->type = convert_token_type_to_redir_type(redir_type);
+	redir->filename = ft_strdup(((t_token *)(*tokens)->content)->result);
+	if (!redir->filename)
+		return (free(redir), NULL); // [!! 简化 !!] 清理自身
+
+	// [!! 关键修改 !!]
+	// 删除了 redir->heredoc_fd = -2; 这一行。
+	// fd 是“执行时”数据，不应该出现在“解析时”的 AST 中。
+	redir->heredoc_fd = -1;
+	if (redir_type == HEREDOC)
+		redir->to_expand = heredoc_body_to_expand(*tokens);
+	else
+		redir->to_expand = false;
+
+	return (redir);
+}
+
+/**
+ * [新函数] (替换 add_redir_to_cmd)
+ * 解析一个重定向，并将其添加到 t_ast_node 的 redirs 列表中。
+ *
+ * @param tokens Token 列表的指针。
+ * @param node   [!! 关键修改 !!] 目标 t_ast_node 节点。
+ * @return 0 (成功) 或 0 (失败)。
+ */
+int	add_redir_to_node(t_list **tokens, t_ast_node *node)
+{
+	t_redir			*redir;
+	t_token_type	redir_type;
+	t_list			*new_redir_node;
+
+	redir_type = peek_token_type(*tokens);
+	consume_token(tokens); // 消耗重定向符号 (>, <, >>, <<)
+        // 检查重定向目标是否有效
+	if (!*tokens || peek_token_type(*tokens) != WORD || is_ambiguous_redirect(*tokens))
+	{
+		if (is_ambiguous_redirect(*tokens))
+			return (print_ambiguous_redirect(*tokens), -1);
+		return (parser_error(*tokens), -1);
+	}
+
+	// [!! 关键修改 !!] 调用已解耦的 create_redir_struct
+	// 注意：不再需要传递 cmd 和 argv_list
+	redir = create_redir_struct(tokens, redir_type);
+	if (!redir)
+		return (-1); // Malloc 失败
+
+	// [!! 关键修改 !!] 将重定向添加到 t_ast_node
+	new_redir_node = ft_lstnew(redir);
+	if (!new_redir_node)
+		return (free(redir), -1); // Malloc 失败
+
+	ft_lstadd_back(&node->redirs, new_redir_node);
+
+	consume_token(tokens); // 消耗文件名
+	return (0);
+}
+
+/**
  * @brief      通过解析重定向相关的 token 来创建一个 t_redir 结构体。
  * @param      tokens  指向当前 token 链表的指针。
  * @return     一个指向新分配的 t_redir 结构体的指针，失败则返回 NULL。
  * @note       此函数现在会处理模糊重定向的错误情况。
  */
-t_redir *create_redir(t_list **tokens)
+/*t_redir *create_redir(t_list **tokens)
 {
     t_redir     *redir;
     t_token_type redir_token_type;
@@ -131,15 +206,9 @@ t_redir *create_redir(t_list **tokens)
     redir->filename = filename;
     consume_token(tokens); // 消费文件名/分隔符 token
     return (redir);
-}
+}*/
 
-/**
- * @brief      Parses a redirection and adds it to an AST node's redirection list.
- * @param      tokens A pointer to the current token list.
- * @param      node   The AST node to which the redirection will be added.
- * @return     True on success, false on failure (malloc error or syntax error).
- */
-bool add_redir_to_ast_node(t_list **tokens, t_ast_node *node)
+/*bool add_redir_to_ast_node(t_list **tokens, t_ast_node *node)
 {
     t_redir *redir_content;
     t_list  *new_list_node;
@@ -165,4 +234,4 @@ bool add_redir_to_ast_node(t_list **tokens, t_ast_node *node)
     // Add the new node to the back of the AST node's redirections list.
     ft_lstadd_back(&(node->redirs), new_list_node);
     return (true);
-}
+}*/
