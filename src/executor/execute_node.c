@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_node.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 19:57:35 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/24 21:46:01 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,19 +32,19 @@ int	execute_node(t_ast_node *node, t_exec_ctx *ctx)
 
 	status = 0;
 	if (!node)
-		return (status);	
+		return (status);
 	// 保存 ctx 中原始的 pid_list 指针
 	// (因为 AND/OR 会临时修改它)
 	original_pid_list_ptr = ctx->pid_list;
 
-	if (node->type == NODE_CMD)	
+	if (node->type == NODE_CMD)
 		status = execute_simple_command(node, ctx);
 	else if (node->type == NODE_PIPE)
 		status = execute_pipeline(node, ctx);
 	else if (node->type == NODE_AND || node->type == NODE_OR)
 		status = execute_logical_op(node, ctx);
 	else if (node->type == NODE_GROUP)
-		status = execute_group(node, ctx); // ⭐️ 调用新的 subshell 函数
+		status = execute_group(node, ctx);
 
 	// 恢复原始 pid_list 指针
 	ctx->pid_list = original_pid_list_ptr;
