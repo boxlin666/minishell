@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:44:43 by helin             #+#    #+#             */
-/*   Updated: 2025/10/11 17:52:46 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/24 21:08:29 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,11 @@
 #include "xwarp.h"
 #include <stdlib.h>
 #include <unistd.h>
+
+/*
+** (这个宏现在没有被使用了, 但保留它以供参考)
+*/
+#define DEFAULT_FALLBACK_PATH "/bin:/usr/bin"
 
 /**
  * @brief (无需修改) Joins a directory path and a command name into a full path.
@@ -39,14 +44,11 @@ static char *join_path(const char *dir, const char *cmd)
 }
 
 /**
- * @brief Finds the full path for a given command, separating find logic from
- * permission checks.
+ * @brief (修正版) 查找命令的完整路径
  *
- * @param cmd The command to find (e.g., "ls", "./minishell").
- * @param env_list The environment list to find the PATH variable.
- * @return A newly allocated string containing a potential path. The executor
- * is responsible for the final validation (e.g., checking execute permissions).
- * Returns NULL if the command is not found.
+ * 修正点:
+ * 1. [新] 当 'PATH' 未设置时, 只在当前工作目录 ('.') 查找。
+ * 2. [旧] 正确处理了 'PATH' 中的空字符串 (::, :), 将其视作 CWD ('.')。
  */
 char    *find_cmd_path(char *cmd, t_env *env_list)
 {
@@ -54,49 +56,79 @@ char    *find_cmd_path(char *cmd, t_env *env_list)
     char    *full_path;
     t_env   *path_node;
     int     i;
+    char    *dir_to_check;
+    char    *path_value_to_split; // 用于指向要被分割的字符串
 
     if (!cmd || !*cmd)
         return (NULL);
-    // 1. 如果是绝对/相对路径，直接返回副本，让执行器处理。
+    // If cmd has a '/', it's a direct path (e.g., "./minishell" or "/bin/ls")
+    // We don't search PATH, just duplicate it.
     if (ft_strchr(cmd, '/'))
         return (ft_strdup(cmd));
-    // 2. 从环境变量中寻找 PATH。
+
+    // 1. Get the PATH node from the environment list
     path_node = env_get(env_list, "PATH");
-    // 3. 如果 PATH 未设置 (unset), 则在当前目录(CWD)中查找。
+
+    // 2. [新逻辑] Handle the case where PATH is unset
     if (!path_node)
     {
-        // *** 关键修正 ***
-        // 只检查文件是否存在 (F_OK)，不检查执行权限 (X_OK)。
-        // 这样才能把权限问题留给执行器去报告。
-        if (access(cmd, F_OK) == 0)
-        {
-            // execve 需要一个包含'/'的路径才能在当前目录执行，
-            // 所以我们返回 "./cmd" 而不是 "cmd"。
-            return (ft_strjoin("./", cmd));
-        }
-        return (NULL); // 在当前目录也不存在，命令确实找不到。
+        // PATH is unset. Per your request, we check *only* the current dir ('.')
+        full_path = join_path(".", cmd);
+        if (!full_path)
+            return (NULL); // Malloc failed
+
+        // Check if the file exists in the current directory
+        if (access(full_path, F_OK) == 0)
+            return (full_path); // Found it!
+
+        // Not found in current directory
+        free(full_path);
+        return (NULL);
     }
-    // 如果 PATH 被设为空字符串 (e.g. export PATH=""), 则不搜索任何地方。
+
+    // 3. Handle the case where PATH is set to an empty string (e.g., export PATH="")
     if (!path_node->value || !*(path_node->value))
+    {
+        // PATH is "", search nowhere.
         return (NULL);
-    // 4. PATH 存在且不为空，正常分割并搜索。
-    paths = ft_split(path_node->value, ':');
+    }
+
+    // 4. Handle the normal case: PATH has a value
+    path_value_to_split = path_node->value;
+
+    // 5. Split the PATH string by ':'
+    paths = ft_split(path_value_to_split, ':');
     if (!paths)
-        return (NULL);
+        return (NULL); // Malloc failed
+
+    // 6. Iterate through all directories in PATH
     i = -1;
+    full_path = NULL;
     while (paths[++i])
     {
-        full_path = join_path(paths[i], cmd);
+        // Handle empty strings in PATH (e.g., "::" or ":/bin" or "/bin:")
+        // An empty string in PATH means "search current working directory (.')"
+        if (*(paths[i]) == '\0')
+            dir_to_check = ".";
+        else
+            dir_to_check = paths[i];
+
+        full_path = join_path(dir_to_check, cmd);
         if (!full_path)
-            break ;
-        // 在 PATH 路径中，同样只检查文件是否存在 (F_OK)。
+            break ; // Malloc failed in join_path
+
+        // Use access(F_OK) to check if the file *exists*
+        // We do *not* check for X_OK (execute permission) here.
+        // Permission checks belong in the executor.
         if (access(full_path, F_OK) == 0)
         {
             free_split(paths);
-            return (full_path);
+            return (full_path); // Found the first match!
         }
-        free(full_path);
+        free(full_path); // Not found in this dir, try the next
     }
+
+    // 7. Cleanup and return NULL
     free_split(paths);
-    return (NULL);
+    return (NULL); // Not found in any directory in PATH
 }

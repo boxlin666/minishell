@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 16:33:28 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/24 19:57:27 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,13 +75,19 @@ void	handle_special_signal(int sig)
  * @param pid_list A list containing the PIDs of all child processes.
  * @return The exit status of the last command.
  */
+/**
+ * @brief Waits for all child processes to terminate and returns the status
+ * of the last command in the pipeline.
+ *
+ * (已修正) 移除了无效的 `terminated_pid == 0` 检查
+ * (已修正) 移除了 `signal_msg_printed` 标志，以匹配 bash 行为
+ */
 int wait_for_children(t_list *pid_list)
 {
     pid_t   last_pid;
     pid_t   terminated_pid;
     int     status;
     int     last_status;
-	//bool	signal_msg_printed;
 
     if (!pid_list)
         return (0);
@@ -91,23 +97,18 @@ int wait_for_children(t_list *pid_list)
     // The main loop to reap all child processes.
     while (1)
     {
-        // Wait for any child process.
         terminated_pid = waitpid(-1, &status, 0);
 
-        // Condition 1: An error occurred.
+        // Condition 1: 发生错误
         if (terminated_pid == -1)
         {
-            // If the error was an interruption by a signal, just continue waiting.
+            // 如果被信号中断, 继续等待
             if (errno == EINTR)
                 continue;
-            // For any other error (e.g., ECHILD - no more children), break the loop.
+            // 如果是 ECHILD (没有子进程了), 正常跳出循环
             break;
         }
 
-        // Condition 2: This is the same as `terminated_pid <= 0`, but clearer.
-        // waitpid returns 0 if WNOHANG is used, but here it means no children left.
-        if (terminated_pid == 0)
-            break;
        // If the terminated process is the last one in the pipeline,
         // we extract its status code.
         if (terminated_pid == last_pid)
@@ -125,38 +126,83 @@ int wait_for_children(t_list *pid_list)
 }
 
 /**
- * @brief Main entry point for the AST executor.
- * Orchestrates heredoc preparation, execution, and waiting for children.
- * @param ast_root The root of the Abstract Syntax Tree.
- * @param shell_data The main shell data structure.
- * @return The exit status of the last executed command.
+ * @brief (新函数) 初始化执行上下文 (t_exec_ctx)。
+ *
+ * 这个函数设置了执行开始时的
+ * 默认状态。
+ *
+ * @param ctx        要被初始化的上下文结构体
+ * @param shell_data 主 shell 数据 (用于 env 和 $?)
+ * @param pid_list   指向 pid 列表的指针
  */
-int	executor(t_ast_node *ast_root, t_shell_data *shell_data)
+static void	init_exec_context(t_exec_ctx *ctx, t_shell_data *shell_data,
+								t_list **pid_list)
 {
-	t_list	*pid_list;
-	int		status;
+	ctx->in_fd = STDIN_FILENO;
+	ctx->out_fd = STDOUT_FILENO;
+	// ctx->env_list = shell_data->env_list;
+	// ctx->last_status = shell_data->last_status; // 假设 shell_data 中有 last_status
+	ctx->pid_list = pid_list;
+	ctx->is_pipe = false; // 顶层命令不在管道中
+    ctx->shell_data = shell_data;
+}
 
-	pid_list = NULL;
-	setup_signal_non_interactive();
-	if(!ast_root)
-		return 0;
-	if (ast_root->type == NODE_CMD
-		&& is_parent_builtin(ast_root->data.cmd_node))
-		return (exec_builtin(ast_root->data.cmd_node->argv, shell_data));
-	status = execute_node(ast_root, shell_data, &pid_list);
-	if (status != 0) // An error occurred during setup/forking.
-	{
-		// Clean up any PIDs that might have been created before the error.
-		wait_for_children(pid_list); // Wait for any stray processes
-		ft_lstclear(&pid_list, NULL);
-		return (status); // Return the specific error code.
-	}
-	// 3. Wait for all forked child processes to complete.
-	status = wait_for_children(pid_list);
-	setup_signal_interactive();
-	g_signal = 0;
-	// 4. Clean up the PID list to prevent memory leaks.
-	ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
-	// 5. Return the actual final status of the command pipeline.
-	return (status);
+/**
+ * @brief (修正版) Main entry point for the AST executor.
+ *
+ * 修正点:
+ * 1. 移除了重复的 ft_lstclear 调用。
+ */
+int executor(t_ast_node *ast_root, t_shell_data *shell_data)
+{
+    t_list      *pid_list;
+    t_exec_ctx  ctx;
+    int         status;
+
+    pid_list = NULL;
+    if (!ast_root)
+        return (0);
+
+    // 1. 设置非交互式信号
+    setup_signal_non_interactive();
+
+    // 2. 预处理 Heredocs
+    status = prepare_heredocs_ast(ast_root, shell_data);
+    if (status != 0)
+    {
+        setup_signal_interactive();
+        shell_data->exit_status = status;
+        return (status);
+    }
+
+    // 3. 初始化执行上下文
+    init_exec_context(&ctx, shell_data, &pid_list);
+
+    // 4. 递归执行 AST
+    status = execute_node(ast_root, &ctx);
+    // 5. 检查 setup 是否出错
+    if (status != 0)
+    {
+        wait_for_children(pid_list); // 尝试清理
+        ft_lstclear(&pid_list, NULL);
+        setup_signal_interactive();
+        shell_data->exit_status = status;
+        return (status);
+    }
+
+    // 6. Setup 成功, 等待所有子进程
+    status = wait_for_children(pid_list);
+
+    // 7. 恢复交互式信号处理
+    setup_signal_interactive();
+    g_signal = 0;
+
+    // 8. --- 【【【修复 Double Free BUG】】】 ---
+    //    ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
+    //    (你原来的第 8 步注释掉了第 7 步, 导致重复)
+    ft_lstclear(&pid_list, NULL); // 只需要调用一次
+
+    // 9. 更新并返回最后一个命令的真实退出状态
+    shell_data->exit_status = status;
+    return (status);
 }

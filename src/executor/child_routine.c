@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 12:54:12 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/23 18:12:34 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -139,43 +139,62 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
 }
 
 /**
- * @brief The main routine that runs inside a forked child process.
- * It sets up I/O and executes the command. Must not return on success.
+ * @brief (修正版) 在 forked 子进程中运行的主程序。
  *
- * @param cmd The command to execute.
- * @param shell_data Shell data with environment variables.
+ * 假定: STDIN_FILENO 和 STDOUT_FILENO 已经被调用者
+ * 通过 dup2(ctx->in_fd/out_fd, ...) 设置完毕。
+ *
+ * 职责: 1. 检查是否为空命令 (如 '> file')
+ * 2. 区分内置 (builtin) 和外部 (execve) 命令
+ * 3. 调用 exec_builtin 或 prepare_and_execute
+ *
+ * @param cmd 要执行的命令
+ * @param shell_data Shell 数据 (用于 env_list 和 $?)
  */
 void    child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
 {
     int status;
 
-    // In the child, first set up all I/O redirections.
-    // If redirection fails (e.g., file cannot be opened), exit with failure.
-    // This part must run *before* the command check,
-    // to handle cases like '> file'.
-    if (setup_redirections(cmd) != 0)
-        exit(EXIT_FAILURE);
-
-    // --- THIS IS THE FIX ---
-    // Check if there is actually a command to run.
-    // If cmd->argv or cmd->argv[0] is NULL, it's an "empty command"
-    // (like the right side of 'echo | > out.txt').
-    // Bash treats this as a success (exit 0).
+    // 检查是否没有命令 (例如 '>', '>> file', '< file')
+    // 这个检查非常好, 完全正确。
     if (!cmd->argv || !cmd->argv[0])
     {
-        // We have successfully set up redirections (creating out.txt)
-        // and now we exit successfully, just like bash.
+        // I/O 重定向已经成功 (文件已创建/截断)
+        // 按照 bash 行为, 成功退出
         exit(0);
     }
-    // --- END OF FIX ---
 
-    // If we are here, cmd->argv[0] is valid.
+    // --- 关键修复：信号处理 ---
+    // 你加的这三行非常正确！
+    // 确保子进程（如 'yes'）能被 SIGPIPE 正常终止。
+    signal(SIGINT, SIG_DFL);
+    signal(SIGQUIT, SIG_DFL);
+    signal(SIGPIPE, SIG_DFL);
+
+    // 如果是内置命令 (echo, pwd, env, export (在管道中))
+    // (这里假定你的上层架构已经处理了不需要 fork 的 builtins,
+    //  例如 'cd', 'exit', 'unset' 等, 它们不应该进入 child_routine)
     if (is_builtin(cmd->argv[0]))
     {
+        // 在子进程中执行 builtin (例如 `pwd | wc`)
         status = exec_builtin(cmd->argv, shell_data);
-        exit(status);
+        exit(status); // 执行完毕, 子进程必须退出
     }
     else
-        // Delegate the core logic of command execution to a helper function.
+    {
+        // 否则, 准备并执行外部命令
         prepare_and_execute(cmd, shell_data);
+
+        // ---【严重 Bug 修复】---
+        // 如果 prepare_and_execute 返回了, 只能意味着 execve 失败了。
+        // (例如 "command not found" 或 "Permission denied")
+        //
+        // 子进程 *必须* 在这里退出！否则它将变成“僵尸”或“孤儿”
+        // 并返回到 fork 后的父进程逻辑中，导致混乱。
+        //
+        // 你的 prepare_and_execute 内部应该已经打印了错误消息。
+        // 我们在这里使用 127 退出码，这是 shell 对 "command not found"
+        // 的标准退出码。
+        exit(127);
+    }
 }

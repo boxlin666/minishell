@@ -6,159 +6,197 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 21:20:09 by helin             #+#    #+#             */
-/*   Updated: 2025/10/08 22:00:20 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/24 21:19:24 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "executor.h"
 #include <fcntl.h>
+#include <errno.h>
 
 /**
- * @brief Closes the infile and outfile for a command if they have been
- * redirected (i.e., not standard FDs).
- * @param cmd The command structure containing the file descriptors.
+ * @brief (修正) 根据重定向类型打开文件。
+ *
+ * @param redir t_redir 结构体。
+ * @return 成功时返回文件描述符 (fd)，失败时返回 -1。
  */
-void	close_cmd_fds(t_simple_cmd *cmd)
+static int  open_file_for_redir(t_redir *redir)
 {
-	// If infile was redirected from the standard input, close it.
-	if (cmd->infile != STDIN_FILENO)
-		close(cmd->infile);
-	// If outfile was redirected from the standard output, close it.
-	if (cmd->outfile != STDOUT_FILENO)
-		close(cmd->outfile);
+    int new_fd;
+
+    new_fd = -1;
+    if (redir->type == REDIR_INPUT)
+        new_fd = open(redir->filename, O_RDONLY);
+    else if (redir->type == REDIR_HEREDOC)
+    {
+        // ⭐️ [BUG 修复] 必须取消注释这一行
+        // 我们假设 redir->heredoc_fd 已被预处理阶段填充。
+        // 如果 heredoc 被 Ctrl+C, heredoc_fd 会是 -1, new_fd 也会是 -1,
+        // 这将正确地触发错误。
+        new_fd = redir->heredoc_fd;
+    }
+    else if (redir->type == REDIR_OUTPUT)
+        new_fd = open(redir->filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    else if (redir->type == _REDIR_APPEND) // 假设你的 enum 已修正
+        new_fd = open(redir->filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
+
+    if (new_fd == -1)
+    {
+        // 只在 open 失败时打印错误。
+        // Heredoc 失败 (new_fd == -1) 不应打印,
+        // 因为预处理阶段已处理 (或 Ctrl+C 不应打印 "Bad file descriptor")
+        if (redir->type != REDIR_HEREDOC)
+        {
+            // (你的实现可以更健壮, 比如使用 strerror)
+            ft_fprintf(2, "minishell: %s: %s\n", redir->filename, strerror(errno));
+        }
+    }
+    return (new_fd);
 }
 
 /**
- * @brief Opens a file based on the redirection type.
- * @param redir The redirection info (type, filename, heredoc_fd).
- * @return The new file descriptor on success, -1 on failure.
+ * @brief (修正版) 备份 STDIN/STDOUT 并设置重定向
+ *
+ * 1. 【修复】在函数内部初始化 original_fds, 使其更健壮。
+ * 2. 【修复】分步 dup(0) 和 dup(1), 并在失败时正确清理。
+ * 3. 遍历重定向列表, 打开文件, 并更新 ctx->in_fd 和 ctx->out_fd
+ *
+ * @param node 包含 redirs 列表的 t_ast_node。
+ * @param ctx  包含 *当前* in_fd/out_fd 状态的执行上下文。
+ * @param original_fds (输出参数) int[2] 数组, 用于备份 STDIN/STDOUT。
+ * @return 0 (成功) 或 1 (失败)。
  */
-static int	open_file_for_redir(t_redir *redir)
+int setup_node_io(t_ast_node *node, t_exec_ctx *ctx, int original_fds[2])
 {
-	int	new_fd;
+    t_list  *redir_node;
+    t_redir *redir;
+    int     new_fd;
 
-	new_fd = -1;
-	if (redir->type == REDIR_INPUT)
-		new_fd = open(redir->filename, O_RDONLY);
-	else if (redir->type == REDIR_HEREDOC)
-		new_fd = redir->heredoc_fd; // Use the pre-opened fd for heredoc.
-	else if (redir->type == REDIR_OUTPUT)
-		new_fd = open(redir->filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	else if (redir->type == _REDIR_APPEND)
-		new_fd = open(redir->filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
-	// After attempting to get the fd, check for errors.
-	// This now correctly handles a failed heredoc_fd as well.
-	if (new_fd == -1)
-	{
-		// Only call perror if there's a filename, which heredoc doesn't have.
-		if (redir->type != REDIR_HEREDOC)
-			perror(redir->filename);
-		else
-			// You might want a generic error message for heredoc failure.
-			ft_putstr_fd("minishell: heredoc: error\n", STDERR_FILENO);
-	}
-	return (new_fd);
+    // --- 修复 1: 内部初始化 ---
+    // (这可以防止你上次在 execute_group 中忘记初始化的 bug)
+    original_fds[0] = -1;
+    original_fds[1] = -1;
+
+    // --- 修复 2: 分步 dup 并正确清理 ---
+    original_fds[0] = dup(STDIN_FILENO);
+    if (original_fds[0] == -1)
+        return (perror("dup"), 1); // 失败, 无需清理
+
+    original_fds[1] = dup(STDOUT_FILENO);
+    if (original_fds[1] == -1)
+    {
+        perror("dup");
+        close(original_fds[0]); // 清理已成功的 dup(0)
+        return (1);
+    }
+    // --- 修复结束 ---
+
+    // 2. 遍历重定向 (这部分逻辑是正确的)
+    redir_node = node->redirs;
+    while (redir_node != NULL)
+    {
+        redir = (t_redir *)redir_node->content;
+        new_fd = open_file_for_redir(redir);
+        if (new_fd == -1)
+        {
+           return (1); // 失败, open_file_for_redir 已经打印了错误
+        }
+        if (redir->type == REDIR_INPUT || redir->type == REDIR_HEREDOC)
+        {
+            if (ctx->in_fd != STDIN_FILENO)
+                close(ctx->in_fd);
+            ctx->in_fd = new_fd;
+        }
+        else // REDIR_OUTPUT 或 REDIR_APPEND
+        {
+            if (ctx->out_fd != STDOUT_FILENO)
+                close(ctx->out_fd);
+            ctx->out_fd = new_fd;
+        }
+        redir_node = redir_node->next;
+    }
+    return (0); // 成功
 }
 
 /**
- * @brief Applies all redirections in the list to the command.
- * It opens files sequentially and ensures only the last input/output
- * redirections are effective.
- * @param cmd The command to process redirections for.
- * @return 0 on success, 1 on failure.
+ * @brief (修正版) 将 ctx 中的 fd 应用到 STDIN/STDOUT
+ *
+ * 1. (不变) dup2(ctx->in_fd, STDIN_FILENO)
+ * 2. (不变) close(ctx->in_fd)
+ * 3. 【修复】将 ctx->in_fd 重置为 STDIN_FILENO, 防止 "double close"
+ *
+ * @param ctx 包含最终 in_fd 和 out_fd 的执行上下文。
+ * @return 0 (成功) 或 1 (dup2 失败)。
  */
-int	apply_redirections(t_simple_cmd *cmd)
+int apply_io_to_process(t_exec_ctx *ctx)
 {
-	t_list	*redir_node;
-	t_redir	*redir;
-	int		new_fd;
+    // 重定向标准输入
+    if (ctx->in_fd != STDIN_FILENO)
+    {
+        if (dup2(ctx->in_fd, STDIN_FILENO) == -1)
+            return (perror("dup2 infile"), 1);
+        close(ctx->in_fd);
 
-	redir_node = cmd->redirs;
-	while (redir_node != NULL)
-	{
-		redir = (t_redir *)redir_node->content;
-		new_fd = open_file_for_redir(redir);
-		if (new_fd == -1)
-			return (1); // Failure, error message was printed in helper.
-		// If it's an input redirection, update the infile.
-		if (redir->type == REDIR_INPUT || redir->type == REDIR_HEREDOC)
-		{
-			// Close the previously opened infile if it wasn't stdin.
-			if (cmd->infile != STDIN_FILENO)
-				close(cmd->infile);
-			cmd->infile = new_fd;
-		}
-		// If it's an output redirection, update the outfile.
-		else
-		{
-			// Close the previously opened outfile if it wasn't stdout.
-			if (cmd->outfile != STDOUT_FILENO)
-				close(cmd->outfile);
-			cmd->outfile = new_fd;
-		}
-		redir_node = redir_node->next;
-	}
-	return (0);
+        // --- 修复: 标记 FD 已被 "消耗" ---
+        // 防止 restore_node_io (通过 close_fds_in_parent)
+        // 在父进程 builtin 路径中再次关闭它。
+        ctx->in_fd = STDIN_FILENO;
+    }
+
+    // 重定向标准输出
+    if (ctx->out_fd != STDOUT_FILENO)
+    {
+        if (dup2(ctx->out_fd, STDOUT_FILENO) == -1)
+            return (perror("dup2 outfile"), 1);
+        close(ctx->out_fd);
+
+        // --- 修复: 标记 FD 已被 "消耗" ---
+        ctx->out_fd = STDOUT_FILENO;
+    }
+    return (0);
 }
 
 /**
- * @brief Duplicates the final infile/outfile to STDIN/STDOUT.
- * This is the final step to make the redirections take effect for the command.
- * It also cleans up by closing the original fds after duplication.
- * @param cmd The command with the final fds set.
- * @return 0 on success, 1 on failure.
+ * @brief (修正版) 恢复父进程的 STDIN/STDOUT
+ *
+ * 检查 FDs 是否有效 (不为 -1) 后再恢复。
+ *
+ * @param original_fds 包含原始 STDIN/STDOUT 备份的 int[2] 数组。
  */
-static int	duplicate_and_close_fds(t_simple_cmd *cmd)
+void    restore_parent_io(int original_fds[2])
 {
-	// Redirect standard input if cmd->infile is not the default.
-	if (cmd->infile != STDIN_FILENO)
-	{
-		if (dup2(cmd->infile, STDIN_FILENO) == -1)
-		{
-			perror("dup2 infile");
-			return (1);
-		}
-	}
-	// Redirect standard output if cmd->outfile is not the default.
-	if (cmd->outfile != STDOUT_FILENO)
-	{
-		if (dup2(cmd->outfile, STDOUT_FILENO) == -1)
-		{
-			perror("dup2 outfile");
-			return (1);
-		}
-	}
-	// After successful duplication, the original fds are no longer needed.
-	close_cmd_fds(cmd);
-	return (0);
+    // --- 修复 ---
+    // 只有在 original_fds[0] 是一个有效备份时才恢复
+    if (original_fds[0] != -1)
+    {
+        if (dup2(original_fds[0], STDIN_FILENO) == -1)
+            perror("dup2 restore_stdin");
+        close(original_fds[0]); // 恢复后立即关闭备份
+    }
+
+    // --- 修复 ---
+    // 只有在 original_fds[1] 是一个有效备份时才恢复
+    if (original_fds[1] != -1)
+    {
+        if (dup2(original_fds[1], STDOUT_FILENO) == -1)
+            perror("dup2 restore_stdout");
+        close(original_fds[1]); // 恢复后立即关闭备份
+    }
 }
 
 /**
- * @brief Sets up all I/O redirections for a simple command.
- * This function orchestrates opening files, applying redirections, and
- * duplicating file descriptors to standard I/O.
- * @param cmd The command to set up redirections for.
- * @return Returns 0 on success, and 1 on failure.
+ * @brief (无需修改) (即你的 close_fds_in_parent)
+ *
+ * 在 *父进程* 中, 关闭由 *重定向打开的* fd。
+ *
+ * @param ctx 包含被打开的 in_fd 和 out_fd 的执行上下文。
  */
-int	setup_redirections(t_simple_cmd *cmd)
+void    close_fds_in_parent(t_exec_ctx *ctx)
 {
-	// Initialize file descriptors to standard ones.
-	cmd->infile = STDIN_FILENO;
-	cmd->outfile = STDOUT_FILENO;
-	// Step 1: Process the list of redirections, opening files and handling errors.
-	if (apply_redirections(cmd) != 0)
-	{
-		// If redirection processing failed, clean up any opened fds and exit.
-		close_cmd_fds(cmd);
-		return (1);
-	}
-	// Step 2: Apply the final file descriptors to STDIN and STDOUT.
-	if (duplicate_and_close_fds(cmd) != 0)
-	{
-		// If dup2 failed, cleanup is already attempted in the helper,
-		// but we still need to return an error.
-		close_cmd_fds(cmd); // Ensure cleanup in case of partial success.
-		return (1);
-	}
-	return (0);
+    // 父进程 *必须* 关闭它打开的 fd,
+    // 尤其是管道的读/写端, 否则管道 (`|`) 永远不会收到 EOF。
+    if (ctx->in_fd != STDIN_FILENO)
+        close(ctx->in_fd);
+    if (ctx->out_fd != STDOUT_FILENO)
+        close(ctx->out_fd);
 }

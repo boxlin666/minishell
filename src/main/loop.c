@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   loop.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 16:11:00 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/23 21:29:41 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	t_list		*head3;
 	t_list		*head4;
 	t_ast_node	*ast_root;
-	int			status;
+	int			status = 0;
 
 	head = refine_token_list(line);
 	if (!head)

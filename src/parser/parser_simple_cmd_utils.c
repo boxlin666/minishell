@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_simple_cmd_utils.c                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/21 22:13:15 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/22 13:47:51 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,34 +14,42 @@
 #include "minishell.h"
 #include "xwarp.h"
 
+/**
+ * [修改后]
+ * 将一个 t_list (其 content 已经是 malloc 过的字符串) 转换
+ * 为一个以 NULL 结尾的 char ** 数组。
+ * * 这个函数只转移指针，不进行新的复制。
+ * 调用此函数后，argv_list 应该只被 free 节点 (e.g., free_list_nodes_only)。
+ */
 char **convert_list_to_argv(t_list *argv_list)
 {
-    char    **argv;
-    t_list  *current;
-    int     size;
-    int     i;
+	char	**argv;
+	t_list	*current;
+	int		size;
+	int		i;
 
-    size = ft_lstsize(argv_list);
-    argv = (char **)malloc(sizeof(char *) * (size + 1));
-    if (!argv)
-        return (NULL);
-    current = argv_list;
-    i = 0;
-    while (i < size)
-    {
-        argv[i] = ft_strdup((char *)current->content);
-        if (!argv[i])
-        {
-            while (i > 0)
-                free(argv[--i]);
-            free(argv);
-            return (NULL);
-        }
-        current = current->next;
-        i++;
-    }
-    argv[i] = NULL;
-    return (argv);
+	size = ft_lstsize(argv_list);
+	// 分配指针数组
+	argv = (char **)malloc(sizeof(char *) * (size + 1));
+	if (!argv)
+		return (NULL);
+	current = argv_list;
+	i = 0;
+	while (i < size)
+	{
+		// [!! 关键修改 !!]
+		// 直接转移指针所有权，不再 ft_strdup
+		// 我们假设 current->content 已经是 malloc 来的
+		argv[i] = (char *)current->content;
+		current = current->next;
+		i++;
+	}
+	// [!! 关键修改 !!]
+	// 既然循环内没有 malloc，原来的错误处理块
+	// (while (i > 0) free(argv[--i]);) 就不再需要了。
+
+	argv[i] = NULL; // NULL 结尾
+	return (argv);
 }
 
 bool    is_simple_cmd_start(t_list *tokens)
@@ -56,25 +64,6 @@ bool    is_simple_cmd_start(t_list *tokens)
         && token_type != RPAREN && token_type != TOKEN_EOF)
         return (true);
     return (false);
-}
-
-void    free_parsed_simple_cmd(t_simple_cmd *cmd, t_list *argv_list)
-{
-    int i;
-
-    i = 0;
-    ft_lstclear(&cmd->redirs, delete_redirection);
-    free_list_nodes_only(&argv_list);
-    if (cmd->argv)
-    {
-        while (cmd->argv[i])
-        {
-            free(cmd->argv[i]);
-            i++;
-        }
-    }
-    free(cmd->argv);
-    free(cmd);
 }
 
 bool    heredoc_body_to_expand(t_list *tokens)

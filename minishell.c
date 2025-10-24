@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 16:11:46 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/23 17:27:05 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,7 @@ int main(int argc, char **argv, char **envp)
     char            *line;
 
     shell_data.env_list = env_from_envp(envp);
+    shell_data.exit_status = 0;
 
     if (argc > 1 && ft_strcmp(argv[1], "-c") == 0)
     {
