@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   redirection.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 21:20:09 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 18:19:47 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/24 21:19:24 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,7 @@ static int  open_file_for_redir(t_redir *redir)
     }
     else if (redir->type == REDIR_OUTPUT)
         new_fd = open(redir->filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    else if (redir->type == REDIR_APPEND) // 假设你的 enum 已修正
+    else if (redir->type == _REDIR_APPEND) // 假设你的 enum 已修正
         new_fd = open(redir->filename, O_WRONLY | O_CREAT | O_APPEND, 0644);
 
     if (new_fd == -1)

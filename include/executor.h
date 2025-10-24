@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 20:37:27 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/24 21:19:59 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -169,7 +169,7 @@ int	prepare_heredocs_ast(t_ast_node *node, t_shell_data *shell_data);
  * ctx->in_fd and ctx->out_fd before modification.
  * @return int          0 on success, -1 on file opening error (e.g., "no such file").
  */
-int	setup_node_io(t_ast_node *node, t_exec_ctx *ctx, int *original_fds);
+int	setup_node_io(t_ast_node *node, t_exec_ctx *ctx, int original_fds[2]);
 
 /**
  * @brief Restores the original I/O FDs after a command has run.
