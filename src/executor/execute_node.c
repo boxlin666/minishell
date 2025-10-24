@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_node.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 17:56:23 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/24 19:57:35 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,13 +32,12 @@ int	execute_node(t_ast_node *node, t_exec_ctx *ctx)
 
 	status = 0;
 	if (!node)
-		return (status);
-
+		return (status);	
 	// 保存 ctx 中原始的 pid_list 指针
 	// (因为 AND/OR 会临时修改它)
 	original_pid_list_ptr = ctx->pid_list;
 
-	if (node->type == NODE_CMD)
+	if (node->type == NODE_CMD)	
 		status = execute_simple_command(node, ctx);
 	else if (node->type == NODE_PIPE)
 		status = execute_pipeline(node, ctx);

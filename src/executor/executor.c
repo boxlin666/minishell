@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 20:15:22 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/24 19:57:27 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -180,7 +180,6 @@ int executor(t_ast_node *ast_root, t_shell_data *shell_data)
 
     // 4. 递归执行 AST
     status = execute_node(ast_root, &ctx);
-
     // 5. 检查 setup 是否出错
     if (status != 0)
     {
