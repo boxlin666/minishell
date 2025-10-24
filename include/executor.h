@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 21:19:59 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/24 21:23:57 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -179,7 +179,7 @@ int	setup_node_io(t_ast_node *node, t_exec_ctx *ctx, int original_fds[2]);
  * @param ctx           The context (in_fd, out_fd) to restore.
  * @param original_fds  The array (e.g., int[2]) containing the FDs to restore.
  */
-void	restore_node_io(t_exec_ctx *ctx, int *original_fds);
+void	restore_node_io(t_exec_ctx *ctx, int original_fds[2]);
 
 int apply_io_to_process(t_exec_ctx *ctx);
 /*
