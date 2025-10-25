@@ -3,52 +3,45 @@
 /*                                                        :::      ::::::::   */
 /*   builtin.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:03:33 by helin             #+#    #+#             */
-/*   Updated: 2025/09/27 20:04:04 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/25 18:48:00 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "builtin.h"
 #include "libft.h"
 
-static const t_builtin g_builtins[] = {
-    {"echo",   builtin_echo},
-    {"cd",     builtin_cd},
-    {"pwd",    builtin_pwd},
-    {"export", builtin_export},
-    {"unset",  builtin_unset},
-    {"env",    builtin_env},
-    {"exit",   builtin_exit}
-};
-
-static const size_t g_builtin_count = sizeof(g_builtins) / sizeof(t_builtin);
-
-int is_builtin(const char *cmd)
-{
-    size_t i;
-
-    if (!cmd)
-        return (0);
-    for (i = 0; i < g_builtin_count; i++)
-    {
-        if (ft_strcmp(cmd, g_builtins[i].name) == 0)
-            return (1);
-    }
-    return (0);
-}
-
-int exec_builtin(char **argv, t_shell_data *shell_data)
-{
-    size_t i;
-
-    if (!argv || !argv[0])
-        return (1);
-    for (i = 0; i < g_builtin_count; i++)
-    {
-        if (ft_strcmp(argv[0], g_builtins[i].name) == 0)
-            return (g_builtins[i].func(argv, shell_data));
-    }
-    return (1);
+int is_builtin(const char *cmd) 
+{ 
+    if (!cmd) 
+        return (0); 
+    if (!ft_strcmp(cmd, "echo") || !ft_strcmp(cmd, "cd") 
+        || (!ft_strcmp(cmd, "pwd")) || (!ft_strcmp(cmd, "export")) 
+        || (!ft_strcmp(cmd, "unset")) || (!ft_strcmp(cmd, "env")) 
+        || (!ft_strcmp(cmd, "exit"))) 
+        return (1); 
+    return (0); 
+} 
+ 
+int exec_builtin(char **argv, t_shell_data *shell_data) 
+{ 
+    if (!argv || !argv[0]) 
+        return (1); 
+    if (!ft_strcmp(argv[0], "echo")) 
+        return (builtin_echo(argv, shell_data));
+    else if (!ft_strcmp(argv[0], "cd")) 
+        return (builtin_cd(argv, shell_data)); 
+    else if (!ft_strcmp(argv[0], "pwd")) 
+        return (builtin_pwd(argv, shell_data));
+    else if (!ft_strcmp(argv[0], "export")) 
+        return (builtin_export(argv, shell_data)); 
+    else if (!ft_strcmp(argv[0], "unset")) 
+        return (builtin_unset(argv, shell_data)); 
+    else if (!ft_strcmp(argv[0], "env")) 
+        return (builtin_env(argv, shell_data)); 
+    else if (!ft_strcmp(argv[0], "exit")) 
+        return (builtin_exit(argv, shell_data)); 
+    return (1); 
 }
