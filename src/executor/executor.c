@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 20:13:25 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/25 21:10:25 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -145,6 +145,7 @@ static void	init_exec_context(t_exec_ctx *ctx, t_shell_data *shell_data,
 	ctx->pid_list = pid_list;
 	ctx->is_pipe = false; // 顶层命令不在管道中
     ctx->shell_data = shell_data;
+    ctx->fd_to_close = -1; // 初始化为无效值
 }
 
 /**
