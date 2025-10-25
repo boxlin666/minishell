@@ -8,7 +8,7 @@ import re
 INTERACTIVE_TEST_CASES = [
     # --- 1. Basic Built-ins and Commands ---
     ("simple_echo", ["echo hello world"]),
-    ("echo_with_n_flag", ["echo -n no newline"]), # 42项目通常要求实现 -n 标记
+    ("echo_with_n_flag", ["echo -n no newline"]),
     ("simple_pwd", ["pwd"]),
     # ("cd_and_pwd", ["mkdir test_dir", "cd test_dir", "pwd"]),
     # ("cd_to_parent", ["mkdir -p a/b", "cd a/b", "cd ..", "pwd"]),
@@ -16,35 +16,35 @@ INTERACTIVE_TEST_CASES = [
     ("combined tests", ["touch tmp_x_file1", "tmp_x_file1","echo $?","./tmp_x_file1","echo $?","export PATH=$HOME","echo $PATH","tmp_x_file1","echo $?","./tmp_x_file1","echo $?","unset PATH","tmp_x_file1","echo $?","./tmp_x_file1","echo $?","echo 42","/bin/rm -f tmp_x_file1"]),
 
     # --- 2. Environment Variables (export, unset) ---
-    # ("single_export", ["export"]), # 检查 export 是否按字母排序打印
+    # ("single_export", ["export"]),
     ("export_and_echo", ["export VAR1=first", "echo $VAR1"]),
     ("export_overwrite", ["export VAR_OW=A", "export VAR_OW=B", "echo $VAR_OW"]),
     ("unset_variable", ["export TEMP_VAR=hello", "unset TEMP_VAR", "echo $TEMP_VAR"]),
-    ("unset_PATH", ["unset PATH", "pwd","cd /bin", "ls | wc -l"]), # unset PATH 后，内置命令应仍可工作
-    # ("export_no_value", ["export NO_VAL", "env | grep NO_VAL"]), # 检查没有值的导出
-    ("export_multiple", ["export A=1 B=2 C=hello", "echo $A $B $C"]), # 一次 export 多个
-    ("unset_multiple", ["export A=1 B=2 C=3", "unset A C", "echo $A$B$C"]), # $B 应该还在
-    ("export_invalid_identifier", ["export 1VAR=fail", "echo $?"]), # 无效标识符，应报错并设置 $?
-    ("export_invalid_identifier_2", ["export VAR=test", "export ?VAR=fail", "echo $VAR"]), # ? 也是无效的
+    ("unset_PATH", ["unset PATH", "pwd","cd /bin", "ls | wc -l"]),
+    # ("export_no_value", ["export NO_VAL", "env | grep NO_VAL"]),
+    ("export_multiple", ["export A=1 B=2 C=hello", "echo $A $B $C"]),
+    ("unset_multiple", ["export A=1 B=2 C=3", "unset A C", "echo $A$B$C"]),
+    ("export_invalid_identifier", ["export 1VAR=fail", "echo $?"]), # $? 应为 1
+    ("export_invalid_identifier_2", ["export VAR=test", "export ?VAR=fail", "echo $VAR"]),
 
     # --- 3. Quotes and Variable Expansion ---
     ("double_quotes_expansion", ['export D_QUOTE="world"', 'echo "hello $D_QUOTE"']),
     ("single_quotes_no_expansion", ['export S_QUOTE="world"', 'echo \'hello $S_QUOTE\'']),
-    ("undefined_var", ["echo $THIS_VAR_IS_NOT_SET"]), # 应该打印空字符串
+    ("undefined_var", ["echo $THIS_VAR_IS_NOT_SET"]),
     ("exit_status_success", ["/bin/true", "echo $?"]), # $? 应该是 0
     ("exit_status_failure", ["/bin/false", "echo $?"]), # $? 应该是 1
-    ("echo space var", ['echo "   $   "']), # $ 后面是空格，不应被视为变量
-    ("echo vars", ['echo "$USER$HOME"']), # 连续变量展开
-    ("echo vars with dollar", ['echo "$USER$HOME$"']), # 结尾的 $ 应该被视为字面量
-    # ("expansion_empty_var", ["export EMPTY_VAR=", 'echo "hello${EMPTY_VAR}world"']), # 测试空变量展开
-    ("expansion_in_single_quotes_inside_double", ['echo "This is \'$USER\'"']), # 双引号内的单引号
+    ("echo space var", ['echo "   $   "']),
+    ("echo vars", ['echo "$USER$HOME"']),
+    ("echo vars with dollar", ['echo "$USER$HOME$"']),
+    # ("expansion_empty_var", ["export EMPTY_VAR=", 'echo "hello${EMPTY_VAR}world"']),
+    ("expansion_in_single_quotes_inside_double", ['echo "This is \'$USER\'"']),
 
     # --- 4. Pipes ---
     ("simple_pipe", ["echo 'abc' | grep b"]),
-    ("multiple_pipes", ["echo 'a test b test c other' | grep test | wc -l"]), # 多重管道
-    # ("pipe_with_builtin", ["env | sort | head -n 5"]), # 内置命令在管道中
-    ("pipe_exit_status", ["/bin/false | /bin/true"]), # 管道的退出状态应是最后一个命令的状态
-    ("pipe_exit_status_2", ["/bin/true | /bin/false", "echo $?"]), # $? 应该是非 0 (bash 中是 1)
+    ("multiple_pipes", ["echo 'a test b test c other' | grep test | wc -l"]),
+    # ("pipe_with_builtin", ["env | sort | head -n 5"]),
+    ("pipe_exit_status_true", ["/bin/false | /bin/true", "echo $?"]), # $? 应该是 0 (最后命令)
+    ("pipe_exit_status_false", ["/bin/true | /bin/false", "echo $?"]), # $? 应该是 1 (最后命令)
 
     # --- 5. Redirections ---
     ("redirect_stdout", ["echo 'content' > outfile.txt", "cat outfile.txt"]),
@@ -52,35 +52,68 @@ INTERACTIVE_TEST_CASES = [
     ("redirect_stdin", ["echo 'input for wc' > infile.txt", "wc -w < infile.txt"]),
     ("heredoc_simple", ["cat << EOF\nhello from heredoc\nEOF"]),
     ("heredoc_with_pipe", ["cat << EOF | wc -c\nline1\nline22\nEOF"]),
-    # s("fail but need heredoc", ["cat << stop | cat > >\nhello\nstop"]), # 语法错误，但 heredoc 仍需被读取
-    ("heredoc_no_expansion", ["export A=world", "cat << 'EOF'\nhello $A\nEOF"]), # 'EOF' 禁止了 $A 的展开
-    ("redir_builtin", ["pwd > pwd_out.txt", "cat pwd_out.txt"]), # 重定向内置命令
-    # ("pipe_and_redir_out", ["echo 'a\nb\nc' | grep b > b_out.txt", "cat b_out.txt"]), # 管道和重定向结合
-    ("multiple_redirs", ["echo 'in' > in.txt", "cat < in.txt > out.txt", "cat out.txt"]), # 多重重定向
-    ("create_empty_file", ["> empty_file.txt", "ls -l empty_file.txt"]), # 仅重定向，创建空文件
+    # ("fail but need heredoc", ["cat << stop | cat > >\nhello\nstop"]),
+    ("heredoc_no_expansion", ["export A=world", "cat << 'EOF'\nhello $A\nEOF"]),
+    ("redir_builtin", ["pwd > pwd_out.txt", "cat pwd_out.txt"]),
+    # ("pipe_and_redir_out", ["echo 'a\nb\nc' | grep b > b_out.txt", "cat b_out.txt"]),
+    ("multiple_redirs", ["echo 'in' > in.txt", "cat < in.txt > out.txt", "cat out.txt"]),
+    ("create_empty_file", ["> empty_file.txt", "ls -l empty_file.txt"]),
 
     # --- 6. Error Handling & Edge Cases ---
     ("command_not_found", ["a_command_that_does_not_exist", "echo $?"]), # $? 应该是 127
     ("cd_non_existent_dir", ["cd /non/existent/path/", "echo $?"]), # $? 应该是 1
-    ("empty_command", ["", "echo 'after empty line'"]), # 空行，应该什么都不做
-    ("command_with_only_spaces", ["   ", "echo 'after spaces'"]), # 只有空格，同上
-    ("redirect_no_permission", ["touch perm.txt", "chmod 000 perm.txt", "echo hello > perm.txt", "echo $?"]), # $? 应该是 1
+    ("empty_command", ["", "echo 'after empty line'"]),
+    ("command_with_only_spaces", ["   ", "echo 'after spaces'"]),
+    ("redirect_no_permission", ["touch perm.txt", "chmod 000 perm.txt", "echo hello > perm.txt", "echo $?", "chmod 644 perm.txt"]), # $? 应该是 1
     ("cat_non_existent", ["cat non_existent_file.txt", "echo $?"]), # $? 应该是 1
-    # ("ls_no_permission", ["mkdir test_dir_perm", "chmod 000 test_dir_perm", "ls test_dir_perm", "echo $?"]), # $? 应该是非 0
-    ("is_a_directory", ["./test_dir_perm", "echo $?"]), # 尝试执行一个目录， $? 应该是 126
+    # ("ls_no_permission", ["mkdir test_dir_perm", "chmod 000 test_dir_perm", "ls test_dir_perm", "echo $?"]),
+    ("is_a_directory", ["./test_dir_perm", "echo $?"]), # $? 应该是 126
 
     # --- 7. Syntax Errors (Parser Tests) ---
-    ("single_redir_in", [">"]), # 语法错误
-    ("single_redir_out", ["<"]), # 语法错误
-    ("error_redir_in_out", ["> <"]), # 语法错误
-    ("cmd not found", [".."]), # ".." 是一个有效路径, 但通常不可执行 (is a directory or perm denied)
-    ("Is a directory", ["../"]), # 同上
-    ("syntax_pipe_start", ["| ls", "echo $?"]), # 语法错误, $? 应为 2 (bash)
-    # ("syntax_pipe_end", ["ls |", "echo $?"]), # 语法错误
-    ("syntax_double_pipe", ["ls | | grep a", "echo $?"]), # 语法错误
-    ("syntax_redir_no_file", ["echo hello >", "echo $?"]), # 语法错误
-    ("syntax_double_redir_in", ["< in.txt < in2.txt cat", "echo $?"]), # 语法错误 (ambiguous redirect)
-    ("syntax_pipe_redir_mix", ["echo hello | > outfile", "echo $?"]), # 语法错误
+    ("single_redir_in", [">"]),
+    ("single_redir_out", ["<"]),
+    ("error_redir_in_out", ["> <"]),
+    ("cmd not found", [".."]),
+    ("Is a directory", ["../"]),
+    ("syntax_pipe_start", ["| ls", "echo $?"]), # $? 应为 2 (bash)
+    # ("syntax_pipe_end", ["ls |", "echo $?"]),
+    ("syntax_double_pipe", ["ls | | grep a", "echo $?"]),
+    ("syntax_redir_no_file", ["echo hello >", "echo $?"]),
+    ("syntax_double_redir_in", ["< in.txt < in2.txt cat", "echo $?"]),
+    ("syntax_pipe_redir_mix", ["echo hello | > outfile", "echo $?"]),
+
+    # --- 8. (新增) 逻辑运算符和子 Shell (我们调试的核心) ---
+
+    # 8.1 顶层逻辑运算符 (测试 executor 和 execute_logical_op)
+    ("logical_and_fail", ["true && false", "echo $?"]), # $? 预期: 1
+    ("logical_and_short_circuit", ["false && true", "echo $?"]), # $? 预期: 1
+    ("logical_or_success", ["false || true", "echo $?"]), # $? 预期: 0
+    ("logical_or_short_circuit", ["true || false", "echo $?"]), # $? 预期: 0
+
+    # 8.2 子 Shell ( ... ) 退出码 (测试 execute_group 的 exit() 逻辑)
+    ("subshell_simple_fail", ["(false)", "echo $?"]), # $? 预期: 1
+    ("subshell_simple_success", ["(true)", "echo $?"]), # $? 预期: 0
+    ("subshell_logical_and_fail", ["(true && false)", "echo $?"]), # ⭐️ 关键测试: $? 预期 1
+    ("subshell_logical_and_sc", ["(false && true)", "echo $?"]), # ⭐️ 关键测试: $? 预期 1
+    ("subshell_logical_or_success", ["(false || true)", "echo $?"]), # ⭐️ 关键测试: $? 预期 0
+    ("subshell_no_fork_command", ["(cd .)", "echo $?"]), # 测试不 fork 的 builtin 在 subshell 中的 $? (预期 0)
+    ("subshell_nested_fail", ["((true && (false || true)) && false)", "echo $?"]), # $? 预期 1
+    ("subshell_nested_success", ["((false && true) || true)", "echo $?"]), # $? 预期 0
+
+    # 8.3 管道和子 Shell 组合 (我们最初的 bug)
+    ("pipe_subshell_rhs_fail", ["true | (true && false)", "echo $?"]), # $? 预期 1
+    ("pipe_subshell_rhs_success", ["false | (false || true)", "echo $?"]), # $? 预期 0
+    ("pipe_subshell_lhs_fail", ["(true && false) | true", "echo $?"]), # $? 预期 0 (管道 $? 看右侧)
+    ("pipe_subshell_lhs_fail_2", ["(true && false) | false", "echo $?"]), # $? 预期 1 (管道 $? 看右侧)
+
+    # 8.4 完整复现我们修复的 bug
+    ("original_bug_repro_simple", ["echo 1 | (grep 1 && grep 2)", "echo $?"]), # $? 预期 1
+    ("original_bug_repro_full", ["(echo 1 && echo 2) | (grep 1 && grep 2)", "echo $?"]), # ⭐️ 最终测试: $? 预期 1
+    ("original_bug_variation_or", ["(echo 1 && echo 2) | (grep 1 || grep 2)", "echo $?"]), # $? 预期 0 (RHS subshell 成功)
+    ("original_bug_variation_fail_sc", ["(echo 1 && echo 2) | (grep 3 && grep 1)", "echo $?"]), # $? 预期 1 (RHS subshell 失败)
+
+    # 8.5 子 Shell 环境隔离
+    ("subshell_redir_and_pipe", ["(echo subshell_output > subshell_file.txt) | wc -c", "cat subshell_file.txt"]), # wc 应为 0, cat 应输出 "subshell_output"
 ]
 
 # --- Helper Function to Normalize Shell Output ---
