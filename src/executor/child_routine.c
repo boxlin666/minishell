@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   child_routine.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 18:12:34 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/25 21:30:26 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -151,7 +151,7 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
  * @param cmd 要执行的命令
  * @param shell_data Shell 数据 (用于 env_list 和 $?)
  */
-void    child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
+void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_data)
 {
     int status;
 
@@ -177,7 +177,7 @@ void    child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
     if (is_builtin(cmd->argv[0]))
     {
         // 在子进程中执行 builtin (例如 `pwd | wc`)
-        status = exec_builtin(cmd->argv, shell_data);
+        status = exec_builtin(node, cmd->argv, shell_data);
         exit(status); // 执行完毕, 子进程必须退出
     }
     else
