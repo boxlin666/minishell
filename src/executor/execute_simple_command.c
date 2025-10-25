@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_simple_command.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 19:49:51 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/25 19:21:28 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,7 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
 {
     t_simple_cmd    *cmd;
     pid_t           pid;
-    int             original_fds[2];
+    int             original_fds[2] = {-1, -1};
     int             builtin_status;
 
     cmd = node->data.cmd_node;
