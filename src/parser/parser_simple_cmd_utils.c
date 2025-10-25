@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_simple_cmd_utils.c                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/22 13:47:51 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/25 20:49:40 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,7 @@ char **convert_list_to_argv(t_list *argv_list)
 	t_list	*current;
 	int		size;
 	int		i;
+    int     j;
 
 	size = ft_lstsize(argv_list);
 	// 分配指针数组
@@ -40,8 +41,16 @@ char **convert_list_to_argv(t_list *argv_list)
 		// [!! 关键修改 !!]
 		// 直接转移指针所有权，不再 ft_strdup
 		// 我们假设 current->content 已经是 malloc 来的
-		argv[i] = (char *)current->content;
-		current = current->next;
+		argv[i] = ft_strdup(current->content);
+        if (!argv[i])
+        {
+            j = 0;
+            while (j < i)
+                free(argv[j++]);
+            free(argv);
+            return (NULL);
+        }
+        current = current->next;
 		i++;
 	}
 	// [!! 关键修改 !!]
