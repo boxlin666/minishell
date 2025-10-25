@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 23:18:33 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/25 23:35:14 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -141,7 +141,6 @@ static void	prepare_and_execute(t_ast_node *node, t_simple_cmd *cmd, t_shell_dat
 	}
 	execve(path, cmd->argv, envp);
 	// If execve returns, it's an error.
-	free(path);
 	free_ast(node);
 	free_env_list(shell_data->env_list);
 	handle_exec_error(path, cmd->argv, envp);
