@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 21:23:57 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/25 21:30:41 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -128,7 +128,7 @@ int	execute_group(t_ast_node *node, t_exec_ctx *ctx);
  * @param shell_data The main shell data (for env array).
  * @param ctx        The context (for FDs).
  */
-void    child_routine(t_simple_cmd *cmd, t_shell_data *shell_data);
+void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_data);
 
 /**
  * @brief Waits for all child processes in the PID list to terminate.

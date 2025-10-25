@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:03:33 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 18:48:00 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/25 22:39:28 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,23 +25,23 @@ int is_builtin(const char *cmd)
     return (0); 
 } 
  
-int exec_builtin(char **argv, t_shell_data *shell_data) 
-{ 
+int exec_builtin(t_ast_node *node, char **argv, t_shell_data *shell_data) 
+{
     if (!argv || !argv[0]) 
         return (1); 
     if (!ft_strcmp(argv[0], "echo")) 
-        return (builtin_echo(argv, shell_data));
+        return (builtin_echo(node, argv, shell_data));
     else if (!ft_strcmp(argv[0], "cd")) 
         return (builtin_cd(argv, shell_data)); 
-    else if (!ft_strcmp(argv[0], "pwd")) 
-        return (builtin_pwd(argv, shell_data));
+    else if (!ft_strcmp(argv[0], "pwd"))
+        return (builtin_pwd(node, argv, shell_data));
     else if (!ft_strcmp(argv[0], "export")) 
         return (builtin_export(argv, shell_data)); 
-    else if (!ft_strcmp(argv[0], "unset")) 
-        return (builtin_unset(argv, shell_data)); 
-    else if (!ft_strcmp(argv[0], "env")) 
-        return (builtin_env(argv, shell_data)); 
-    else if (!ft_strcmp(argv[0], "exit")) 
-        return (builtin_exit(argv, shell_data)); 
+    else if (!ft_strcmp(argv[0], "unset"))
+        return (builtin_unset(argv, shell_data));
+    else if (!ft_strcmp(argv[0], "env"))
+        return (builtin_env(node, argv, shell_data));
+    else if (!ft_strcmp(argv[0], "exit"))
+        return (builtin_exit(node, argv, shell_data));
     return (1); 
 }

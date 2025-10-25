@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 16:10:40 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/25 22:38:05 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ int is_valid_exit_arg(const char *arg, long *value);
 ** - `exit [numeric] [anything]`: Prints "too many arguments", does not exit,
 ** and returns 1.
 */
-int builtin_exit(char **argv, t_shell_data *shell_data)
+int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data)
 {
     long exit_code;
     // In an interactive shell, "exit" is typically printed to the terminal
@@ -54,7 +54,11 @@ int builtin_exit(char **argv, t_shell_data *shell_data)
     // Case 1: No arguments are provided ("exit").
     // The shell should exit with the status code of the last executed command.
     if (argv[1] == NULL)
+    {
+        free_ast(node);
+	    free_env_list(shell_data->env_list);
         exit(shell_data->exit_status);
+    }
     // Case 2: One or more arguments are provided.
     // We must first validate if the first argument is a number.
     if (!is_valid_exit_arg(argv[1], &exit_code))
@@ -64,6 +68,8 @@ int builtin_exit(char **argv, t_shell_data *shell_data)
         ft_putstr_fd("minishell: exit: ", STDERR_FILENO);
         ft_putstr_fd(argv[1], STDERR_FILENO);
         ft_putstr_fd(": numeric argument required\n", STDERR_FILENO);
+        free_ast(node);
+    	free_env_list(shell_data->env_list);
         exit(2);
     }
 
@@ -82,6 +88,8 @@ int builtin_exit(char **argv, t_shell_data *shell_data)
     // We cast the exit code to an unsigned char to ensure it is within
     // the valid 0-255 range, then exit.
     shell_data->exit_status = (unsigned char)exit_code;
+    free_ast(node);
+	free_env_list(shell_data->env_list);
     exit(shell_data->exit_status);
 
     // This part of the code is unreachable because exit() terminates the program.
