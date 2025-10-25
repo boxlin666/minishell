@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_pipeline.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 12:35:34 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 19:49:32 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/25 19:49:45 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,7 @@ int execute_pipeline(t_ast_node *node, t_exec_ctx *ctx)
     // 4. 关闭父进程中不再需要的管道 *写* 端
     //    这可以防止右侧子进程继承它
     close(pipe_fds[1]);
-    
+
     // 5. 递归执行右侧 (wc < pipe_fds[0])
     //    子进程只会继承 pipe_fds[0]
     right_side_status = execute_node(node->data.binary_op.right, &right_ctx);

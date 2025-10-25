@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 21:46:01 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/25 20:09:36 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,39 +14,51 @@
 #include "xwarp.h"
 
 /**
- * @brief (修正版) AST 执行的调度器 (Dispatcher)
+ * @brief (修正版注释) AST 执行的调度器 (Dispatcher)
  *
  * 这是核心递归函数。
- * 签名已更改为使用 t_exec_ctx。
+ * 它调度执行不同类型的 AST 节点。
+ *
+ * 【【【 关键设计原则 】】】
+ * * 1. 本函数 (以及它调用的所有 execute_* 子函数) 的返回值 *只* 表示
+ * "Setup 状态":
+ * - 0: Setup 成功 (例如: fork, pipe, dup2 均成功)
+ * - 1: Setup 失败 (例如: fork 失败, pipe 失败, 内存分配失败)
+ *
+ * 2. *命令* 的 "Execution 状态" (即用户关心的 $?, 例如 0, 1, 127)
+ * *绝不* 作为返回值。
+ * 它 *只* 通过写入 ctx->shell_data->exit_status 来传递。
  *
  * @param node 要执行的 AST 节点
- * @param ctx  (新) 执行上下文, 携带 I/O、env、pid_list 指针等
- * @return int
- * - 对于 CMD/PIPE/GROUP: 0 (setup 成功) 或 1 (setup 失败)
- * - 对于 AND/OR: 最后一个命令的退出状态
+ * @param ctx  执行上下文, 携带 I/O、env、pid_list 指针等
+ * @return int 0 (Setup 成功) 或 1 (Setup 失败)
  */
-int	execute_node(t_ast_node *node, t_exec_ctx *ctx)
+int execute_node(t_ast_node *node, t_exec_ctx *ctx)
 {
-	int		status;
-	t_list	**original_pid_list_ptr; // 保存原始 pid_list 指针
+    int     setup_status; // 明确命名: 这只是 setup 状态
+    t_list  **original_pid_list_ptr; // 保存原始 pid_list 指针
 
-	status = 0;
-	if (!node)
-		return (status);
-	// 保存 ctx 中原始的 pid_list 指针
-	// (因为 AND/OR 会临时修改它)
-	original_pid_list_ptr = ctx->pid_list;
+    setup_status = 0;
+    if (!node)
+        return (setup_status);
 
-	if (node->type == NODE_CMD)
-		status = execute_simple_command(node, ctx);
-	else if (node->type == NODE_PIPE)
-		status = execute_pipeline(node, ctx);
-	else if (node->type == NODE_AND || node->type == NODE_OR)
-		status = execute_logical_op(node, ctx);
-	else if (node->type == NODE_GROUP)
-		status = execute_group(node, ctx);
+    // 保存 ctx 中原始的 pid_list 指针
+    // (因为 AND/OR 会在递归调用 execute_node 之前临时修改它)
+    original_pid_list_ptr = ctx->pid_list;
 
-	// 恢复原始 pid_list 指针
-	ctx->pid_list = original_pid_list_ptr;
-	return (status);
+    if (node->type == NODE_CMD)
+        setup_status = execute_simple_command(node, ctx);
+    else if (node->type == NODE_PIPE)
+        setup_status = execute_pipeline(node, ctx);
+    else if (node->type == NODE_AND || node->type == NODE_OR)
+        setup_status = execute_logical_op(node, ctx);
+    else if (node->type == NODE_GROUP)
+        setup_status = execute_group(node, ctx);
+    // ... 其他节点类型 ...
+
+    // 恢复原始 pid_list 指针, 供兄弟节点或父节点使用
+    ctx->pid_list = original_pid_list_ptr;
+
+    // 返回 setup 状态
+    return (setup_status);
 }

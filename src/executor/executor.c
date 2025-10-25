@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 21:49:20 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/25 20:13:25 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -151,13 +151,14 @@ static void	init_exec_context(t_exec_ctx *ctx, t_shell_data *shell_data,
  * @brief (修正版) Main entry point for the AST executor.
  *
  * 修正点:
- * 1. 移除了重复的 ft_lstclear 调用。
+ * 1. (你的) 移除了重复的 ft_lstclear 调用。
+ * 2. (我的) 修复了对 $? (exit_status) 的错误覆盖。
  */
 int executor(t_ast_node *ast_root, t_shell_data *shell_data)
 {
     t_list      *pid_list;
     t_exec_ctx  ctx;
-    int         status;
+    int         setup_status; // 明确命名为 "setup_status"
 
     pid_list = NULL;
     if (!ast_root)
@@ -167,42 +168,56 @@ int executor(t_ast_node *ast_root, t_shell_data *shell_data)
     setup_signal_non_interactive();
 
     // 2. 预处理 Heredocs
-    status = prepare_heredocs_ast(ast_root, shell_data);
-    if (status != 0)
+    // 假设 prepare_heredocs_ast 失败时会自己设置 $? (例如 1 或 130)
+    setup_status = prepare_heredocs_ast(ast_root, shell_data);
+    if (setup_status != 0)
     {
         setup_signal_interactive();
-        shell_data->exit_status = status;
-        return (status);
+        return (shell_data->exit_status); // 返回 $?
     }
 
     // 3. 初始化执行上下文
     init_exec_context(&ctx, shell_data, &pid_list);
 
     // 4. 递归执行 AST
-    status = execute_node(ast_root, &ctx);
-    // 5. 检查 setup 是否出错
-    if (status != 0)
+    // execute_node 只返回 0 (setup 成功) 或 1 (setup 失败)
+    // 真正的 $? 已经由 execute_node (及其子调用) 写入 shell_data->exit_status
+    setup_status = execute_node(ast_root, &ctx);
+
+    // 5. 检查 setup 是否出错 (例如 fork/pipe 失败)
+    if (setup_status != 0)
     {
-        wait_for_children(pid_list); // 尝试清理
+        wait_for_children(pid_list); // 尝试清理已 fork 的进程
         ft_lstclear(&pid_list, NULL);
         setup_signal_interactive();
-        shell_data->exit_status = status;
-        return (status);
+        shell_data->exit_status = setup_status; // $? = 1 (Setup 失败)
+        return (shell_data->exit_status);
     }
 
-    // 6. Setup 成功, 等待所有子进程
-    status = wait_for_children(pid_list);
+    // 6. ⭐️【【【 关键修复 】】】⭐️
+    //    Setup 成功, 检查是否 *真的* 有子进程需要等待
+    if (pid_list != NULL)
+    {
+        // 只有在 fork 了进程 (管道/外部命令/子shell) 的情况下,
+        // 才调用 wait_for_children 并用其结果更新 $?
+        int exec_status = wait_for_children(pid_list);
+        shell_data->exit_status = exec_status;
+    }
+    // else (pid_list == NULL)
+    //    对于 (true && false) 或 (cd /tmp) 这样的命令,
+    //    pid_list 是 NULL。
+    //    shell_data->exit_status 已经被 execute_logical_op 或
+    //    execute_simple_command (中的 builtin) 正确设置了。
+    //    我们 *绝不能* 覆盖它。
 
     // 7. 恢复交互式信号处理
     setup_signal_interactive();
     g_signal = 0;
 
-    // 8. --- 【【【修复 Double Free BUG】】】 ---
-    //    ft_lstclear(&pid_list, NULL); // CRITICAL: This must be enabled.
-    //    (你原来的第 8 步注释掉了第 7 步, 导致重复)
-    ft_lstclear(&pid_list, NULL); // 只需要调用一次
+    // 8. 清理 PID 列表 (现在是安全的, 没有 double free)
+    ft_lstclear(&pid_list, NULL);
 
-    // 9. 更新并返回最后一个命令的真实退出状态
-    shell_data->exit_status = status;
-    return (status);
+    // 9. ⭐️【【【 关键修复 】】】⭐️
+    //    返回 *最终* 的 $?
+    return (shell_data->exit_status);
 }
