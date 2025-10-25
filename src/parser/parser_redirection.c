@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 19:57:49 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/25 20:02:51 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,7 +89,7 @@ t_redir *create_redir_struct(t_list **tokens, t_token_type redir_type)
 {
 	t_redir *redir;
 	
-	redir = ft_calloc(0, sizeof(t_redir));
+	redir = ft_calloc(1, sizeof(t_redir));
 	if (!redir)
 		return (NULL); // [!! 简化 !!] 失败时只返回 NULL，由调用者处理清理
 
