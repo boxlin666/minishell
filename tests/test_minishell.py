@@ -3,6 +3,7 @@ import pexpect
 import pytest
 from pathlib import Path
 import re
+import time
 
 # --- Test Case Definitions ---
 INTERACTIVE_TEST_CASES = [
@@ -116,6 +117,36 @@ INTERACTIVE_TEST_CASES = [
     ("subshell_redir_and_pipe", ["(echo subshell_output > subshell_file.txt) | wc -c", "cat subshell_file.txt"]), # wc 应为 0, cat 应输出 "subshell_output"
 ]
 
+SIGNAL_TEST_CASES = [
+    # Test Ctrl-C (SIGINT) at an empty prompt
+    # We expect it to do nothing but show a new prompt. $? should be set (e.g., to 1 or 130).
+    ("signal_ctrl_c_prompt", ["SIGINT_PROMPT", "echo $?"]),
+
+    # Test Ctrl-C (SIGINT) during a running command
+    # We expect it to interrupt 'sleep' and set $? to 130.
+    # TODO
+    #("signal_ctrl_c_sleep", ["sleep 5", "SIGINT_CMD", "echo $?"]),
+
+    # Test Ctrl-\ (SIGQUIT) at an empty prompt
+    # Bash ignores this. Minishell should too.
+    # TODO
+    #("signal_ctrl_quit_prompt", ["SIGQUIT_PROMPT", "echo 'still here'"]),
+
+    # Test Ctrl-\ (SIGQUIT) during a running command
+    # We expect it to interrupt 'sleep', print "Quit: 3" (in bash), and set $? to 131.
+    # TODO
+    #("signal_ctrl_quit_sleep", ["sleep 5", "SIGQUIT_CMD", "echo $?"]),
+
+    # Test Ctrl-C (SIGINT) during a heredoc
+    # We expect it to cancel the heredoc and return to the prompt.
+    # TODO
+    #("signal_ctrl_c_heredoc", ["cat << EOF", "some input", "SIGINT_HEREDOC", "echo 'should run'"]),
+
+    # Test Ctrl-D (EOF) at an empty prompt
+    # This should cause the shell to exit.
+    ("signal_ctrl_d_empty_prompt", ["SIGEOF_PROMPT"]),
+]
+
 # --- Helper Function to Normalize Shell Output ---
 # THE FINAL, SIMPLER FIX IS HERE
 def _normalize_output(raw_output: str, commands: list[str]) -> str:
@@ -208,38 +239,128 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
     # just join and return everything.
     return "\n".join(result_lines)
 
-
 # --- Helper Function for Minishell Interactive Testing ---
 def run_minishell_interactive(exec_path: str, commands: list[str], timeout: int = 5, cwd: Path = None):
     PROMPT = r"minishell\$\s"
+    HEREDOC_PROMPT = r">\s" # The prompt for heredoc input
     full_output = ""
+
+    # --- NEW: State variables ---
+    in_heredoc = False
+    heredoc_delimiter = ""
 
     try:
         child = pexpect.spawn(exec_path, timeout=timeout, encoding='utf-8', cwd=str(cwd) if cwd else None)
         child.expect(PROMPT)
         full_output += child.before + child.after
 
-        for command in commands:
-            child.sendline(command)
-            child.expect(PROMPT)
-            full_output += child.before + child.after
+        # --- NEW: Use enumerate for lookahead ---
+        for i, command in enumerate(commands):
+            # --- 1. Signal Handling Logic ---
+            if command == "SIGINT_PROMPT":
+                child.sendintr() # Send Ctrl-C (SIGINT)
+                child.expect(PROMPT)
+                full_output += child.before + child.after
+            elif command == "SIGINT_CMD":
+                child.sendintr() # Send Ctrl-C to interrupt command
+                child.expect(PROMPT)
+                full_output += child.before + child.after
+            elif command == "SIGINT_HEREDOC":
+                child.sendintr() # Send Ctrl-C to interrupt heredoc
+                child.expect(PROMPT) # Expect it to cancel and return to main prompt
+                full_output += child.before + child.after
+                in_heredoc = False # --- FIX: Exit heredoc state ---
 
-        child.sendline("exit")
-        child.expect(pexpect.EOF)
-        full_output += child.before
+            # --- THIS IS THE FIX ---
+            elif command == "SIGQUIT_PROMPT":
+                child.sendcontrol('\\') # Send Ctrl-\ (SIGQUIT)
+                # Bash ignores this signal at the prompt and prints NOTHING.
+                # Therefore, we should NOT expect a new prompt.
+                # We just send the signal and continue.
+                pass
+            # --- END OF FIX ---
+
+            elif command == "SIGQUIT_CMD":
+                child.sendcontrol('\\') # Send Ctrl-\ to interrupt command
+                child.expect(PROMPT) # Expect it to quit and return to main prompt
+                full_output += child.before + child.after
+            elif command == "SIGEOF_PROMPT":
+                child.sendcontrol('d') # Send Ctrl-D (EOF)
+                child.expect(pexpect.EOF) # Expect the shell to exit
+                full_output += child.before
+                break # Shell has exited, stop sending commands
+
+            # --- 2. Rewritten Regular Command Handling ---
+            else:
+                child.sendline(command)
+
+                # --- FIX: Check if this is the heredoc delimiter ---
+                if in_heredoc and command == heredoc_delimiter:
+                    in_heredoc = False
+                    heredoc_delimiter = ""
+                    child.expect(PROMPT) # After delimiter, expect main prompt
+                    full_output += child.before + child.after
+
+                # --- FIX: Check if this command STARTS a heredoc ---
+                elif "<<" in command:
+                    in_heredoc = True
+                    # Basic parser: assumes `<< DELIMITER`
+                    try:
+                        heredoc_delimiter = command.split("<<")[1].strip().split()[0].replace("'", "").replace("\"", "")
+                    except IndexError:
+                        heredoc_delimiter = "EOF" # Fallback
+
+                    try:
+                        index = child.expect([HEREDOC_PROMPT, PROMPT])
+                        full_output += child.before + child.after
+                        if index == 1: # Syntax error or immediate failure
+                            in_heredoc = False
+                    except pexpect.exceptions.TIMEOUT:
+                        child.expect(PROMPT)
+                        full_output += child.before + child.after
+                        in_heredoc = False # Failed
+
+                # --- FIX: Check if we are *inside* a heredoc ---
+                elif in_heredoc:
+                    child.expect(HEREDOC_PROMPT) # Expect *another* heredoc prompt
+                    full_output += child.before + child.after
+
+                # --- FIX: Check for blocking command followed by a signal ---
+                elif ("sleep" in command) and (i + 1 < len(commands)) and ("_CMD" in commands[i+1]):
+                    pass # Do NOT expect. Loop to next command to send signal immediately.
+
+                # --- Default case: Not in heredoc, not a blocking cmd ---
+                else:
+                    child.expect(PROMPT)
+                    full_output += child.before + child.after
+
+
+        # --- 3. Final Exit ---
+        if "SIGEOF_PROMPT" not in commands:
+            child.sendline("exit")
+            child.expect(pexpect.EOF)
+            full_output += child.before
 
     except (pexpect.exceptions.TIMEOUT, pexpect.exceptions.EOF) as e:
-        pytest.fail(f"Minishell failed: {type(e).__name__}\nCommands:\n{commands}\nOutput:\n{full_output}")
+        # --- 4. Modified Exception Handling ---
+        if "SIGEOF_PROMPT" in commands and isinstance(e, pexpect.exceptions.EOF):
+            pass # This is a successful test
+        else:
+            pytest.fail(f"Minishell failed: {type(e).__name__}\nCommands:\n{commands}\nOutput:\n{full_output}")
 
     child.close()
     return (full_output, child.exitstatus)
-
 
 # --- Helper Function for Bash Interactive Testing ---
 def run_bash_interactive(commands: list[str], timeout: int = 5, cwd: Path = None):
     BASH_PROMPT_STR = "bash-test-prompt$"
     BASH_PROMPT_RE = r"bash-test-prompt\$\s"
+    HEREDOC_PROMPT = r">\s"
     full_output = ""
+
+    # --- NEW: State variables ---
+    in_heredoc = False
+    heredoc_delimiter = ""
 
     try:
         child = pexpect.spawn('bash', ['--norc', '--noprofile'], timeout=timeout, encoding='utf-8', cwd=str(cwd) if cwd else None)
@@ -249,25 +370,113 @@ def run_bash_interactive(commands: list[str], timeout: int = 5, cwd: Path = None
 
         child.sendline("")
         child.expect(BASH_PROMPT_RE)
+        full_output = ""
 
-        for command in commands:
-            child.sendline(command)
-            child.expect(BASH_PROMPT_RE)
-            full_output += child.before + child.after
+        # --- NEW: Use enumerate for lookahead ---
+        for i, command in enumerate(commands):
+            # --- 1. Signal Handling Logic (Mirrors minishell) ---
+            if command == "SIGINT_PROMPT":
+                child.sendintr()
+                child.expect(BASH_PROMPT_RE)
+                full_output += child.before + child.after
+            elif command == "SIGINT_CMD":
+                child.sendintr()
+                child.expect(BASH_PROMPT_RE)
+                full_output += child.before + child.after
 
-        child.sendline("exit")
-        child.expect(pexpect.EOF)
-        full_output += child.before
+            # --- THIS IS THE ROBUST FIX ---
+            elif command == "SIGINT_HEREDOC":
+                child.sendintr() # 1. Send Ctrl-C to interrupt
+                child.expect(BASH_PROMPT_RE) # 2. Wait for the first prompt
+                full_output += child.before + child.after
+                in_heredoc = False # 3. Reset state
+
+                # 4. Send an empty line to 'flush' the TTY state
+                # This ensures bash is *really* ready for the next command
+                child.sendline("")
+                child.expect(BASH_PROMPT_RE) # 5. Wait for the second prompt
+                full_output += child.before + child.after # (We can discard this output, but it's good to log)
+            # --- END OF ROBUST FIX ---
+
+            elif command == "SIGQUIT_PROMPT":
+                child.sendcontrol('\\')
+                # Bash ignores this, so we expect *nothing*.
+                pass
+
+            elif command == "SIGQUIT_CMD":
+                child.sendcontrol('\\')
+                child.expect(BASH_PROMPT_RE)
+                full_output += child.before + child.after
+            elif command == "SIGEOF_PROMPT":
+                child.sendcontrol('d')
+                child.expect(pexpect.EOF)
+                full_output += child.before
+                break
+
+            # --- 2. Rewritten Regular Command Handling ---
+            else:
+                child.sendline(command)
+
+                # --- FIX: Check if this is the heredoc delimiter ---
+                if in_heredoc and command == heredoc_delimiter:
+                    in_heredoc = False
+                    heredoc_delimiter = ""
+                    child.expect(BASH_PROMPT_RE) # After delimiter, expect main prompt
+                    full_output += child.before + child.after
+
+                # --- FIX: Check if this command STARTS a heredoc ---
+                elif "<<" in command:
+                    in_heredoc = True
+                    try:
+                        heredoc_delimiter = command.split("<<")[1].strip().split()[0].replace("'", "").replace("\"", "")
+                    except IndexError:
+                        heredoc_delimiter = "EOF" # Fallback
+
+                    try:
+                        index = child.expect([HEREDOC_PROMPT, BASH_PROMPT_RE])
+                        full_output += child.before + child.after
+                        if index == 1:
+                            in_heredoc = False
+                    except pexpect.exceptions.TIMEOUT:
+                        child.expect(BASH_PROMPT_RE)
+                        full_output += child.before + child.after
+                        in_heredoc = False
+
+                # --- FIX: Check if we are *inside* a heredoc ---
+                elif in_heredoc:
+                    child.expect(HEREDOC_PROMPT) # Expect *another* heredoc prompt
+                    full_output += child.before + child.after
+
+                # --- FIX: Check for blocking command followed by a signal ---
+                elif ("sleep" in command) and (i + 1 < len(commands)) and ("_CMD" in commands[i+1]):
+                    pass # Do NOT expect.
+
+                # --- Default case: Not in heredoc, not a blocking cmd ---
+                else:
+                    child.expect(BASH_PROMPT_RE)
+                    full_output += child.before + child.after
+
+        # --- 3. Final Exit (Mirrors minishell) ---
+        if "SIGEOF_PROMPT" not in commands:
+            child.sendline("exit")
+            child.expect(pexpect.EOF)
+            full_output += child.before
 
     except (pexpect.exceptions.TIMEOUT, pexpect.exceptions.EOF) as e:
-        pytest.fail(f"Bash (reference) failed: {type(e).__name__}\nCommands:\n{commands}\nOutput:\n{full_output}")
+        # --- 4. Modified Exception Handling (Mirrors minishell) ---
+        if "SIGEOF_PROMPT" in commands and isinstance(e, pexpect.exceptions.EOF):
+            pass # Successful Ctrl-D test
+        else:
+            pytest.fail(f"Bash (reference) failed: {type(e).__name__}\nCommands:\n{commands}\nOutput:\n{full_output}")
 
     child.close()
     return (full_output, child.exitstatus)
 
+# Combine your test lists
+ALL_TEST_CASES = INTERACTIVE_TEST_CASES + SIGNAL_TEST_CASES
 
-# --- The Main Comparison Test ---
-@pytest.mark.parametrize("test_id, commands", INTERACTIVE_TEST_CASES)
+# Update the parametrize decorator
+@pytest.mark.parametrize("test_id, commands", ALL_TEST_CASES)
 def test_interactive_comparison(minishell_exec, tmp_test_dir, test_id, commands):
     m_raw_output, m_exit_code = run_minishell_interactive(
         minishell_exec, commands, cwd=tmp_test_dir
@@ -280,6 +489,24 @@ def test_interactive_comparison(minishell_exec, tmp_test_dir, test_id, commands)
     m_clean_output = _normalize_output(m_raw_output, commands)
     b_clean_output = _normalize_output(b_raw_output, commands)
 
+    # --- ADD THIS SPECIALIZED CLEANUP ---
+    # After _normalize_output, do signal-specific cleanup
+
+    if "signal_ctrl_c" in test_id:
+        # Bash outputs "^C" when interrupted at the prompt, minishell might not.
+        # We remove it from both to make the comparison fair.
+        # The important part is the $? check.
+        m_clean_output = m_clean_output.replace("^C", "").strip()
+        b_clean_output = b_clean_output.replace("^C", "").strip()
+
+    if "signal_ctrl_quit_sleep" in test_id:
+        # Bash outputs "Quit: 3", minishell might just quit.
+        # We remove this specific string to compare the subsequent $? (which should be 131).
+        m_clean_output = re.sub(r"Quit(:\s*3)?", "", m_clean_output).strip()
+        b_clean_output = re.sub(r"Quit(:\s*3)?", "", b_clean_output).strip()
+
+    # --- END OF SPECIALIZED CLEANUP ---
+
     assert m_clean_output == b_clean_output, (
         f"Test '{test_id}' failed due to different output.\n\n"
         f"--- MINISHELL CLEANED OUTPUT ---\n{m_clean_output}\n"
@@ -288,8 +515,18 @@ def test_interactive_comparison(minishell_exec, tmp_test_dir, test_id, commands)
         f"-------------------------------"
     )
 
-    assert m_exit_code == b_exit_code, (
-        f"Test '{test_id}' failed due to different final exit codes.\n"
-        f"Minishell exited with: {m_exit_code}\n"
-        f"Bash exited with: {b_exit_code}"
-    )
+    # Handle the Ctrl-D exit code check separately
+    if test_id == "signal_ctrl_d_empty_prompt":
+        # A clean exit via Ctrl-D should result in exit code 0 (or last $?)
+        # For simplicity, let's assume bash exits 0 and minishell should match.
+        assert m_exit_code == b_exit_code, (
+            f"Test '{test_id}' (Ctrl-D) failed final exit code.\n"
+            f"Minishell exited with: {m_exit_code}\n"
+            f"Bash exited with: {b_exit_code}"
+        )
+    else:
+        assert m_exit_code == b_exit_code, (
+            f"Test '{test_id}' failed due to different final exit codes.\n"
+            f"Minishell exited with: {m_exit_code}\n"
+            f"Bash exited with: {b_exit_code}"
+        )
