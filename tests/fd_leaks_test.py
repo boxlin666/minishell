@@ -24,7 +24,7 @@ TEST_COMMANDS = [
     # "> outfile",
     # "cat << EOF\nhello\nEOF",
     # 我们不再需要 'exit'，因为 communicate() 会自动关闭 stdin (EOF)
-    # "exit"
+     "exit"
 ]
 
 # --- Helper Functions ---
