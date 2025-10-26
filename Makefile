@@ -68,6 +68,9 @@ valgrind_parser_test:
 	@./tests/parser_test/run_parser_test.sh
 	rm -rf ./$(PARSE_TEST_NAME)
 
+fd_leaks_test:
+	./tests/fd_leaks_test.py
+
 re: fclean all
 
 .PHONY: all clean fclean re test

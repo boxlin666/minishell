@@ -20,7 +20,7 @@ TEST_COMMANDS = [
     # "cat < outfile | wc -l",
     # "ls | wc -w | wc -l",
     # "cat < non_existent_file",
-    # "cat < outfile.txt > outfile2.txt",
+    # "cat < outfile > outfile2",
     # "> outfile",
     # "cat << EOF\nhello\nEOF",
     # 我们不再需要 'exit'，因为 communicate() 会自动关闭 stdin (EOF)
@@ -33,12 +33,10 @@ def clean_logs():
     """Removes old log files before the test."""
     if os.path.exists(VALGRIND_LOG):
         os.remove(VALGRIND_LOG)
-    if os.path.exists("outfile.txt"):
-        os.remove("outfile.txt")
-    if os.path.exists("outfile2.txt"):
-        os.remove("outfile2.txt")
-    if os.path.exists("existing_file_to_truncate"):
-        os.remove("existing_file_to_truncate")
+    if os.path.exists("outfile"):
+        os.remove("outfile")
+    if os.path.exists("outfile2"):
+        os.remove("outfile2")
     try:
         with open("existing_file_to_truncate", "w") as f:
             f.write("delete me")
