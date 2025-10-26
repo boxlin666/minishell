@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 20:37:45 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 22:15:01 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,7 @@
  * @param shell_data  The main shell data struct (contains env_list, etc.).
  * @return int        The exit status of the last command executed.
  */
-int	executor(t_ast_node *ast_root, t_shell_data *shell_data);
+int	executor(t_ast_node *root, t_ast_node *node, t_shell_data *shell_data);
 
 /*
 ** ==========================================================================
@@ -59,7 +59,7 @@ int	executor(t_ast_node *ast_root, t_shell_data *shell_data);
  * env, and PID list.
  * @return int The exit status of the executed node.
  */
-int	execute_node(t_ast_node *node, t_exec_ctx *ctx);
+int	execute_node(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx);
 
 /*
 ** ==========================================================================
@@ -76,7 +76,7 @@ int	execute_node(t_ast_node *node, t_exec_ctx *ctx);
  * @param ctx  The execution context.
  * @return int The exit status of the command.
  */
-int	execute_simple_command(t_ast_node *node, t_exec_ctx *ctx);
+int	execute_simple_command(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx);
 
 /**
  * @brief Executes a pipeline (NODE_PIPE).
@@ -87,7 +87,7 @@ int	execute_simple_command(t_ast_node *node, t_exec_ctx *ctx);
  * @param ctx  The execution context.
  * @return int The exit status of the *rightmost* command in the pipeline.
  */
-int	execute_pipeline(t_ast_node *node, t_exec_ctx *ctx);
+int	execute_pipeline(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx);
 
 /**
  * @brief Executes a logical operation (NODE_AND or NODE_OR).
@@ -98,7 +98,7 @@ int	execute_pipeline(t_ast_node *node, t_exec_ctx *ctx);
  * @param ctx  The execution context.
  * @return int The exit status of the last command that was executed.
  */
-int	execute_logical_op(t_ast_node *node, t_exec_ctx *ctx);
+int	execute_logical_op(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx);
 
 /**
  * @brief Executes a subshell/group (NODE_GROUP). ⭐️ NEW FUNCTION ⭐️
@@ -110,7 +110,7 @@ int	execute_logical_op(t_ast_node *node, t_exec_ctx *ctx);
  * @param ctx  The execution context.
  * @return int The exit status of the subshell (last command in the group).
  */
-int	execute_group(t_ast_node *node, t_exec_ctx *ctx);
+int	execute_group(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx);
 
 /*
 ** ==========================================================================
@@ -128,7 +128,7 @@ int	execute_group(t_ast_node *node, t_exec_ctx *ctx);
  * @param shell_data The main shell data (for env array).
  * @param ctx        The context (for FDs).
  */
-void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_data, int original_fds[2]);
+void    child_routine(t_ast_node *root, t_simple_cmd *cmd, t_shell_data *shell_data, int original_fds[2]);
 
 /**
  * @brief Waits for all child processes in the PID list to terminate.

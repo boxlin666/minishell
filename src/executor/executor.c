@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 16:35:07 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/26 22:04:42 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -162,7 +162,7 @@ static void init_exec_context(t_exec_ctx *ctx, t_shell_data *shell_data,
  * 2. (我的) 修复了对 $? (exit_status) 的错误覆盖。
  * 3. (我的) 增加了最终的 FDs 清理。
  */
-int executor(t_ast_node *ast_root, t_shell_data *shell_data)
+int executor(t_ast_node *ast_root, t_ast_node *node, t_shell_data *shell_data)
 {
     t_list      *pid_list;
     t_exec_ctx  ctx;
@@ -187,7 +187,7 @@ int executor(t_ast_node *ast_root, t_shell_data *shell_data)
     init_exec_context(&ctx, shell_data, &pid_list);
 
     // 4. 递归执行 AST
-    setup_status = execute_node(ast_root, &ctx);
+    setup_status = execute_node(ast_root, node, &ctx);
 
     // 5. 检查 setup 是否出错 (例如 fork/pipe 失败)
     if (setup_status != 0)

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_logical_op.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 17:57:50 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 21:41:49 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/26 22:11:58 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,7 +27,7 @@
  * @param ctx  执行上下文
  * @return int 0 (Setup 成功) 或 1 (Setup 失败)
  */
-int execute_logical_op(t_ast_node *node, t_exec_ctx *ctx)
+int execute_logical_op(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 {
     int     exec_status;  // 存储 *执行* 退出码 (0, 1, 127)
     int     setup_status; // 存储 *Setup* 状态 (0, 1)
@@ -39,7 +39,7 @@ int execute_logical_op(t_ast_node *node, t_exec_ctx *ctx)
 
     // 1. 为左侧创建 *新的* (局部的) PID 列表
     ctx->pid_list = &left_pids;
-    setup_status = execute_node(node->data.binary_op.left, ctx);
+    setup_status = execute_node(root, node->data.binary_op.left, ctx);
 
     // 2. 如果 setup 失败 (fork/pipe 失败), status 是 1, 直接返回
     if (setup_status != 0)
@@ -62,7 +62,7 @@ int execute_logical_op(t_ast_node *node, t_exec_ctx *ctx)
     {
         // 6. 为右侧创建一个 *新的* (局部的) PID 列表
         ctx->pid_list = &right_pids;
-        setup_status = execute_node(node->data.binary_op.right, ctx);
+        setup_status = execute_node(root, node->data.binary_op.right, ctx);
 
         if (setup_status != 0) // Setup 失败
         {

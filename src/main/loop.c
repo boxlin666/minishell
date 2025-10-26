@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   loop.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 20:26:52 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 21:59:50 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,7 +95,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	else
 		return 2;
 	// print_ast(ast_root);
-	status = executor(ast_root, shell_data);
+	status = executor(ast_root, ast_root, shell_data);
 	free_ast(ast_root);
 	return (status);
 }
