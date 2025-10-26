@@ -6,11 +6,12 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 17:59:19 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 22:13:11 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 22:43:19 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "executor.h"
+#include "env.h"
 
 /**
  * @brief (修复版) 执行一个 NODE_GROUP (Subshell)
@@ -94,7 +95,8 @@ int execute_group(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
             //     $? 必须从 ctx 中读取
             subshell_final_status = ctx->shell_data->exit_status;
         }
-
+        free_ast(root);
+        free_env_list(ctx->shell_data->env_list);
         // 9. 【关键修复 C】
         //    清理 "爸爸" (Subshell) *自己* 创建的资源
 
