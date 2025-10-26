@@ -13,7 +13,7 @@ outfile
 no*
 __pycache__
 file.txt
-# valgrind_report.txt
+valgrind_report.txt
 existing_file_to_truncate
 
 # minishell files

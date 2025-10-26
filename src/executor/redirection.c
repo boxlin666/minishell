@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   redirection.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 21:20:09 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 23:06:20 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 16:14:10 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,64 +55,61 @@ static int  open_file_for_redir(t_redir *redir)
 }
 
 /**
- * @brief (修正版) 备份 STDIN/STDOUT 并设置重定向
+ * @brief (修复版) 设置重定向
  *
- * 1. 【修复】在函数内部初始化 original_fds, 使其更健壮。
- * 2. 【修复】分步 dup(0) 和 dup(1), 并在失败时正确清理。
- * 3. 遍历重定向列表, 打开文件, 并更新 ctx->in_fd 和 ctx->out_fd
+ * 严格遵守 t_list *open_fds 方案。
+ * 1. 遍历重定向列表。
+ * 2. 打开文件。
+ * 3. 将新 FD 添加到 ctx->open_fds 列表中以供追踪。
+ * 4. 更新 ctx->in_fd 或 ctx->out_fd, *覆盖* 之前的值。
  *
  * @param node 包含 redirs 列表的 t_ast_node。
  * @param ctx  包含 *当前* in_fd/out_fd 状态的执行上下文。
- * @param original_fds (输出参数) int[2] 数组, 用于备份 STDIN/STDOUT。
  * @return 0 (成功) 或 1 (失败)。
  */
-int setup_node_io(t_ast_node *node, t_exec_ctx *ctx, int original_fds[2])
+int setup_node_io(t_ast_node *node, t_exec_ctx *ctx)
 {
     t_list  *redir_node;
     t_redir *redir;
     int     new_fd;
 
-    // --- 修复 1: 内部初始化 ---
-    // (这可以防止你上次在 execute_group 中忘记初始化的 bug)
-    original_fds[0] = -1;
-    original_fds[1] = -1;
-
-    // --- 修复 2: 分步 dup 并正确清理 ---
-    original_fds[0] = dup(STDIN_FILENO);
-    if (original_fds[0] == -1)
-        return (perror("dup"), 1); // 失败, 无需清理
-
-    original_fds[1] = dup(STDOUT_FILENO);
-    if (original_fds[1] == -1)
-    {
-        perror("dup");
-        close(original_fds[0]); // 清理已成功的 dup(0)
-        return (1);
-    }
-    // --- 修复结束 ---
-
-    // 2. 遍历重定向 (这部分逻辑是正确的)
+    // 1. 遍历重定向
     redir_node = node->redirs;
     while (redir_node != NULL)
     {
         redir = (t_redir *)redir_node->content;
+
+        // 2. 打开文件 (或获取 heredoc FD)
         new_fd = open_file_for_redir(redir);
         if (new_fd == -1)
         {
-           return (1); // 失败, open_file_for_redir 已经打印了错误
+           // 失败, open_file_for_redir 已经打印了错误
+           // executor 主循环会清理 *之前* 打开的 FD
+           return (1);
         }
+
+        // 3. 【关键修复 A】
+        //    将这个新 FD 添加到 *待关闭列表*
+        //    这样子进程会 close() 它, 父进程也会在 wait() 后 close() 它
+        add_fd_to_close_list(ctx, new_fd);
+
+        // 4. 【关键修复 B】
+        //    更新上下文的 "活动" FD
         if (redir->type == REDIR_INPUT || redir->type == REDIR_HEREDOC)
         {
-            if (ctx->in_fd != STDIN_FILENO)
-                close(ctx->in_fd);
+            // *不要* 关闭旧的 ctx->in_fd！
+            // 无论是 STDIN 还是管道的读端 (fd 3),
+            // 都不应该在这里被关闭。
+            // 如果是 < file1 < file2, file1 的 fd 已经在 open_fds 列表里了,
+            // 它会被 close_all_fds() 统一清理。
             ctx->in_fd = new_fd;
         }
         else // REDIR_OUTPUT 或 REDIR_APPEND
         {
-            if (ctx->out_fd != STDOUT_FILENO)
-                close(ctx->out_fd);
+            // *不要* 关闭旧的 ctx->out_fd！
             ctx->out_fd = new_fd;
         }
+
         redir_node = redir_node->next;
     }
     return (0); // 成功

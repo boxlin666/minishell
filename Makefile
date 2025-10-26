@@ -46,7 +46,6 @@ clean:
 	$(MAKE) -C $(LIBFT_DIR) clean
 	@rm -rf ./tests/lexer_test/valgrind*
 	@rm -rf ./tests/parser_test/valgrind*
-	@rm valgrind_report.txt
 
 fclean: clean
 	rm -f $(NAME) $(UNIT_TEST_NAME) $(LEX_TEST_NAME) $(PARSE_TEST_NAME)
