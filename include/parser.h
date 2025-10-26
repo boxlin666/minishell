@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 15:47:21 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 15:57:15 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,17 +65,22 @@ typedef struct s_simple_cmd
  */
 typedef struct s_exec_ctx
 {
-	int		in_fd;		  // 当前命令应从哪里读取 (默认为 STDIN_FILENO)
-	int		out_fd;		  // 当前命令应写到哪里 (默认为 STDOUT_FILENO)
+    int     in_fd;        // 当前命令应从哪里读取 (默认为 STDIN_FILENO)
+    int     out_fd;       // 当前命令应写到哪里 (默认为 STDOUT_FILENO)
 
-	t_env	*env_list;	  // 环境变量
-	int		*last_status; // 指向 $? 的指针，以便修改它
-	t_list	**pid_list;	  // 指向一个 pid 列表的指针，用于收集管道中的所有 pid
-	bool	is_pipe;	  // (或其他标志) 标记当前是否在管道中
+    t_env   *env_list;    // 环境变量
+    int     *last_status; // 指向 $? 的指针，以便修改它
+    t_list  **pid_list;   // 指向一个 pid 列表的指针，用于收集管道中的所有 pid
+    bool    is_pipe;      // (或其他标志) 标记当前是否在管道中
 
-	int fd_to_close;  // 需要在执行后关闭的文件描述符
-	t_shell_data    *shell_data;
-}	t_exec_ctx;
+    // 【关键修改】
+    // 移除 'int fd_to_close;'
+    // 替换为一个列表，用于追踪 *所有* 打开的 FD (pipe FDs, file FDs)
+    // 列表的 content 应该是 (int *)
+    t_list  *open_fds;
+
+    t_shell_data    *shell_data;
+}   t_exec_ctx;
 
 typedef enum e_node_type
 {

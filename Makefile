@@ -44,11 +44,12 @@ $(OBJS_PATH)/%.o:%.c
 clean:
 	rm -rf $(OBJS_PATH)
 	$(MAKE) -C $(LIBFT_DIR) clean
+	@rm -rf ./tests/lexer_test/valgrind*
+	@rm -rf ./tests/parser_test/valgrind*
 
 fclean: clean
 	rm -f $(NAME) $(UNIT_TEST_NAME) $(LEX_TEST_NAME) $(PARSE_TEST_NAME)
 	$(MAKE) -C $(LIBFT_DIR) fclean
-	@rm -rf ./tests/lexer_test/valgrind*
 
 unit_test: $(LIBFT_A)
 	$(CC) $(CFLAGS) -o $(UNIT_TEST_NAME) $(UNIT_TEST_SRC) $(SRCS) $(LIBS)

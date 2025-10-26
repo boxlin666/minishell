@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 21:30:41 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 16:20:03 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -165,11 +165,10 @@ int	prepare_heredocs_ast(t_ast_node *node, t_shell_data *shell_data);
  *
  * @param node          The node whose redirections to apply.
  * @param ctx           The context to be modified (in_fd, out_fd).
- * @param original_fds  An array (e.g., int[2]) to store the original
  * ctx->in_fd and ctx->out_fd before modification.
  * @return int          0 on success, -1 on file opening error (e.g., "no such file").
  */
-int	setup_node_io(t_ast_node *node, t_exec_ctx *ctx, int original_fds[2]);
+int setup_node_io(t_ast_node *node, t_exec_ctx *ctx);
 
 /**
  * @brief Restores the original I/O FDs after a command has run.
@@ -199,4 +198,6 @@ int apply_io_to_process(t_exec_ctx *ctx);
  */
 char	*find_cmd_path(char *cmd, t_env *env_list);
 int	is_parent_builtin(t_simple_cmd *cmd_node);
+void    add_fd_to_close_list(t_exec_ctx *ctx, int fd);
+void    close_all_fds(t_exec_ctx *ctx);
 #endif
