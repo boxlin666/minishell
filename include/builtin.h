@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 15:29:06 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 22:38:48 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 20:29:24 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,10 +42,10 @@ int	builtin_unset(char **argv, t_shell_data *shell_data);
 int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data);
 
 /* exit - exit minishell */
-int	builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data);
+int	builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int original_fds[2]);
 
 int is_builtin(const char *cmd);
 
-int exec_builtin(t_ast_node *node, char **argv, t_shell_data *shell_data);
+int exec_builtin(t_ast_node *node, char **argv, t_shell_data *shell_data, int original_fds[2]);
 
 #endif
