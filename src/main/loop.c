@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   loop.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 14:53:15 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/26 17:49:50 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,6 +84,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	}
 		//print_token_list(head4);
 	ast_root = build_ast(head4);
+	ft_lstclear(&head4, delete_token);
 	if (ast_root)
     {
         if (prepare_heredocs_ast(ast_root, shell_data) != 0)
@@ -91,18 +92,14 @@ int execute_command(char *line, t_shell_data *shell_data)
             // 如果 heredoc 被 Ctrl+C 中断，需要处理错误
             // 这里可以根据项目要求返回特定状态码或进行清理
             free_ast(ast_root);
-            ft_lstclear(&head4, delete_token);
             return (130); // 130 is the typical exit code for Ctrl+C
         }
     }
 	else
 	{
-		ft_lstclear(&head4, delete_token);
 		return 2;
 	}
 	// print_ast(ast_root);
-	if(head4)
-		ft_lstclear(&head4, delete_token);
 	status = executor(ast_root, shell_data);
 	free_ast(ast_root);
 	return (status);

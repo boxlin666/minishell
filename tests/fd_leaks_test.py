@@ -13,18 +13,18 @@ PROCESS_TIMEOUT = 10.0
 
 # --- Test Cases ---
 TEST_COMMANDS = [
-    # "ls -l",
-    # "echo 'hello' > outfile",
-    # "cat < outfile.txt",
-    # "echo ' world' >> outfile",
-    # "cat < outfile | wc -l",
-    # "ls | wc -w | wc -l",
-    # "cat < non_existent_file",
-    # "cat < outfile.txt > outfile2.txt",
-    # "> outfile",
-    # "cat << EOF\nhello\nEOF",
+     "ls -l",
+     #"echo 'hello' > outfile",
+     #"cat < outfile.txt",
+     #"echo ' world' >> outfile",
+     #"cat < outfile | wc -l",
+     #"ls | wc -w | wc -l",
+     #"cat < non_existent_file",
+     #"cat < outfile.txt > outfile2.txt",
+     #"> outfile",
+     #"cat << EOF\nhello\nEOF",
     # 我们不再需要 'exit'，因为 communicate() 会自动关闭 stdin (EOF)
-    # "exit"
+     "exit"
 ]
 
 # --- Helper Functions ---
