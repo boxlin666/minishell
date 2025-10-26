@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/24 15:20:01 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 17:47:50 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ void restore_terminal_for_child(void)
  * @param redir         Heredoc 重定向结构
  * @param shell_data    用于变量展开
  */
-void    run_heredoc_loop(int pipe_write_fd, t_redir *redir, t_shell_data *shell_data)
+void    run_heredoc_loop(t_ast_node *node, int pipe_write_fd, t_redir *redir, t_shell_data *shell_data)
 {
     char    *line;
     char    *content_to_write;
@@ -80,6 +80,8 @@ void    run_heredoc_loop(int pipe_write_fd, t_redir *redir, t_shell_data *shell_
     }
     // 子进程完成任务, 关闭管道并退出
     close(pipe_write_fd);
+    free_ast(node);
+    free_env_list(shell_data->env_list);
     exit(0);
 }
 
@@ -90,7 +92,7 @@ void    run_heredoc_loop(int pipe_write_fd, t_redir *redir, t_shell_data *shell_
  * @param shell_data The main shell data structure.
  * @return 0 on success, -1 on failure (Ctrl+C or system error).
  */
-static int  handle_single_heredoc(t_redir *redir, t_shell_data *shell_data)
+static int  handle_single_heredoc(t_ast_node *node, t_redir *redir, t_shell_data *shell_data)
 {
     int     pipe_fds[2];
     pid_t   pid;
@@ -113,7 +115,7 @@ static int  handle_single_heredoc(t_redir *redir, t_shell_data *shell_data)
         restore_terminal_for_child(); // 恢复终端
         setup_signal_heredoc();       // 子进程: 设置 SIGINT (exit)
         close(pipe_fds[0]);           // 子进程不需要读
-        run_heredoc_loop(pipe_fds[1], redir, shell_data);
+        run_heredoc_loop(node, pipe_fds[1], redir, shell_data);
         exit(0); // 正常退出 (run_heredoc_loop 内部已 exit, 此处为保险)
     }
 
@@ -169,7 +171,7 @@ static int  process_node_heredocs(t_ast_node *node, t_shell_data *shell_data)
             // 假设 t_redir.heredoc_fd 默认初始化为 -1
             if (redir->heredoc_fd == -1)
             {
-                if (handle_single_heredoc(redir, shell_data) != 0)
+                if (handle_single_heredoc(node, redir, shell_data) != 0)
                     return (1); // 用户按了 Ctrl+C 或发生错误
             }
         }
