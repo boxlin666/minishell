@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_simple_command.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 19:21:28 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/25 23:07:00 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,8 +59,7 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
         }
 
         // 3b. 执行 builtin
-        builtin_status = exec_builtin(cmd->argv, ctx->shell_data);
-
+        builtin_status = exec_builtin(node, cmd->argv, ctx->shell_data);
         // ⭐️ [BUG 2 修复]
         // 3c. 更新 $?
         ctx->shell_data->exit_status = builtin_status;
@@ -104,7 +103,7 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
         }
         // 9. ⭐️ [BUG 4 修复]
         //    执行 (假设 child_routine 需要 shell_data)
-        child_routine(cmd, ctx->shell_data);
+        child_routine(node, cmd, ctx->shell_data);
 
         // (child_routine 内部会 exit, 理论上不应到达这里)
         exit(1); // 备用 exit, 以防 child_routine 逻辑错误
@@ -116,7 +115,7 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
         // 10. (正确) 父进程恢复/清理 FDs
         //     (restore_node_io 会关闭 ctx->in_fd/out_fd 和 original_fds)
         restore_node_io(ctx, original_fds);
-
+        
         // 11. (正确) 将子进程 pid 加入列表
         ft_lstadd_back(ctx->pid_list, ft_lstnew((void *)(long)pid));
         return (0); // Setup 成功

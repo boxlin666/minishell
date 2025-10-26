@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   echo.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:15:15 by helin             #+#    #+#             */
-/*   Updated: 2025/09/27 20:04:51 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/25 22:11:50 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,7 +49,7 @@ static bool	is_n_flag(const char *str)
  * to standard output, separated by spaces, followed by a newline.
  * It supports the -n option to suppress the trailing newline.
  */
-int	builtin_echo(char **argv, t_shell_data *shell_data)
+int	builtin_echo(t_ast_node *node, char **argv, t_shell_data *shell_data)
 {
 	int		i;
 	bool	has_n_flag;
@@ -71,5 +71,7 @@ int	builtin_echo(char **argv, t_shell_data *shell_data)
 	}
 	if (has_n_flag == false)
 		write(STDOUT_FILENO, "\n", 1);
+	free_ast(node);
+	free_env_list(shell_data->env_list);
 	return (0);
 }

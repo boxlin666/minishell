@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   child_routine.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 18:12:34 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/25 23:35:14 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,7 +91,7 @@ static int	validate_path(const char *path, const char *cmd_name)
     return (0);
 }
 
-static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
+static void	prepare_and_execute(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_data)
 {
 	char	*path;
 	char	**envp;
@@ -114,6 +114,8 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
 	if (!path  || ft_strcmp(cmd->argv[0], ".") == 0 || ft_strcmp(cmd->argv[0], "..") == 0)
 	{
 		ft_fprintf(2, "minishell: %s: command not found\n", cmd->argv[0]);
+		free_ast(node);
+		free_env_list(shell_data->env_list);
 		// free_all_child_resources(...)
 		exit(CMD_NOT_FOUND);
 	}
@@ -122,6 +124,8 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
 	if (exit_code != 0)
 	{
 		free(path);
+		free_ast(node);
+		free_env_list(shell_data->env_list);
 		// free_all_child_resources(...)
 		exit(exit_code);
 	}
@@ -130,11 +134,15 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
 	if (!envp)
 	{
 		free(path);
+		free_ast(node);
+		free_env_list(shell_data->env_list);
 		perror("minishell: envp allocation");
 		exit(EXIT_FAILURE);
 	}
 	execve(path, cmd->argv, envp);
 	// If execve returns, it's an error.
+	free_ast(node);
+	free_env_list(shell_data->env_list);
 	handle_exec_error(path, cmd->argv, envp);
 }
 
@@ -151,7 +159,7 @@ static void	prepare_and_execute(t_simple_cmd *cmd, t_shell_data *shell_data)
  * @param cmd 要执行的命令
  * @param shell_data Shell 数据 (用于 env_list 和 $?)
  */
-void    child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
+void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_data)
 {
     int status;
 
@@ -177,13 +185,13 @@ void    child_routine(t_simple_cmd *cmd, t_shell_data *shell_data)
     if (is_builtin(cmd->argv[0]))
     {
         // 在子进程中执行 builtin (例如 `pwd | wc`)
-        status = exec_builtin(cmd->argv, shell_data);
+        status = exec_builtin(node, cmd->argv, shell_data);
         exit(status); // 执行完毕, 子进程必须退出
     }
     else
     {
         // 否则, 准备并执行外部命令
-        prepare_and_execute(cmd, shell_data);
+        prepare_and_execute(node, cmd, shell_data);
 
         // ---【严重 Bug 修复】---
         // 如果 prepare_and_execute 返回了, 只能意味着 execve 失败了。
