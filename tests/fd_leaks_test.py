@@ -13,8 +13,8 @@ PROCESS_TIMEOUT = 10.0
 
 # --- Test Cases ---
 TEST_COMMANDS = [
-    "ls -l",
-    # "echo 'hello' > outfile.txt",
+    # "ls -l",
+    "echo 'hello' > outfile.txt",
     # "cat < outfile.txt",
     # "echo ' world' >> outfile.txt",
     # "cat < outfile.txt | grep hello",
@@ -131,7 +131,6 @@ def run_tests():
 
     return True
 
-
 def analyze_report():
     """Parses the Valgrind log file for FD and memory leaks."""
 
@@ -139,9 +138,7 @@ def analyze_report():
 
     if not os.path.exists(VALGRIND_LOG):
         print("❌ Error: Valgrind log file was not created.")
-        print("   Check the 'Process STDERR' output above for clues.")
-        print("   Common causes: minishell segfaulted instantly, or permission issues.")
-        return False # 这是一个严重错误
+        return False
 
     log_content = ""
     try:
@@ -153,29 +150,17 @@ def analyze_report():
 
     if not log_content:
         print("🟡 Warning: Log file is empty. Minishell or Valgrind may have crashed.")
-        # 如果 stderr 为空，这本身可能就是一个问题，但不一定是泄漏
-        return False # 视为分析失败
+        return False
 
-    # 检查 Valgrind 是否报告了内存错误 (如段错误)
+    # 检查段错误等
     if "Invalid read" in log_content or "Invalid write" in log_content or "segmentation fault" in log_content:
         print("🔴 Fatal Error Detected (e.g., Segfault)! Check log for details.")
         # 即使有段错误，我们仍然继续检查泄露
 
-    fd_summary_found = False
+    # --- 内存泄露检查 ---
     memory_leak_found = False
-    fd_leak_found = False
-
-    # 检查内存泄露
-    # 我们要查找 *minishell* 进程 (而不是 ls) 的报告
-    # Valgrind 会为每个子进程生成报告，我们需要找到我们关心的那一个
-    # 一个简单的技巧：真正的泄漏报告通常包含 "definitely lost"
-
-    # 改进：查找所有进程的 "LEAK SUMMARY"
     leak_summaries = log_content.split("LEAK SUMMARY:")
-
-    # 第一个 "LEAK SUMMARY:" 之前的内容不包含泄漏信息
     if len(leak_summaries) > 1:
-        # 检查 minishell (通常是第一个) 和所有子进程
         for summary in leak_summaries[1:]:
             if "definitely lost" in summary and "0 bytes in 0 blocks" not in summary:
                 memory_leak_found = True
@@ -184,49 +169,54 @@ def analyze_report():
             if "possibly lost" in summary and "0 bytes in 0 blocks" not in summary:
                 memory_leak_found = True
     else:
-        print("🟡 Warning: Could not find 'LEAK SUMMARY'.")
+        # 如果连摘要都找不到，说明 valgrind 没正常运行
+        print("🟡 Warning: Could not find 'LEAK SUMMARY'. This is highly unusual.")
+        memory_leak_found = True # 视为一种失败
 
-    if memory_leak_found:
-        print("🔴 Memory Leak Detected! Check 'LEAK SUMMARY' in the log.")
-    else:
+    if not memory_leak_found:
         print("🟢 Memory Check OK: No leaks found in any process.")
+    else:
+        print("🔴 Memory Leak Detected or summary missing!")
 
+    # --- FD 泄露检查 (已修复) ---
+    fd_summaries_found = 0
+    fd_leak_found = False
 
-    # 检查 FD 泄露
-    # 我们只关心 minishell (父进程) 退出的情况
-    # 子进程 (如 ls) 的 FD 报告是它自己的事 (或者反映了我们的继承 bug)
-    # 我们需要找到 minishell 进程的 FD 报告
-
-    # 简单的检查：检查任何进程的 FD 泄漏
     for line in log_content.splitlines():
         if "FILE DESCRIPTORS:" in line:
-            fd_summary_found = True
-            # print(f"   Found FD summary: {line.strip()}") # 有点吵
+            fd_summaries_found += 1
+            print(f"   Analyzing FD summary: {line.strip()}") # 打印出它正在分析的行
             try:
                 parts = line.split()
-                open_fds = int(parts[-4])
 
-                # Valgrind --trace-children=yes 会报告子进程。
-                # 即使 ls 只有 3 个 FD，minishell 退出时也应该只有 3 个。
+                # 关键修复 #1: 正确的索引是 [3]
+                # '==64335==', 'FILE', 'DESCRIPTORS:', '3', 'open', ...
+                open_fds = int(parts[3])
+
                 if open_fds > 3:
                     fd_leak_found = True
-                    print(f"🔴 FD Leak Detected! Found a process with {open_fds} open FDs. Should be 3.")
-            except (ValueError, IndexError):
-                print(f"   Warning: Could not parse FD summary line: {line}")
+                    print(f"🔴 FD Leak Detected! Found {open_fds} open FDs. Should be 3.")
 
-    if not fd_summary_found:
+            except (ValueError, IndexError) as e:
+                # 关键修复 #2: 如果解析失败，这本身就是一种错误！
+                print(f"   ❌ Error: Could not parse FD summary line. (Exception: {e})")
+                fd_leak_found = True # 必须将 fd_leak_found 设为 True
+
+    if fd_summaries_found == 0:
         print("🟡 Warning: Could not find 'FILE DESCRIPTORS' summary line.")
+        fd_leak_found = True # 找不到摘要也是一种失败
     elif not fd_leak_found:
-         print(f"🟢 FD Check OK: All processes exited with 3 FDs (stdin, stdout, stderr).")
-
+        print(f"🟢 FD Check OK. Parsed {fd_summaries_found} summaries, all OK (3 FDs or less).")
 
     # --- Final Verdict ---
+    # 修复 C 代码后，你唯一的问题就是这个脚本
     if not memory_leak_found and not fd_leak_found:
         print("\n🎉 Success! No memory or file descriptor leaks detected.")
         return True
     else:
-        print(f"\n❌ Failure: Leaks detected. Review '{VALGRIND_LOG}' for full details.")
+        print(f"\n❌ Failure: Leaks or analysis errors detected. Review '{VALGRIND_LOG}'.")
         return False
+
 
 # --- Main execution ---
 if __name__ == "__main__":
