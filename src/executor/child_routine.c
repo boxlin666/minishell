@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 23:35:14 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 17:23:39 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -98,7 +98,9 @@ static void	prepare_and_execute(t_ast_node *node, t_simple_cmd *cmd, t_shell_dat
 	int		exit_code;
 
 	if (cmd->argv == NULL || cmd->argv[0] == NULL)
+	{
 		exit(EXIT_SUCCESS);
+	}
 	// Step 1: Resolve the path.
 	// If command contains a '/',
 	//	treat it as a direct path (relative or absolute).
@@ -167,6 +169,8 @@ void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_d
     // 这个检查非常好, 完全正确。
     if (!cmd->argv || !cmd->argv[0])
     {
+		free_ast(node);
+		free_env_list(shell_data->env_list);
         // I/O 重定向已经成功 (文件已创建/截断)
         // 按照 bash 行为, 成功退出
         exit(0);

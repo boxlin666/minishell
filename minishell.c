@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 17:27:05 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/26 17:53:55 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,7 @@ int main(int argc, char **argv, char **envp)
         line = join_argv(argc, argv);
         shell_data.exit_status = execute_command(line, &shell_data);
         free(line);
+        free_env_list(shell_data.env_list);
         return (shell_data.exit_status);
     }
     shell_data.is_interactive = isatty(STDIN_FILENO);
