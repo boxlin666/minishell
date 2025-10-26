@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 17:23:39 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 20:36:52 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -161,7 +161,7 @@ static void	prepare_and_execute(t_ast_node *node, t_simple_cmd *cmd, t_shell_dat
  * @param cmd 要执行的命令
  * @param shell_data Shell 数据 (用于 env_list 和 $?)
  */
-void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_data)
+void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_data, int original_fds[2])
 {
     int status;
 
@@ -189,7 +189,7 @@ void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_d
     if (is_builtin(cmd->argv[0]))
     {
         // 在子进程中执行 builtin (例如 `pwd | wc`)
-        status = exec_builtin(node, cmd->argv, shell_data);
+        status = exec_builtin(node, cmd->argv, shell_data, original_fds);
         exit(status); // 执行完毕, 子进程必须退出
     }
     else

@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 22:38:05 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 20:34:31 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ int is_valid_exit_arg(const char *arg, long *value);
 ** - `exit [numeric] [anything]`: Prints "too many arguments", does not exit,
 ** and returns 1.
 */
-int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data)
+int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int original_fds[2])
 {
     long exit_code;
     // In an interactive shell, "exit" is typically printed to the terminal
@@ -55,6 +55,10 @@ int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data)
     // The shell should exit with the status code of the last executed command.
     if (argv[1] == NULL)
     {
+        dup2(original_fds[0], STDIN_FILENO);
+        dup2(original_fds[1], STDOUT_FILENO);
+        close(original_fds[0]);
+        close(original_fds[1]);
         free_ast(node);
 	    free_env_list(shell_data->env_list);
         exit(shell_data->exit_status);
@@ -63,6 +67,10 @@ int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data)
     // We must first validate if the first argument is a number.
     if (!is_valid_exit_arg(argv[1], &exit_code))
     {
+        dup2(original_fds[0], STDIN_FILENO);
+        dup2(original_fds[1], STDOUT_FILENO);
+        close(original_fds[0]);
+        close(original_fds[1]);
         // If it's not a numeric argument, print an error to stderr
         // and exit with status 255, which is bash's standard behavior.
         ft_putstr_fd("minishell: exit: ", STDERR_FILENO);
@@ -90,6 +98,10 @@ int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data)
     shell_data->exit_status = (unsigned char)exit_code;
     free_ast(node);
 	free_env_list(shell_data->env_list);
+    dup2(original_fds[0], STDIN_FILENO);
+    dup2(original_fds[1], STDOUT_FILENO);
+    close(original_fds[0]);
+    close(original_fds[1]);
     exit(shell_data->exit_status);
 
     // This part of the code is unreachable because exit() terminates the program.

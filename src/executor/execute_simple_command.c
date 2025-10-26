@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_simple_command.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 16:25:55 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/26 20:35:28 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,7 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
     t_simple_cmd    *cmd;
     pid_t           pid;
     int             builtin_status;
+    int             original_fds[2];
 
     cmd = node->data.cmd_node;
 
@@ -53,7 +54,6 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
         // 3. 是, 并且不在管道中 -> 在父进程中执行 (不 fork)
         //    我们需要 *手动* 备份和恢复父进程的 STDIN/STDOUT
 
-        int original_fds[2];
         original_fds[0] = dup(STDIN_FILENO);
         original_fds[1] = dup(STDOUT_FILENO);
 
@@ -69,7 +69,7 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
         }
 
         // 3b. 执行 builtin
-        builtin_status = exec_builtin(node, cmd->argv, ctx->shell_data);
+        builtin_status = exec_builtin(node, cmd->argv, ctx->shell_data, original_fds);
         ctx->shell_data->exit_status = builtin_status;
 
         // 3c. 恢复父进程的 STDIN/STDOUT
@@ -112,7 +112,7 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
 
         // 7. 执行命令 (外部或子进程 builtin)
         //    child_routine 内部不应该再有任何 FD 管理
-        child_routine(node, cmd, ctx->shell_data);
+        child_routine(node, cmd, ctx->shell_data, original_fds);
 
         // (child_routine 内部会 exit, 理论上不应到达这里)
         exit(127); // 备用 exit

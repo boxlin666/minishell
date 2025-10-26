@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 19:04:00 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/26 20:26:52 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,25 +81,20 @@ int execute_command(char *line, t_shell_data *shell_data)
 		return (ft_lstclear(&content_list, delete_token), 0);
 	}
 	ast_root = build_ast(content_list);
+	ft_lstclear(&content_list, delete_token);
 	if (ast_root)
-    {
-        if (prepare_heredocs_ast(ast_root, shell_data) != 0)
-        {
-            // 如果 heredoc 被 Ctrl+C 中断，需要处理错误
-            // 这里可以根据项目要求返回特定状态码或进行清理
-            free_ast(ast_root);
-            ft_lstclear(&content_list, delete_token);
-            return (130); // 130 is the typical exit code for Ctrl+C
-        }
-    }
+    	{
+		if (prepare_heredocs_ast(ast_root, shell_data) != 0)
+		{
+		    // 如果 heredoc 被 Ctrl+C 中断，需要处理错误
+		    // 这里可以根据项目要求返回特定状态码或进行清理
+		    free_ast(ast_root);
+		    return (130); // 130 is the typical exit code for Ctrl+C
+		}
+    	}
 	else
-	{
-		ft_lstclear(&content_list, delete_token);
 		return 2;
-	}
 	// print_ast(ast_root);
-	if(content_list)
-		ft_lstclear(&content_list, delete_token);
 	status = executor(ast_root, shell_data);
 	free_ast(ast_root);
 	return (status);
