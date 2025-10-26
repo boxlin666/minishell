@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_group.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 17:59:19 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 16:11:54 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/26 22:13:11 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,7 @@
  * @param ctx  执行上下文
  * @return int 0 (fork 成功), 1 (setup 失败)
  */
-int execute_group(t_ast_node *node, t_exec_ctx *ctx)
+int execute_group(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 {
     pid_t   pid;
 
@@ -74,7 +74,7 @@ int execute_group(t_ast_node *node, t_exec_ctx *ctx)
 
         // 7. 递归执行括号 *内部* 的 AST
         //    (这会 *重新* 填充 ctx->open_fds 和 subshell_pid_list)
-        setup_status = execute_node(node->data.group_node, ctx);
+        setup_status = execute_node(root, node->data.group_node, ctx);
 
         // 8. 获取 ( ... ) 内部的最终退出码
         if (setup_status != 0)

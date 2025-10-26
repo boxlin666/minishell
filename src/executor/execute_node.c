@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_node.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 20:09:36 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/26 22:14:01 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,7 @@
  * @param ctx  执行上下文, 携带 I/O、env、pid_list 指针等
  * @return int 0 (Setup 成功) 或 1 (Setup 失败)
  */
-int execute_node(t_ast_node *node, t_exec_ctx *ctx)
+int execute_node(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 {
     int     setup_status; // 明确命名: 这只是 setup 状态
     t_list  **original_pid_list_ptr; // 保存原始 pid_list 指针
@@ -47,13 +47,13 @@ int execute_node(t_ast_node *node, t_exec_ctx *ctx)
     original_pid_list_ptr = ctx->pid_list;
 
     if (node->type == NODE_CMD)
-        setup_status = execute_simple_command(node, ctx);
+        setup_status = execute_simple_command(root, node, ctx);
     else if (node->type == NODE_PIPE)
-        setup_status = execute_pipeline(node, ctx);
+        setup_status = execute_pipeline(root, node, ctx);
     else if (node->type == NODE_AND || node->type == NODE_OR)
-        setup_status = execute_logical_op(node, ctx);
+        setup_status = execute_logical_op(root, node, ctx);
     else if (node->type == NODE_GROUP)
-        setup_status = execute_group(node, ctx);
+        setup_status = execute_group(root, node, ctx);
     // ... 其他节点类型 ...
 
     // 恢复原始 pid_list 指针, 供兄弟节点或父节点使用

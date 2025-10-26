@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 20:35:28 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/26 22:09:19 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@
  * @param ctx  执行上下文
  * @return int 0 (fork 成功或 builtin 成功), 1 (setup 失败)
  */
-int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
+int execute_simple_command(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 {
     t_simple_cmd    *cmd;
     pid_t           pid;
@@ -69,7 +69,7 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
         }
 
         // 3b. 执行 builtin
-        builtin_status = exec_builtin(node, cmd->argv, ctx->shell_data, original_fds);
+        builtin_status = exec_builtin(root, cmd->argv, ctx->shell_data, original_fds);
         ctx->shell_data->exit_status = builtin_status;
 
         // 3c. 恢复父进程的 STDIN/STDOUT
@@ -112,7 +112,7 @@ int execute_simple_command(t_ast_node *node, t_exec_ctx *ctx)
 
         // 7. 执行命令 (外部或子进程 builtin)
         //    child_routine 内部不应该再有任何 FD 管理
-        child_routine(node, cmd, ctx->shell_data, original_fds);
+        child_routine(root, cmd, ctx->shell_data, original_fds);
 
         // (child_routine 内部会 exit, 理论上不应到达这里)
         exit(127); // 备用 exit

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_pipeline.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 12:35:34 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 16:41:52 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/26 22:11:06 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,7 @@ void    add_fd_to_close_list(t_exec_ctx *ctx, int fd)
  * 3. 我们在递归调用 `execute_node` *之前*，手动修改 `ctx->in_fd` 和 `ctx->out_fd`。
  * 4. 我们在递归调用 *之后*，手动将它们恢复。
  */
-int execute_pipeline(t_ast_node *node, t_exec_ctx *ctx)
+int execute_pipeline(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 {
     int         pipe_fds[2];
     int         right_side_status;
@@ -80,7 +80,7 @@ int execute_pipeline(t_ast_node *node, t_exec_ctx *ctx)
     ctx->out_fd = pipe_fds[1]; // 左侧输出到管道
     ctx->is_pipe = true;       // 现在我们在管道中了
 
-    execute_node(node->data.binary_op.left, ctx);
+    execute_node(root, node->data.binary_op.left, ctx);
 
     // 4. 父进程关闭写端 (防止右侧挂起)
     //    (它仍然在 open_fds 列表中, 会在最后被 close_all_fds 再次关闭, 这是安全的)
@@ -91,7 +91,7 @@ int execute_pipeline(t_ast_node *node, t_exec_ctx *ctx)
     ctx->in_fd = pipe_fds[0];      // 右侧从管道读取
     // (ctx->is_pipe 保持 true)
 
-    right_side_status = execute_node(node->data.binary_op.right, ctx);
+    right_side_status = execute_node(root, node->data.binary_op.right, ctx);
 
     // 6. 父进程关闭读端
     close(pipe_fds[0]);
