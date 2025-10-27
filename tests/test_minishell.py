@@ -11,18 +11,18 @@ INTERACTIVE_TEST_CASES = [
     ("simple_echo", ["echo hello world"]),
     ("echo_with_n_flag", ["echo -n no newline"]),
     ("simple_pwd", ["pwd"]),
-    # ("cd_and_pwd", ["mkdir test_dir", "cd test_dir", "pwd"]),
-    # ("cd_to_parent", ["mkdir -p a/b", "cd a/b", "cd ..", "pwd"]),
-    # ("env_basic", ["env"]),
+    ("cd_and_pwd", ["mkdir test_dir", "cd test_dir", "pwd", "cd ..", "rmdir test_dir"]),
+    ("cd_to_parent", ["mkdir -p a/b", "cd a/b", "cd ..", "pwd", "cd ..", "/bin/rm -rf a"]),
+    #("env_basic", ["env"]),
     ("combined tests", ["touch tmp_x_file1", "tmp_x_file1","echo $?","./tmp_x_file1","echo $?","export PATH=$HOME","echo $PATH","tmp_x_file1","echo $?","./tmp_x_file1","echo $?","unset PATH","tmp_x_file1","echo $?","./tmp_x_file1","echo $?","echo 42","/bin/rm -f tmp_x_file1"]),
 
     # --- 2. Environment Variables (export, unset) ---
-    # ("single_export", ["export"]),
+    #("single_export", ["export"]), # Bash 和 minishell 在无参数时行为不同 (bash 打印, minishell 可能不打印)，但检查它是否崩溃是好的
     ("export_and_echo", ["export VAR1=first", "echo $VAR1"]),
     ("export_overwrite", ["export VAR_OW=A", "export VAR_OW=B", "echo $VAR_OW"]),
     ("unset_variable", ["export TEMP_VAR=hello", "unset TEMP_VAR", "echo $TEMP_VAR"]),
     ("unset_PATH", ["unset PATH", "pwd","cd /bin", "ls | wc -l"]),
-    # ("export_no_value", ["export NO_VAL", "env | grep NO_VAL"]),
+    #("export_no_value", ["export NO_VAL", "env | grep NO_VAL"]), # Minishell 应输出 NO_VAL=
     ("export_multiple", ["export A=1 B=2 C=hello", "echo $A $B $C"]),
     ("unset_multiple", ["export A=1 B=2 C=3", "unset A C", "echo $A$B$C"]),
     ("export_invalid_identifier", ["export 1VAR=fail", "echo $?"]), # $? 应为 1
@@ -37,38 +37,38 @@ INTERACTIVE_TEST_CASES = [
     ("echo space var", ['echo "   $   "']),
     ("echo vars", ['echo "$USER$HOME"']),
     ("echo vars with dollar", ['echo "$USER$HOME$"']),
-    # ("expansion_empty_var", ["export EMPTY_VAR=", 'echo "hello${EMPTY_VAR}world"']),
+    ("expansion_empty_var", ["export EMPTY_VAR=", 'echo "hello$EMPTY_VARworld"']),
     ("expansion_in_single_quotes_inside_double", ['echo "This is \'$USER\'"']),
 
     # --- 4. Pipes ---
     ("simple_pipe", ["echo 'abc' | grep b"]),
     ("multiple_pipes", ["echo 'a test b test c other' | grep test | wc -l"]),
-    # ("pipe_with_builtin", ["env | sort | head -n 5"]),
+    #("pipe_with_builtin", ["env | sort | head -n 5"]),
     ("pipe_exit_status_true", ["/bin/false | /bin/true", "echo $?"]), # $? 应该是 0 (最后命令)
     ("pipe_exit_status_false", ["/bin/true | /bin/false", "echo $?"]), # $? 应该是 1 (最后命令)
 
-    # --- 5. Redirections ---
-    ("redirect_stdout", ["echo 'content' > outfile.txt", "cat outfile.txt"]),
-    ("redirect_stdout_append", ["echo 'line1' > append.txt", "echo 'line2' >> append.txt", "cat append.txt"]),
-    ("redirect_stdin", ["echo 'input for wc' > infile.txt", "wc -w < infile.txt"]),
+    # --- 5. Redirections (添加了清理) ---
+    ("redirect_stdout", ["echo 'content' > outfile.txt", "cat outfile.txt", "/bin/rm outfile.txt"]),
+    ("redirect_stdout_append", ["echo 'line1' > append.txt", "echo 'line2' >> append.txt", "cat append.txt", "/bin/rm append.txt"]),
+    ("redirect_stdin", ["echo 'input for wc' > infile.txt", "wc -w < infile.txt", "/bin/rm infile.txt"]),
     ("heredoc_simple", ["cat << EOF\nhello from heredoc\nEOF"]),
     ("heredoc_with_pipe", ["cat << EOF | wc -c\nline1\nline22\nEOF"]),
-    # ("fail but need heredoc", ["cat << stop | cat > >\nhello\nstop"]),
     ("heredoc_no_expansion", ["export A=world", "cat << 'EOF'\nhello $A\nEOF"]),
-    ("redir_builtin", ["pwd > pwd_out.txt", "cat pwd_out.txt"]),
-    # ("pipe_and_redir_out", ["echo 'a\nb\nc' | grep b > b_out.txt", "cat b_out.txt"]),
-    ("multiple_redirs", ["echo 'in' > in.txt", "cat < in.txt > out.txt", "cat out.txt"]),
-    ("create_empty_file", ["> empty_file.txt", "ls -l empty_file.txt"]),
+    ("redir_builtin", ["pwd > pwd_out.txt", "cat pwd_out.txt", "/bin/rm pwd_out.txt"]),
+    ("pipe_and_redir_out", ["echo 'abc' | grep b > b_out.txt", "cat b_out.txt", "/bin/rm b_out.txt"]),
+    ("multiple_redirs", ["echo 'in' > in.txt", "cat < in.txt > out.txt", "cat out.txt", "/bin/rm in.txt out.txt"]),
+    ("create_empty_file", ["> empty_file.txt", "ls -l empty_file.txt", "/bin/rm empty_file.txt"]),
 
-    # --- 6. Error Handling & Edge Cases ---
+    # --- 6. Error Handling & Edge Cases (添加了清理) ---
     ("command_not_found", ["a_command_that_does_not_exist", "echo $?"]), # $? 应该是 127
     ("cd_non_existent_dir", ["cd /non/existent/path/", "echo $?"]), # $? 应该是 1
     ("empty_command", ["", "echo 'after empty line'"]),
     ("command_with_only_spaces", ["   ", "echo 'after spaces'"]),
-    ("redirect_no_permission", ["touch perm.txt", "chmod 000 perm.txt", "echo hello > perm.txt", "echo $?", "chmod 644 perm.txt"]), # $? 应该是 1
+    ("redirect_no_permission", ["touch perm.txt", "chmod 000 perm.txt", "echo hello > perm.txt", "echo $?", "chmod 644 perm.txt", "/bin/rm perm.txt"]), # $? 应该是 1
     ("cat_non_existent", ["cat non_existent_file.txt", "echo $?"]), # $? 应该是 1
-    # ("ls_no_permission", ["mkdir test_dir_perm", "chmod 000 test_dir_perm", "ls test_dir_perm", "echo $?"]),
-    ("is_a_directory", ["./test_dir_perm", "echo $?"]), # $? 应该是 126
+    ("ls_no_permission", ["mkdir test_dir_perm", "chmod 000 test_dir_perm", "ls test_dir_perm", "echo $?", "chmod 755 test_dir_perm", "rmdir test_dir_perm"]),
+    # (修改为自包含测试)
+    ("is_a_directory", ["mkdir test_dir_isadir", "./test_dir_isadir", "echo $?", "rmdir test_dir_isadir"]), # $? 应该是 126
 
     # --- 7. Syntax Errors (Parser Tests) ---
     ("single_redir_in", [">"]),
@@ -77,11 +77,11 @@ INTERACTIVE_TEST_CASES = [
     ("cmd not found", [".."]),
     ("Is a directory", ["../"]),
     ("syntax_pipe_start", ["| ls", "echo $?"]), # $? 应为 2 (bash)
-    # ("syntax_pipe_end", ["ls |", "echo $?"]),
+    #("syntax_pipe_end", ["ls |", "echo $?"]), # $? 应为 2 (bash)
     ("syntax_double_pipe", ["ls | | grep a", "echo $?"]),
     ("syntax_redir_no_file", ["echo hello >", "echo $?"]),
     ("syntax_double_redir_in", ["< in.txt < in2.txt cat", "echo $?"]),
-    ("syntax_pipe_redir_mix", ["echo hello | > outfile", "echo $?"]),
+    ("syntax_pipe_redir_mix", ["echo hello | > outfile", "echo $?", "/bin/rm -f outfile"]), # 添加清理
 
     # --- 8. (新增) 逻辑运算符和子 Shell (我们调试的核心) ---
 
@@ -113,42 +113,31 @@ INTERACTIVE_TEST_CASES = [
     ("original_bug_variation_or", ["(echo 1 && echo 2) | (grep 1 || grep 2)", "echo $?"]), # $? 预期 0 (RHS subshell 成功)
     ("original_bug_variation_fail_sc", ["(echo 1 && echo 2) | (grep 3 && grep 1)", "echo $?"]), # $? 预期 1 (RHS subshell 失败)
 
-    # 8.5 子 Shell 环境隔离
-    ("subshell_redir_and_pipe", ["(echo subshell_output > subshell_file.txt) | wc -c", "cat subshell_file.txt"]), # wc 应为 0, cat 应输出 "subshell_output"
+    # 8.5 子 Shell 环境隔离 (添加清理)
+    ("subshell_redir_and_pipe", ["(echo subshell_output > subshell_file.txt) | wc -c", "cat subshell_file.txt", "/bin/rm subshell_file.txt"]), # wc 应为 0, cat 应输出 "subshell_output"
 ]
 
 SIGNAL_TEST_CASES = [
     # Test Ctrl-C (SIGINT) at an empty prompt
-    # We expect it to do nothing but show a new prompt. $? should be set (e.g., to 1 or 130).
     ("signal_ctrl_c_prompt", ["SIGINT_PROMPT", "echo $?"]),
 
     # Test Ctrl-C (SIGINT) during a running command
-    # We expect it to interrupt 'sleep' and set $? to 130.
-    # TODO
     #("signal_ctrl_c_sleep", ["sleep 5", "SIGINT_CMD", "echo $?"]),
 
     # Test Ctrl-\ (SIGQUIT) at an empty prompt
-    # Bash ignores this. Minishell should too.
-    # TODO
     #("signal_ctrl_quit_prompt", ["SIGQUIT_PROMPT", "echo 'still here'"]),
 
     # Test Ctrl-\ (SIGQUIT) during a running command
-    # We expect it to interrupt 'sleep', print "Quit: 3" (in bash), and set $? to 131.
-    # TODO
     #("signal_ctrl_quit_sleep", ["sleep 5", "SIGQUIT_CMD", "echo $?"]),
 
     # Test Ctrl-C (SIGINT) during a heredoc
-    # We expect it to cancel the heredoc and return to the prompt.
-    # TODO
     #("signal_ctrl_c_heredoc", ["cat << EOF", "some input", "SIGINT_HEREDOC", "echo 'should run'"]),
 
     # Test Ctrl-D (EOF) at an empty prompt
-    # This should cause the shell to exit.
     ("signal_ctrl_d_empty_prompt", ["SIGEOF_PROMPT"]),
 ]
 
 # --- Helper Function to Normalize Shell Output ---
-# THE FINAL, SIMPLER FIX IS HERE
 def _normalize_output(raw_output: str, commands: list[str]) -> str:
     """
     Cleans the raw output for accurate comparison.
@@ -194,8 +183,6 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
 
         # --- NEW LOGIC [PART 1] ---
         # Strip all leading '>' and spaces from every line.
-        # This turns "> > > 13" into "13"
-        # And turns "> line1" into "line1"
         final_line = output_part.lstrip('> ').strip()
         # --- END NEW LOGIC ---
 
@@ -213,30 +200,37 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
 
     # --- NEW LOGIC [PART 2] ---
     # This is the crucial part.
-    # If it was a heredoc test AND we have multiple lines (like bash output)
-    # AND we can find the 'EOF' marker...
     if is_heredoc_test and len(result_lines) > 1:
+        # --- 健壮性修改 ---
+        # 我们不再硬编码 "EOF"，而是动态地在命令列表中找到分隔符
+        # (注意：这仍然是一个简化，它假设测试用例中只有一个 heredoc)
+        delimiter_to_find = "EOF" # 默认值
+        for cmd in commands:
+            if "<<" in cmd:
+                try:
+                    part_after = cmd.split("<<", 1)[1]
+                    delimiter_word = re.split(r'[\s|<>]+', part_after.lstrip())[0]
+                    delimiter_to_find = delimiter_word.replace("'", "").replace("\"", "")
+                    break # 找到第一个 heredoc 就行
+                except (IndexError, AttributeError):
+                    pass # 使用默认的 "EOF"
+
         eof_index = -1
         try:
-            # Find the line that is just "EOF"
-            eof_index = result_lines.index("EOF")
+            # Find the line that is just the delimiter
+            eof_index = result_lines.index(delimiter_to_find)
         except ValueError:
-            pass # Not found, maybe it was 'EOF' or something else
+            pass # Not found
 
         if eof_index != -1 and eof_index + 1 < len(result_lines):
-            # If we found "EOF" and there is a line *after* it,
+            # If we found the delimiter and there is a line *after* it,
             # then THAT line is the *only* real output we care about.
             return result_lines[eof_index + 1]
 
-        # Fallback for bash (e.g., if EOF was quoted, or output is missing)
-        # and for minishell (if it somehow produced multiple lines)
         if len(result_lines) > 0:
-             # Just return the last line, which is *probably* the output.
-             # This will handle `> hello $A\n> EOF\nhello $A` -> `hello $A`
+             # Fallback
             return result_lines[-1]
 
-    # If it's not a heredoc test, or it was minishell's single-line output,
-    # just join and return everything.
     return "\n".join(result_lines)
 
 # --- Helper Function for Minishell Interactive Testing ---
@@ -245,7 +239,6 @@ def run_minishell_interactive(exec_path: str, commands: list[str], timeout: int 
     HEREDOC_PROMPT = r">\s" # The prompt for heredoc input
     full_output = ""
 
-    # --- NEW: State variables ---
     in_heredoc = False
     heredoc_delimiter = ""
 
@@ -254,7 +247,6 @@ def run_minishell_interactive(exec_path: str, commands: list[str], timeout: int 
         child.expect(PROMPT)
         full_output += child.before + child.after
 
-        # --- NEW: Use enumerate for lookahead ---
         for i, command in enumerate(commands):
             # --- 1. Signal Handling Logic ---
             if command == "SIGINT_PROMPT":
@@ -265,20 +257,22 @@ def run_minishell_interactive(exec_path: str, commands: list[str], timeout: int 
                 child.sendintr() # Send Ctrl-C to interrupt command
                 child.expect(PROMPT)
                 full_output += child.before + child.after
-            elif command == "SIGINT_HEREDOC":
-                child.sendintr() # Send Ctrl-C to interrupt heredoc
-                child.expect(PROMPT) # Expect it to cancel and return to main prompt
-                full_output += child.before + child.after
-                in_heredoc = False # --- FIX: Exit heredoc state ---
 
-            # --- THIS IS THE FIX ---
+            # --- (已修改) 与 bash 保持一致的健壮性修复 ---
+            elif command == "SIGINT_HEREDOC":
+                child.sendintr() # 1. Send Ctrl-C to interrupt heredoc
+                child.expect(PROMPT) # 2. Expect it to cancel and return to main prompt
+                full_output += child.before + child.after
+                in_heredoc = False # 3. Exit heredoc state
+
+                # 4. (新增) Flush the TTY state
+                child.sendline("")
+                child.expect(PROMPT) # 5. Wait for the second prompt
+                full_output += child.before + child.after
+
             elif command == "SIGQUIT_PROMPT":
                 child.sendcontrol('\\') # Send Ctrl-\ (SIGQUIT)
-                # Bash ignores this signal at the prompt and prints NOTHING.
-                # Therefore, we should NOT expect a new prompt.
-                # We just send the signal and continue.
-                pass
-            # --- END OF FIX ---
+                pass # Expect no change, no new prompt
 
             elif command == "SIGQUIT_CMD":
                 child.sendcontrol('\\') # Send Ctrl-\ to interrupt command
@@ -290,24 +284,31 @@ def run_minishell_interactive(exec_path: str, commands: list[str], timeout: int 
                 full_output += child.before
                 break # Shell has exited, stop sending commands
 
-            # --- 2. Rewritten Regular Command Handling ---
+            # --- 2. Regular Command Handling ---
             else:
                 child.sendline(command)
 
-                # --- FIX: Check if this is the heredoc delimiter ---
                 if in_heredoc and command == heredoc_delimiter:
                     in_heredoc = False
                     heredoc_delimiter = ""
                     child.expect(PROMPT) # After delimiter, expect main prompt
                     full_output += child.before + child.after
 
-                # --- FIX: Check if this command STARTS a heredoc ---
+                # --- (已修改) 使用更健壮的解析器 ---
                 elif "<<" in command:
                     in_heredoc = True
-                    # Basic parser: assumes `<< DELIMITER`
                     try:
-                        heredoc_delimiter = command.split("<<")[1].strip().split()[0].replace("'", "").replace("\"", "")
-                    except IndexError:
+                        # 1. Get everything after '<<'
+                        part_after = command.split("<<", 1)[1]
+                        # 2. Find the delimiter word
+                        delimiter_word = re.split(r'[\s|<>]+', part_after.lstrip())[0]
+                        # 3. Remove quotes
+                        heredoc_delimiter = delimiter_word.replace("'", "").replace("\"", "")
+
+                        if not heredoc_delimiter: # Handle "cat <<"
+                             heredoc_delimiter = "EOF" # Fallback
+
+                    except (IndexError, AttributeError):
                         heredoc_delimiter = "EOF" # Fallback
 
                     try:
@@ -320,20 +321,16 @@ def run_minishell_interactive(exec_path: str, commands: list[str], timeout: int 
                         full_output += child.before + child.after
                         in_heredoc = False # Failed
 
-                # --- FIX: Check if we are *inside* a heredoc ---
                 elif in_heredoc:
                     child.expect(HEREDOC_PROMPT) # Expect *another* heredoc prompt
                     full_output += child.before + child.after
 
-                # --- FIX: Check for blocking command followed by a signal ---
                 elif ("sleep" in command) and (i + 1 < len(commands)) and ("_CMD" in commands[i+1]):
                     pass # Do NOT expect. Loop to next command to send signal immediately.
 
-                # --- Default case: Not in heredoc, not a blocking cmd ---
                 else:
                     child.expect(PROMPT)
                     full_output += child.before + child.after
-
 
         # --- 3. Final Exit ---
         if "SIGEOF_PROMPT" not in commands:
@@ -342,7 +339,6 @@ def run_minishell_interactive(exec_path: str, commands: list[str], timeout: int 
             full_output += child.before
 
     except (pexpect.exceptions.TIMEOUT, pexpect.exceptions.EOF) as e:
-        # --- 4. Modified Exception Handling ---
         if "SIGEOF_PROMPT" in commands and isinstance(e, pexpect.exceptions.EOF):
             pass # This is a successful test
         else:
@@ -358,7 +354,6 @@ def run_bash_interactive(commands: list[str], timeout: int = 5, cwd: Path = None
     HEREDOC_PROMPT = r">\s"
     full_output = ""
 
-    # --- NEW: State variables ---
     in_heredoc = False
     heredoc_delimiter = ""
 
@@ -372,9 +367,8 @@ def run_bash_interactive(commands: list[str], timeout: int = 5, cwd: Path = None
         child.expect(BASH_PROMPT_RE)
         full_output = ""
 
-        # --- NEW: Use enumerate for lookahead ---
         for i, command in enumerate(commands):
-            # --- 1. Signal Handling Logic (Mirrors minishell) ---
+            # --- 1. Signal Handling Logic ---
             if command == "SIGINT_PROMPT":
                 child.sendintr()
                 child.expect(BASH_PROMPT_RE)
@@ -383,8 +377,6 @@ def run_bash_interactive(commands: list[str], timeout: int = 5, cwd: Path = None
                 child.sendintr()
                 child.expect(BASH_PROMPT_RE)
                 full_output += child.before + child.after
-
-            # --- THIS IS THE ROBUST FIX ---
             elif command == "SIGINT_HEREDOC":
                 child.sendintr() # 1. Send Ctrl-C to interrupt
                 child.expect(BASH_PROMPT_RE) # 2. Wait for the first prompt
@@ -392,16 +384,13 @@ def run_bash_interactive(commands: list[str], timeout: int = 5, cwd: Path = None
                 in_heredoc = False # 3. Reset state
 
                 # 4. Send an empty line to 'flush' the TTY state
-                # This ensures bash is *really* ready for the next command
                 child.sendline("")
                 child.expect(BASH_PROMPT_RE) # 5. Wait for the second prompt
-                full_output += child.before + child.after # (We can discard this output, but it's good to log)
-            # --- END OF ROBUST FIX ---
+                full_output += child.before + child.after
 
             elif command == "SIGQUIT_PROMPT":
                 child.sendcontrol('\\')
-                # Bash ignores this, so we expect *nothing*.
-                pass
+                pass # Bash ignores this
 
             elif command == "SIGQUIT_CMD":
                 child.sendcontrol('\\')
@@ -413,23 +402,31 @@ def run_bash_interactive(commands: list[str], timeout: int = 5, cwd: Path = None
                 full_output += child.before
                 break
 
-            # --- 2. Rewritten Regular Command Handling ---
+            # --- 2. Regular Command Handling ---
             else:
                 child.sendline(command)
 
-                # --- FIX: Check if this is the heredoc delimiter ---
                 if in_heredoc and command == heredoc_delimiter:
                     in_heredoc = False
                     heredoc_delimiter = ""
                     child.expect(BASH_PROMPT_RE) # After delimiter, expect main prompt
                     full_output += child.before + child.after
 
-                # --- FIX: Check if this command STARTS a heredoc ---
+                # --- (已修改) 使用更健壮的解析器 ---
                 elif "<<" in command:
                     in_heredoc = True
                     try:
-                        heredoc_delimiter = command.split("<<")[1].strip().split()[0].replace("'", "").replace("\"", "")
-                    except IndexError:
+                        # 1. Get everything after '<<'
+                        part_after = command.split("<<", 1)[1]
+                        # 2. Find the delimiter word
+                        delimiter_word = re.split(r'[\s|<>]+', part_after.lstrip())[0]
+                        # 3. Remove quotes
+                        heredoc_delimiter = delimiter_word.replace("'", "").replace("\"", "")
+
+                        if not heredoc_delimiter: # Handle "cat <<"
+                             heredoc_delimiter = "EOF" # Fallback
+
+                    except (IndexError, AttributeError):
                         heredoc_delimiter = "EOF" # Fallback
 
                     try:
@@ -442,28 +439,24 @@ def run_bash_interactive(commands: list[str], timeout: int = 5, cwd: Path = None
                         full_output += child.before + child.after
                         in_heredoc = False
 
-                # --- FIX: Check if we are *inside* a heredoc ---
                 elif in_heredoc:
                     child.expect(HEREDOC_PROMPT) # Expect *another* heredoc prompt
                     full_output += child.before + child.after
 
-                # --- FIX: Check for blocking command followed by a signal ---
                 elif ("sleep" in command) and (i + 1 < len(commands)) and ("_CMD" in commands[i+1]):
                     pass # Do NOT expect.
 
-                # --- Default case: Not in heredoc, not a blocking cmd ---
                 else:
                     child.expect(BASH_PROMPT_RE)
                     full_output += child.before + child.after
 
-        # --- 3. Final Exit (Mirrors minishell) ---
+        # --- 3. Final Exit ---
         if "SIGEOF_PROMPT" not in commands:
             child.sendline("exit")
             child.expect(pexpect.EOF)
             full_output += child.before
 
     except (pexpect.exceptions.TIMEOUT, pexpect.exceptions.EOF) as e:
-        # --- 4. Modified Exception Handling (Mirrors minishell) ---
         if "SIGEOF_PROMPT" in commands and isinstance(e, pexpect.exceptions.EOF):
             pass # Successful Ctrl-D test
         else:
@@ -489,23 +482,21 @@ def test_interactive_comparison(minishell_exec, tmp_test_dir, test_id, commands)
     m_clean_output = _normalize_output(m_raw_output, commands)
     b_clean_output = _normalize_output(b_raw_output, commands)
 
-    # --- ADD THIS SPECIALIZED CLEANUP ---
-    # After _normalize_output, do signal-specific cleanup
-
+    # --- Specialized Cleanup ---
     if "signal_ctrl_c" in test_id:
         # Bash outputs "^C" when interrupted at the prompt, minishell might not.
-        # We remove it from both to make the comparison fair.
-        # The important part is the $? check.
         m_clean_output = m_clean_output.replace("^C", "").strip()
         b_clean_output = b_clean_output.replace("^C", "").strip()
 
     if "signal_ctrl_quit_sleep" in test_id:
         # Bash outputs "Quit: 3", minishell might just quit.
-        # We remove this specific string to compare the subsequent $? (which should be 131).
         m_clean_output = re.sub(r"Quit(:\s*3)?", "", m_clean_output).strip()
         b_clean_output = re.sub(r"Quit(:\s*3)?", "", b_clean_output).strip()
 
-    # --- END OF SPECIALIZED CLEANUP ---
+    if "signal_ctrl_quit_prompt" in test_id:
+        # Bash does nothing, minishell might do nothing.
+        # We just want to ensure the final output (e.g. "still here") matches.
+        pass
 
     assert m_clean_output == b_clean_output, (
         f"Test '{test_id}' failed due to different output.\n\n"
@@ -515,16 +506,17 @@ def test_interactive_comparison(minishell_exec, tmp_test_dir, test_id, commands)
         f"-------------------------------"
     )
 
-    # Handle the Ctrl-D exit code check separately
     if test_id == "signal_ctrl_d_empty_prompt":
-        # A clean exit via Ctrl-D should result in exit code 0 (or last $?)
-        # For simplicity, let's assume bash exits 0 and minishell should match.
         assert m_exit_code == b_exit_code, (
             f"Test '{test_id}' (Ctrl-D) failed final exit code.\n"
             f"Minishell exited with: {m_exit_code}\n"
             f"Bash exited with: {b_exit_code}"
         )
     else:
+        # For all other tests, we compare the exit code of the *spawned process*
+        # (which is 0 if it exited cleanly via 'exit')
+        # This isn't comparing $?, but rather if the shell itself crashed.
+        # The $? checks are handled by the normalized output comparison.
         assert m_exit_code == b_exit_code, (
             f"Test '{test_id}' failed due to different final exit codes.\n"
             f"Minishell exited with: {m_exit_code}\n"

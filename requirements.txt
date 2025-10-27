@@ -2,3 +2,4 @@
 pytest
 pre-commit
 pexpect
+pytest-html
