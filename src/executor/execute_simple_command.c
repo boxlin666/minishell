@@ -36,6 +36,8 @@ int execute_simple_command(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
     int             original_fds[2];
 
     cmd = node->data.cmd_node;
+    original_fds[0] = -1;
+    original_fds[1] = -1;
 
     // 1. 设置此命令的 I/O 重定向 (例如 ls > file)
     //    - setup_node_io 会 open 文件,
@@ -98,8 +100,7 @@ int execute_simple_command(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 
     if (pid == 0)
     {
-        // --- 我们在子进程中 (PID == 0) ---
-
+        // --- 我们在子进程中 (PID == 0) --- 
         // 5. 将子进程的 I/O 设置为 ctx 中的 fds (只做 dup2)
         if (apply_io_to_process(ctx) != 0)
             exit(1); // dup2 失败
@@ -128,7 +129,6 @@ int execute_simple_command(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 
         // 9. (正确) 将子进程 pid 加入列表
         ft_lstadd_back(ctx->pid_list, ft_lstnew((void *)(long)pid));
-
         return (0); // Setup 成功
     }
 }

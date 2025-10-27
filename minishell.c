@@ -45,5 +45,6 @@ int main(int argc, char **argv, char **envp)
     shell_data.is_interactive = isatty(STDIN_FILENO);
     setup_signal_interactive();
     shell_loop(&shell_data);
+    free_env_list(shell_data.env_list);
     return (shell_data.exit_status);
 }
