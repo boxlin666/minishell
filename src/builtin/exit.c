@@ -55,10 +55,14 @@ int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int or
     // The shell should exit with the status code of the last executed command.
     if (argv[1] == NULL)
     {
-        dup2(original_fds[0], STDIN_FILENO);
-        dup2(original_fds[1], STDOUT_FILENO);
-        close(original_fds[0]);
-        close(original_fds[1]);
+        if (original_fds[0] >= 0)
+            dup2(original_fds[0], STDIN_FILENO);
+        if (original_fds[1] >= 0)
+            dup2(original_fds[1], STDOUT_FILENO);
+        if (original_fds[0] >= 0) 
+            close(original_fds[0]);
+        if (original_fds[1] >= 0)
+            close(original_fds[1]);
         free_ast(node);
 	    free_env_list(shell_data->env_list);
         exit(shell_data->exit_status);
@@ -67,10 +71,14 @@ int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int or
     // We must first validate if the first argument is a number.
     if (!is_valid_exit_arg(argv[1], &exit_code))
     {
-        dup2(original_fds[0], STDIN_FILENO);
-        dup2(original_fds[1], STDOUT_FILENO);
-        close(original_fds[0]);
-        close(original_fds[1]);
+        if (original_fds[0] >= 0)
+            dup2(original_fds[0], STDIN_FILENO);
+        if (original_fds[1] >= 0)
+            dup2(original_fds[1], STDOUT_FILENO);
+        if (original_fds[0] >= 0) 
+            close(original_fds[0]);
+        if (original_fds[1] >= 0)
+            close(original_fds[1]);
         // If it's not a numeric argument, print an error to stderr
         // and exit with status 255, which is bash's standard behavior.
         ft_putstr_fd("minishell: exit: ", STDERR_FILENO);
@@ -91,19 +99,21 @@ int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int or
         shell_data->exit_status = 1;
         return (shell_data->exit_status);
     }
-
+    if (original_fds[0] >= 0)
+        dup2(original_fds[0], STDIN_FILENO);
+    if (original_fds[1] >= 0)
+        dup2(original_fds[1], STDOUT_FILENO);
+    if (original_fds[0] >= 0) 
+        close(original_fds[0]);
+    if (original_fds[1] >= 0)
+        close(original_fds[1]);
     // Case 3: Exactly one argument is provided, and it is numeric.
     // We cast the exit code to an unsigned char to ensure it is within
     // the valid 0-255 range, then exit.
     shell_data->exit_status = (unsigned char)exit_code;
     free_ast(node);
 	free_env_list(shell_data->env_list);
-    dup2(original_fds[0], STDIN_FILENO);
-    dup2(original_fds[1], STDOUT_FILENO);
-    close(original_fds[0]);
-    close(original_fds[1]);
     exit(shell_data->exit_status);
-
     // This part of the code is unreachable because exit() terminates the program.
     // It's here to satisfy function return type requirements, but can be omitted
     // as the logic never reaches it.

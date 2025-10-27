@@ -225,7 +225,6 @@ int executor(t_ast_node *ast_root, t_ast_node *node, t_shell_data *shell_data)
 
     // 9. 清理 PID 列表
     ft_lstclear(&pid_list, NULL);
-
     // 10. 返回 *最终* 的 $?
     return (shell_data->exit_status);
 }
