@@ -3,7 +3,7 @@ minishell with yan
 
 To run the pytest, you can run the command 'pip install pytest' in the terminal.
 
-And then you can run with 'pytest -v --lf -x'.
+And then you can run with 'pytest -v --lf -x --html=report.html --self-contained-html'.
 
 This project is installed with pre-commit tools.
 

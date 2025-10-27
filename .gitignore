@@ -7,7 +7,7 @@ objs
 # temporary files
 tmp/
 infile
-outfile
+outfile*
 .vscode/
 *.log
 no*
@@ -15,6 +15,7 @@ __pycache__
 file.txt
 valgrind_report.txt
 existing_file_to_truncate
+report*
 
 # minishell files
 minishell
