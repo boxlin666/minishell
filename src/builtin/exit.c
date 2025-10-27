@@ -44,12 +44,12 @@ int is_valid_exit_arg(const char *arg, long *value);
 ** - `exit [numeric] [anything]`: Prints "too many arguments", does not exit,
 ** and returns 1.
 */
-int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int original_fds[2])
+int builtin_exit(t_ast_node *node, char **argv, t_exec_ctx *ctx, int original_fds[2])
 {
     long exit_code;
     // In an interactive shell, "exit" is typically printed to the terminal
     // as soon as the command is entered.
-    if (shell_data->is_interactive)
+    if (ctx->shell_data->is_interactive)
         ft_putstr_fd("exit\n", STDOUT_FILENO);
     // Case 1: No arguments are provided ("exit").
     // The shell should exit with the status code of the last executed command.
@@ -64,8 +64,9 @@ int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int or
         if (original_fds[1] >= 0)
             close(original_fds[1]);
         free_ast(node);
-	    free_env_list(shell_data->env_list);
-        exit(shell_data->exit_status);
+	    free_env_list(ctx->shell_data->env_list);
+        ft_lstclear(ctx->pid_list, NULL);
+        exit(ctx->shell_data->exit_status);
     }
     // Case 2: One or more arguments are provided.
     // We must first validate if the first argument is a number.
@@ -85,7 +86,7 @@ int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int or
         ft_putstr_fd(argv[1], STDERR_FILENO);
         ft_putstr_fd(": numeric argument required\n", STDERR_FILENO);
         free_ast(node);
-    	free_env_list(shell_data->env_list);
+    	free_env_list(ctx->shell_data->env_list);
         exit(2);
     }
 
@@ -96,8 +97,8 @@ int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int or
         // If a second argument exists, print an error, set the exit status
         // to 1 (indicating failure), but DO NOT exit the shell.
         ft_putstr_fd("minishell: exit: too many arguments\n", STDERR_FILENO);
-        shell_data->exit_status = 1;
-        return (shell_data->exit_status);
+        ctx->shell_data->exit_status = 1;
+        return (ctx->shell_data->exit_status);
     }
     if (original_fds[0] >= 0)
         dup2(original_fds[0], STDIN_FILENO);
@@ -110,10 +111,10 @@ int builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int or
     // Case 3: Exactly one argument is provided, and it is numeric.
     // We cast the exit code to an unsigned char to ensure it is within
     // the valid 0-255 range, then exit.
-    shell_data->exit_status = (unsigned char)exit_code;
+    ctx->shell_data->exit_status = (unsigned char)exit_code;
     free_ast(node);
-	free_env_list(shell_data->env_list);
-    exit(shell_data->exit_status);
+	free_env_list(ctx->shell_data->env_list);
+    exit(ctx->shell_data->exit_status);
     // This part of the code is unreachable because exit() terminates the program.
     // It's here to satisfy function return type requirements, but can be omitted
     // as the logic never reaches it.
