@@ -128,7 +128,7 @@ int	execute_group(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx);
  * @param shell_data The main shell data (for env array).
  * @param ctx        The context (for FDs).
  */
-void    child_routine(t_ast_node *root, t_simple_cmd *cmd, t_shell_data *shell_data, int original_fds[2]);
+void    child_routine(t_ast_node *root, t_simple_cmd *cmd, t_exec_ctx *ctx, int original_fds[2]);
 
 /**
  * @brief Waits for all child processes in the PID list to terminate.

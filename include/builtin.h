@@ -24,7 +24,7 @@ typedef struct s_builtin
 }   t_builtin;
 
 /* echo - print parametres to stdout */
-int	builtin_echo(t_ast_node *node, char **argv, t_shell_data *shell_data);
+int	builtin_echo(t_ast_node *node, char **argv, t_exec_ctx *ctx);
 
 /* cd - switch to current working_dir */
 int	builtin_cd(char **argv, t_shell_data *shell_data);
@@ -42,10 +42,10 @@ int	builtin_unset(char **argv, t_shell_data *shell_data);
 int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data);
 
 /* exit - exit minishell */
-int	builtin_exit(t_ast_node *node, char **argv, t_shell_data *shell_data, int original_fds[2]);
+int	builtin_exit(t_ast_node *node, char **argv, t_exec_ctx *ctx, int original_fds[2]);
 
 int is_builtin(const char *cmd);
 
-int exec_builtin(t_ast_node *node, char **argv, t_shell_data *shell_data, int original_fds[2]);
+int exec_builtin(t_ast_node *node, char **argv, t_exec_ctx *ctx, int original_fds[2]);
 
 #endif

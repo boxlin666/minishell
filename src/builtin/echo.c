@@ -49,12 +49,11 @@ static bool	is_n_flag(const char *str)
  * to standard output, separated by spaces, followed by a newline.
  * It supports the -n option to suppress the trailing newline.
  */
-int	builtin_echo(t_ast_node *node, char **argv, t_shell_data *shell_data)
+int	builtin_echo(t_ast_node *node, char **argv, t_exec_ctx *ctx)
 {
 	int		i;
 	bool	has_n_flag;
 
-	(void)shell_data;
 	i = 1;
 	has_n_flag = false;
 	while (argv[i] && is_n_flag(argv[i]))
@@ -72,6 +71,7 @@ int	builtin_echo(t_ast_node *node, char **argv, t_shell_data *shell_data)
 	if (has_n_flag == false)
 		write(STDOUT_FILENO, "\n", 1);
 	free_ast(node);
-	free_env_list(shell_data->env_list);
+	free_env_list(ctx->shell_data->env_list);
+	ft_lstclear(ctx->pid_list, NULL);
 	return (0);
 }

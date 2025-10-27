@@ -161,7 +161,7 @@ static void	prepare_and_execute(t_ast_node *node, t_simple_cmd *cmd, t_shell_dat
  * @param cmd 要执行的命令
  * @param shell_data Shell 数据 (用于 env_list 和 $?)
  */
-void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_data, int original_fds[2])
+void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_exec_ctx *ctx, int original_fds[2])
 {
     int status;
 
@@ -170,7 +170,7 @@ void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_d
     if (!cmd->argv || !cmd->argv[0])
     {
 		free_ast(node);
-		free_env_list(shell_data->env_list);
+		free_env_list(ctx->shell_data->env_list);
         // I/O 重定向已经成功 (文件已创建/截断)
         // 按照 bash 行为, 成功退出
         exit(0);
@@ -189,13 +189,13 @@ void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_shell_data *shell_d
     if (is_builtin(cmd->argv[0]))
     {
         // 在子进程中执行 builtin (例如 `pwd | wc`)
-        status = exec_builtin(node, cmd->argv, shell_data, original_fds);
+        status = exec_builtin(node, cmd->argv, ctx, original_fds);
         exit(status); // 执行完毕, 子进程必须退出
     }
     else
     {
         // 否则, 准备并执行外部命令
-        prepare_and_execute(node, cmd, shell_data);
+        prepare_and_execute(node, cmd, ctx->shell_data);
 
         // ---【严重 Bug 修复】---
         // 如果 prepare_and_execute 返回了, 只能意味着 execve 失败了。

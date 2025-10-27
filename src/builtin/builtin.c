@@ -25,23 +25,23 @@ int is_builtin(const char *cmd)
     return (0); 
 } 
  
-int exec_builtin(t_ast_node *root, char **argv, t_shell_data *shell_data, int original_fds[2])
+int exec_builtin(t_ast_node *root, char **argv, t_exec_ctx *ctx , int original_fds[2])
 {
     if (!argv || !argv[0]) 
         return (1); 
     if (!ft_strcmp(argv[0], "echo")) 
-        return (builtin_echo(root, argv, shell_data));
+        return (builtin_echo(root, argv, ctx));
     else if (!ft_strcmp(argv[0], "cd")) 
-        return (builtin_cd(argv, shell_data)); 
+        return (builtin_cd(argv, ctx->shell_data)); 
     else if (!ft_strcmp(argv[0], "pwd"))
-        return (builtin_pwd(root, argv, shell_data));
+        return (builtin_pwd(root, argv, ctx->shell_data));
     else if (!ft_strcmp(argv[0], "export")) 
-        return (builtin_export(argv, shell_data)); 
+        return (builtin_export(argv, ctx->shell_data)); 
     else if (!ft_strcmp(argv[0], "unset"))
-        return (builtin_unset(argv, shell_data));
+        return (builtin_unset(argv, ctx->shell_data));
     else if (!ft_strcmp(argv[0], "env"))
-        return (builtin_env(root, argv, shell_data));
+        return (builtin_env(root, argv, ctx->shell_data));
     else if (!ft_strcmp(argv[0], "exit"))
-        return (builtin_exit(root, argv, shell_data, original_fds));
+        return (builtin_exit(root, argv, ctx, original_fds));
     return (1); 
 }
