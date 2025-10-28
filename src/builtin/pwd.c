@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 14:20:09 by helin             #+#    #+#             */
-/*   Updated: 2025/10/28 17:14:08 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 17:52:14 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,6 @@ int     builtin_pwd(char **argv)
     char *current_dir;
 
     (void)argv;
-    (void)shell_data;
     current_dir = xgetcwd(NULL, 0);
     if(current_dir == NULL)
     {

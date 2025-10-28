@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 17:56:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/28 17:16:13 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 17:51:59 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ int	builtin_env(char **argv, t_exec_ctx *ctx)
 	// for the mandatory part. It prints the environment.
 	if (argv[1] == NULL)
 	{
-		cur = shell_data->env_list;
+		cur = ctx->shell_data->env_list;
 		while (cur)
 		{
 			if (cur->key)
