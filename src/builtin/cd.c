@@ -3,7 +3,7 @@
 /*                                                        :::      ::::::::   */
 /*   cd.c                                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:13:50 by helin             #+#    #+#             */
 /*   Updated: 2025/10/28 17:13:15 by yanzhao          ###   ########.fr       */
@@ -67,7 +67,7 @@ static char	*get_target_path(char **argv, t_shell_data *shell_data)
 /*
 ** 主函数：内建命令 cd 的实现
 */
-int	builtin_cd(char **argv, t_exec_ctx *ctx)
+int	builtin_cd(char **argv, t_shell_data *shell_data)
 {
 	char	old_pwd[PATH_MAX];
 	char	new_pwd[PATH_MAX];
@@ -86,7 +86,7 @@ int	builtin_cd(char **argv, t_exec_ctx *ctx)
 		return (1);
 	}
 	// 3. 使用辅助函数获取目标路径，使逻辑清晰
-	target_path = get_target_path(argv, ctx->shell_data);
+	target_path = get_target_path(argv, shell_data);
 	if (target_path == NULL)
 		return (1); // get_target_path 内部已经打印了错误信息
 	// 4. 执行目录切换，并进行严格的错误检查

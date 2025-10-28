@@ -36,7 +36,7 @@ int	builtin_env(char **argv, t_exec_ctx *ctx)
 	// for the mandatory part. It prints the environment.
 	if (argv[1] == NULL)
 	{
-		cur = ctx->shell_data->env_list;
+		cur = shell_data->env_list;
 		while (cur)
 		{
 			if (cur->key)

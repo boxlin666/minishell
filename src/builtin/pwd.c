@@ -24,6 +24,7 @@ int     builtin_pwd(char **argv)
     char *current_dir;
 
     (void)argv;
+    (void)shell_data;
     current_dir = xgetcwd(NULL, 0);
     if(current_dir == NULL)
     {

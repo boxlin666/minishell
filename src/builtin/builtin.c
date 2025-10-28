@@ -32,7 +32,7 @@ int exec_builtin(t_ast_node *root, char **argv, t_exec_ctx *ctx , int original_f
     if (!ft_strcmp(argv[0], "echo")) 
         return (builtin_echo(argv));
     else if (!ft_strcmp(argv[0], "cd")) 
-        return (builtin_cd(argv, ctx)); 
+        return (builtin_cd(argv, ctx->shell_data)); 
     else if (!ft_strcmp(argv[0], "pwd"))
         return (builtin_pwd(argv));
     else if (!ft_strcmp(argv[0], "export")) 

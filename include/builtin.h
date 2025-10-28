@@ -27,7 +27,7 @@ typedef struct s_builtin
 int	builtin_echo(char **argv);
 
 /* cd - switch to current working_dir */
-int	builtin_cd(char **argv, t_exec_ctx *ctx);
+int	builtin_cd(char **argv, t_shell_data *shell_data);
 
 /* pwd - print current working_dir */
 int	builtin_pwd(char **argv);
