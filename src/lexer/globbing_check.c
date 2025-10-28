@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 18:23:18 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/16 16:54:06 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 20:50:26 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,9 +29,9 @@ int	count_wd(char *str)
 
 char	*add_backlash(char *str)
 {
-	int	i;
-	int	j;
-	int	nbr_wd;
+	int		i;
+	int		j;
+	int		nbr_wd;
 	char	*result;
 
 	nbr_wd = count_wd(str);
@@ -57,9 +57,9 @@ char	*add_backlash(char *str)
 char	*generate_wildcard_string(t_list *seg_list)
 {
 	t_segment	*seg_node;
-	char	*str;
-	char	*new_str;
-	char	*tmp;
+	char		*str;
+	char		*new_str;
+	char		*tmp;
 
 	str = NULL;
 	tmp = NULL;
@@ -67,8 +67,8 @@ char	*generate_wildcard_string(t_list *seg_list)
 	{
 		seg_node = (t_segment *)seg_list->content;
 		if (seg_node->seg_type == S_QUOTED_LITERAL
-				|| seg_node->seg_type == D_QUOTED_LITERAL
-				|| seg_node->seg_type == D_QUOTED_VAR)
+			|| seg_node->seg_type == D_QUOTED_LITERAL
+			|| seg_node->seg_type == D_QUOTED_VAR)
 		{
 			new_str = add_backlash(seg_node->str_expand);
 			tmp = ft_strjoin_expand(str, new_str);
@@ -80,12 +80,12 @@ char	*generate_wildcard_string(t_list *seg_list)
 		str = tmp;
 		seg_list = seg_list->next;
 	}
-	return(str);
+	return (str);
 }
 
 bool	should_be_expand_helper(char *str)
 {
-	int	i;
+	int		i;
 	bool	to_expand;
 
 	i = 0;
@@ -97,7 +97,7 @@ bool	should_be_expand_helper(char *str)
 		if (str[i] == '\\' && str[i + 1] == '*')
 				i += 2;
 		else if (str[i] == '*')
-				return (true);
+			return (true);
 		else
 			i++;
 	}

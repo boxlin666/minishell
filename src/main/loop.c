@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/28 19:18:39 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 20:46:36 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,7 +69,7 @@ int execute_command(char *line, t_shell_data *shell_data)
 	token_list = refine_token_list(line);
 	if (!token_list)
 		return (2);
-	content_list = expand_token_list(token_list, shell_data->exit_status, shell_data);
+	content_list = expand_token_list(token_list, shell_data);
 	if (!content_list)
 		return (2);
 	content_list = expand_globbing(content_list);

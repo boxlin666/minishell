@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   lexer_globbing_utils.c                             :+:      :+:    :+:   */
+/*   globbing_utils.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 18:23:18 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/10 20:53:25 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 21:09:05 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,18 +15,18 @@
 
 void	sort_result(char **result)
 {
-	int	i;
-	int	j;
-	int	k;
+	int		i;
+	int		j;
+	int		k;
 	char	*tmp;
 
 	i = 0;
 	while (result[i])
 		i++;
-	if (i <= 1)	
+	if (i <= 1)
 		return ;
-	j = 0;
-	while (j < i - 1)	
+	j = -1;
+	while (j++, j < i - 1)
 	{
 		k = 0;
 		while (result[k] && result[k + 1])
@@ -37,9 +37,8 @@ void	sort_result(char **result)
 				result[k] = result[k + 1];
 				result[k + 1] = tmp;
 			}
-			k++;	
+			k++;
 		}
-		j++;
 	}
 }
 

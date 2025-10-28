@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 22:08:37 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/16 18:02:54 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 21:19:28 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,7 +52,7 @@ char	*ft_strjoin_expand(char *s1, char *s2)
 * this is a helper function for "assemble_segments".
 */
 char	*expand_variable(t_list *cur_seg_node, t_segment *cur_seg_struct,
-			int exit_code, int prev_heredoc, t_shell_data *shell_data)
+			int prev_heredoc, t_shell_data *shell_data)
 {
 	char		*str_expand;
 
@@ -65,13 +65,13 @@ char	*expand_variable(t_list *cur_seg_node, t_segment *cur_seg_struct,
 			if (cur_seg_node->next)
 				str_expand = ft_strdup("");
 			else
-				str_expand = ft_strdup("$");	
+				str_expand = ft_strdup("$");
 		}
 		else if (!ft_strcmp(cur_seg_struct->content, "$")
 			&& cur_seg_struct->seg_type == D_QUOTED_VAR)
 			str_expand = ft_strdup("$");
 		else
-			str_expand = expander(cur_seg_struct->content, exit_code, shell_data);
+			str_expand = expander(cur_seg_struct->content, shell_data);
 		return (str_expand);
 	}
 	return (ft_strdup(cur_seg_struct->content));
@@ -91,48 +91,34 @@ char	*expand_variable(t_list *cur_seg_node, t_segment *cur_seg_struct,
 * from segments linked list), we need to keep the entier str_expand content and
 * append it into str.
  */
-/**
- * @brief (修改后) 将分段内容组装成字符串，如果分段是变量则展开。
- * expand_variable 函数应该足够智能，能处理所有展开的边界情况。
- */
-char    *assemble_segments(t_list *cur_seg_node, int exit_code,
-            int prev_heredoc, t_shell_data *shell_data)
+char	*assemble_segments(t_list *cur_seg_node,
+		int prev_heredoc, t_shell_data *shell_data)
 {
-    t_segment   *cur_seg_struct;
-    char        *str_expand;
-    char        *str;
-    char        *tmp;
+	t_segment	*cur_seg_struct;
+	char		*str_expand;
+	char		*str;
+	char		*tmp;
 
-    str = NULL;
-    while (cur_seg_node)
-    {
-        cur_seg_struct = (t_segment *)cur_seg_node->content;
-
-        // 我们完全信任 expand_variable，它返回的结果应该是干净、完整且正确的。
-        // 它不应该返回一个在中间过程需要被修正的、带有多余'$'的字符串。
-        str_expand = expand_variable(cur_seg_node, cur_seg_struct,
-                exit_code, prev_heredoc, shell_data);
+	str = NULL;
+	while (cur_seg_node)
+	{
+		cur_seg_struct = (t_segment *)cur_seg_node->content;
+		str_expand = expand_variable(cur_seg_node, cur_seg_struct,
+				prev_heredoc, shell_data);
 		if (!str_expand)
-            return (free(str), NULL);
+			return (free(str), NULL);
 		cur_seg_struct->str_expand = ft_strdup(str_expand);
 		if (!cur_seg_struct->str_expand)
 			return (free(str_expand), free(str), NULL);
-		// ====================================================================
-        // 核心修改：删除了下面这段补丁逻辑。
-        // if (dollar_ended_str(str_expand)
-        //     && cur_seg_node->next && ft_strcmp("$", str_expand))
-        //     str_expand[ft_strlen(str_expand) - 1] = '\0';
-        // ====================================================================
-
-        tmp = ft_strjoin_expand(str, str_expand);
-        if (!tmp)
-            return (free(str_expand), free(str), NULL);
-        free(str_expand);
-        free(str);
-        str = tmp;
-        cur_seg_node = cur_seg_node->next;
-    }
-    return (str);
+		tmp = ft_strjoin_expand(str, str_expand);
+		if (!tmp)
+			return (free(str_expand), free(str), NULL);
+		free(str_expand);
+		free(str);
+		str = tmp;
+		cur_seg_node = cur_seg_node->next;
+	}
+	return (str);
 }
 
 /*
@@ -140,7 +126,7 @@ char    *assemble_segments(t_list *cur_seg_node, int exit_code,
 * according to the informations from cur_token_struct
 * this is a helper function for "expand_token_list"
 */
-char	*get_cur_token_struct_result(t_token *cur_token_struct, int exit_code,
+char	*get_cur_token_struct_result(t_token *cur_token_struct,
 		int prev_heredoc, t_shell_data *shell_data)
 {
 	char	*token_result;
@@ -150,8 +136,8 @@ char	*get_cur_token_struct_result(t_token *cur_token_struct, int exit_code,
 		if (!ft_strcmp(cur_token_struct->content, "$$"))
 			token_result = ft_strdup("");
 		else
-			token_result = assemble_segments(cur_token_struct->segments, exit_code,
-				prev_heredoc, shell_data);
+			token_result = assemble_segments(cur_token_struct->segments,
+					prev_heredoc, shell_data);
 		if (!token_result)
 			return (NULL);
 	}
@@ -164,7 +150,7 @@ char	*get_cur_token_struct_result(t_token *cur_token_struct, int exit_code,
  * @brief Assign the cur_token_struct->result for each
  token node inside token_list to finalize expansion process.
  */
-t_list	*expand_token_list(t_list *token_list, int exit_code, t_shell_data *shell_data)
+t_list	*expand_token_list(t_list *token_list, t_shell_data *shell_data)
 {
 	t_list		*head_token_list;
 	t_token		*cur_token_struct;
@@ -181,7 +167,7 @@ t_list	*expand_token_list(t_list *token_list, int exit_code, t_shell_data *shell
 			cur_token_struct->result = ft_strdup("$");
 		else
 			cur_token_struct->result = get_cur_token_struct_result
-				(cur_token_struct, exit_code, prev_heredoc, shell_data);
+				(cur_token_struct, prev_heredoc, shell_data);
 		if (!cur_token_struct->result)
 			return (ft_lstclear(&head_token_list, delete_token), NULL);
 		token_list = token_list->next;
