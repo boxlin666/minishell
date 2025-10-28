@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 20:36:52 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 17:25:58 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -190,6 +190,9 @@ void    child_routine(t_ast_node *node, t_simple_cmd *cmd, t_exec_ctx *ctx, int 
     {
         // 在子进程中执行 builtin (例如 `pwd | wc`)
         status = exec_builtin(node, cmd->argv, ctx, original_fds);
+		free_ast(node);
+		free_env_list(ctx->shell_data->env_list);
+		ft_lstclear(ctx->pid_list, NULL);
         exit(status); // 执行完毕, 子进程必须退出
     }
     else

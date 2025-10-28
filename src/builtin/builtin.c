@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:03:33 by helin             #+#    #+#             */
-/*   Updated: 2025/10/28 15:49:17 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 17:17:20 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,17 +30,17 @@ int exec_builtin(t_ast_node *root, char **argv, t_exec_ctx *ctx , int original_f
     if (!argv || !argv[0]) 
         return (1); 
     if (!ft_strcmp(argv[0], "echo")) 
-        return (builtin_echo(root, argv, ctx));
+        return (builtin_echo(argv));
     else if (!ft_strcmp(argv[0], "cd")) 
         return (builtin_cd(argv, ctx)); 
     else if (!ft_strcmp(argv[0], "pwd"))
-        return (builtin_pwd(root, argv, ctx));
+        return (builtin_pwd(argv));
     else if (!ft_strcmp(argv[0], "export")) 
         return (builtin_export(argv, ctx->shell_data)); 
     else if (!ft_strcmp(argv[0], "unset"))
         return (builtin_unset(argv, ctx->shell_data));
     else if (!ft_strcmp(argv[0], "env"))
-        return (builtin_env(root, argv, ctx));
+        return (builtin_env(argv, ctx));
     else if (!ft_strcmp(argv[0], "exit"))
         return (builtin_exit(root, argv, ctx, original_fds));
     return (1); 
