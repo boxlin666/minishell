@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 21:59:50 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 19:18:39 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,7 +110,7 @@ void	shell_loop(t_shell_data *shell_data)
 	char	*line;
 
 	line = NULL;
-	setup_signal_interactive();
+	//setup_signal_interactive();
 	while (1)
 	{
 		if(shell_data->is_interactive)
@@ -139,5 +139,6 @@ void	shell_loop(t_shell_data *shell_data)
 		line = NULL;
 	}
 	env_clear(&shell_data->env_list);
-	clear_history();
+	if (shell_data->is_interactive)
+		clear_history();
 }
