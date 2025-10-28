@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   cd.c                                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:13:50 by helin             #+#    #+#             */
-/*   Updated: 2025/10/09 22:19:55 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/28 15:39:21 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,7 +67,7 @@ static char	*get_target_path(char **argv, t_shell_data *shell_data)
 /*
 ** 主函数：内建命令 cd 的实现
 */
-int	builtin_cd(char **argv, t_shell_data *shell_data)
+int	builtin_cd(char **argv, t_exec_ctx *ctx)
 {
 	char	old_pwd[PATH_MAX];
 	char	new_pwd[PATH_MAX];
@@ -77,29 +77,31 @@ int	builtin_cd(char **argv, t_shell_data *shell_data)
 	if (argv[1] && argv[2])
 	{
 		ft_fprintf(2, "minishell: cd: too many arguments\n");
+		ft_lstclear(ctx->pid_list, NULL);
 		return (1);
 	}
 	// 2. 保存当前目录作为 OLDPWD 的候选值。必须检查 getcwd 的返回值
 	if (getcwd(old_pwd, sizeof(old_pwd)) == NULL)
 	{
 		perror("minishell: cd: getcwd");
+		ft_lstclear(ctx->pid_list, NULL);
 		return (1);
 	}
 	// 3. 使用辅助函数获取目标路径，使逻辑清晰
-	target_path = get_target_path(argv, shell_data);
+	target_path = get_target_path(argv, ctx->shell_data);
 	if (target_path == NULL)
-		return (1); // get_target_path 内部已经打印了错误信息
+		return (ft_lstclear(ctx->pid_list, NULL), 1); // get_target_path 内部已经打印了错误信息
 	// 4. 执行目录切换，并进行严格的错误检查
 	if (chdir(target_path) != 0)
-		return (cd_error(target_path));
+		return (ft_lstclear(ctx->pid_list, NULL), cd_error(target_path));
 	// 5. 切换成功后，获取新的当前目录路径
 	if (getcwd(new_pwd, sizeof(new_pwd)) == NULL)
 	{
 		perror("minishell: cd: getcwd");
-		return (1);
+		return (ft_lstclear(ctx->pid_list, NULL), 1);
 	}
 	// 6. 更新 PWD 和 OLDPWD 环境变量
-	env_set(&shell_data->env_list, "OLDPWD", old_pwd);
-	env_set(&shell_data->env_list, "PWD", new_pwd);
-	return (0);
+	env_set(&ctx->shell_data->env_list, "OLDPWD", old_pwd);
+	env_set(&ctx->shell_data->env_list, "PWD", new_pwd);
+	return (ft_lstclear(ctx->pid_list, NULL), 0);
 }
