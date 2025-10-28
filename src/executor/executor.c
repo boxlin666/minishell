@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 22:04:42 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 19:22:02 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -179,7 +179,8 @@ int executor(t_ast_node *ast_root, t_ast_node *node, t_shell_data *shell_data)
     setup_status = prepare_heredocs_ast(ast_root, shell_data);
     if (setup_status != 0)
     {
-        setup_signal_interactive();
+        if (shell_data->is_interactive)
+            setup_signal_interactive();
         return (shell_data->exit_status); // 返回 $?
     }
 
@@ -199,7 +200,8 @@ int executor(t_ast_node *ast_root, t_ast_node *node, t_shell_data *shell_data)
         close_all_fds(&ctx);
 
         ft_lstclear(&pid_list, NULL);
-        setup_signal_interactive();
+        if (shell_data->is_interactive)
+            setup_signal_interactive();
         shell_data->exit_status = setup_status; // $? = 1 (Setup 失败)
         return (shell_data->exit_status);
     }
@@ -215,7 +217,8 @@ int executor(t_ast_node *ast_root, t_ast_node *node, t_shell_data *shell_data)
     // (你对 else (pid_list == NULL) 的处理逻辑是正确的)
 
     // 7. 恢复交互式信号处理
-    setup_signal_interactive();
+    if (shell_data->is_interactive)
+        setup_signal_interactive();
     g_signal = 0;
 
     // --- 【关键修复 B】 ---

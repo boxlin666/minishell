@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   env_list.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 11:51:57 by helin             #+#    #+#             */
-/*   Updated: 2025/10/02 19:06:45 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/28 20:05:37 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,8 @@ t_env *env_new(char *key, char *value)
     node->key = xstrdup(key);
     if(value)
         node->value = xstrdup(value);
+    else
+        node->value = NULL;
     if (!node->key)
     {
         // ?
