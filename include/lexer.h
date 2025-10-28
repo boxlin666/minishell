@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/15 22:29:51 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 20:42:17 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -190,7 +190,7 @@ void		clean_up_lexer(t_lexer *lexer, char *err_msg);
 
 //lexer_expander.c
 char	*ft_strjoin_expand(char *s1, char *s2);
-t_list		*expand_token_list(t_list *token_list, int exit_code, t_shell_data *shell_data);
+t_list		*expand_token_list(t_list *token_list, t_shell_data *shell_data);
 
 //expander_utils.c
 int			detect_special_var_c(char c);
@@ -198,11 +198,11 @@ int			detect_special_var_str(char *str);
 int			get_var_len(char *str);
 int			handle_dollar_expansion(char *str, int *i, int *len_str,
 				int exit_code, t_shell_data *shell_data);
-int			ft_strlen_expand(char *str, int exit_code, t_shell_data *shell_data);
+int			ft_strlen_expand(char *str, t_shell_data *shell_data);
 
 //expander_segment.c
-char		*expander(char *src, int exit_code, t_shell_data *shell_data);
-int			expander_helper(char *src, char *dst, int exit_code,
+char		*expander(char *src, t_shell_data *shell_data);
+int			expander_helper(char *src, char *dst,
 				t_expander_index *index, t_shell_data *shell_data);
 int			handle_var_normal(char *dst, char *var_name, int *index_dst, t_shell_data *shell_data);
 int			handle_var_exit_code(int exit_code, int *index_dst, char *dst);

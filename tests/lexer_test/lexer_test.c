@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 23:27:53 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/12 18:35:52 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 20:47:22 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,7 +83,7 @@
 	printf("\n");
 }*/
 
-void	free_env_list(t_env *env_list)
+/*void	free_env_list(t_env *env_list)
 {
 	t_env	*next_env_list;
 
@@ -97,7 +97,7 @@ void	free_env_list(t_env *env_list)
 		free(env_list);
 		env_list = next_env_list;
 	}
-}
+}*/
 
 void lexer_test(int argc, char **argv, char **envp) 
 { 
@@ -126,7 +126,8 @@ void lexer_test(int argc, char **argv, char **envp)
 		shell_data.env_list = env_from_envp(envp);
 		builtin_export(argv_copy, &shell_data);
 		head = refine_token_list(argv[1]);
-		head2 = expand_token_list(head, 0, &shell_data);
+		shell_data.exit_status = 0;
+		head2 = expand_token_list(head, &shell_data);
 		if (!head2)
 		{
 			for (int i = 0; argv_copy[i]; i++)

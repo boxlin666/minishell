@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/11 19:42:45 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 20:36:30 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,7 +76,8 @@ int	get_var_len(char *str)
 /**
 * @brief update the length of str after expansion => len_str
 */
-int	handle_dollar_expansion(char *str, int *i, int *len_str, int exit_code, t_shell_data *shell_data)
+int	handle_dollar_expansion(char *str, int *i, int *len_str,
+		t_shell_data *shell_data)
 {
 	char	*var_name;
 	char	*var_content;
@@ -95,7 +96,7 @@ int	handle_dollar_expansion(char *str, int *i, int *len_str, int exit_code, t_sh
 	else if (detect_special_var_str(var_name))
 	{
 		if (ft_strcmp(var_name, "$?") == 0)
-			(*len_str) += ft_intlen(exit_code);
+			(*len_str) += ft_intlen(shell_data->exit_status);
 		return ((*i) += 2, free(var_name), 1);
 	}
 	tmp_var = var_name + 1;
@@ -116,7 +117,7 @@ int	handle_dollar_expansion(char *str, int *i, int *len_str, int exit_code, t_sh
  * to define the total memory to allocate for 
  * the final expansion result.
  */
-int	ft_strlen_expand(char *str, int exit_code, t_shell_data *shell_data)
+int	ft_strlen_expand(char *str, t_shell_data *shell_data)
 {
 	int	len_str;
 	int	i;
@@ -132,7 +133,7 @@ int	ft_strlen_expand(char *str, int exit_code, t_shell_data *shell_data)
 		}
 		else
 		{
-			if (!handle_dollar_expansion(&str[i], &i, &len_str, exit_code, shell_data))
+			if (!handle_dollar_expansion(&str[i], &i, &len_str, shell_data))
 				return (-1);
 		}
 	}

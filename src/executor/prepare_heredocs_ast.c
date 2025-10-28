@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 17:47:50 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 20:44:34 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,7 @@ void    run_heredoc_loop(t_ast_node *node, int pipe_write_fd, t_redir *redir, t_
 
         // 展开变量 (如果需要)
         if (redir->to_expand)
-            content_to_write = expander(line, -1, shell_data);
+            content_to_write = expander(line, shell_data);
         else
             content_to_write = ft_strdup(line);
 

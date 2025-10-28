@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 18:23:18 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/15 19:51:41 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 21:07:21 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,9 +15,9 @@
 
 int	count_nbr_file(t_token *cur_token_struct)
 {
-	DIR	*dir;
-	struct dirent *entry;
-	int	nbr_file;
+	DIR				*dir;
+	struct dirent	*entry;
+	int				nbr_file;
 
 	nbr_file = 0;
 	dir = opendir(".");
@@ -39,7 +39,7 @@ int	count_nbr_file(t_token *cur_token_struct)
 	return (nbr_file);
 }
 
-void	init_glob_struct(t_token *cur_token_struct,t_glob *glob, bool *status)
+void	init_glob_struct(t_token *cur_token_struct, t_glob *glob, bool *status)
 {
 	glob->nbr_file = count_nbr_file(cur_token_struct);
 	if (glob->nbr_file < 0)
@@ -65,7 +65,8 @@ void	init_glob_struct(t_token *cur_token_struct,t_glob *glob, bool *status)
 	*status = true;
 }
 
-char	**fill_array_result(t_token *cur_token_struct, t_glob *glob, bool *status)
+char	**fill_array_result(t_token *cur_token_struct, t_glob *glob,
+		bool *status)
 {
 	int		i;	
 
@@ -81,7 +82,8 @@ char	**fill_array_result(t_token *cur_token_struct, t_glob *glob, bool *status)
 		{
 			glob->result[i] = ft_strdup(glob->entry->d_name);
 			if (!glob->result[i])
-				return (*status = false, free_partial_result(glob->result, i), NULL);
+				return (*status = false, free_partial_result(glob->result, i),
+					NULL);
 			i++;
 		}
 		glob->entry = readdir(glob->dir);

@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/16 17:30:16 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 20:38:13 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,8 @@ int	handle_var_exit_code(int exit_code, int *index_dst, char *dst)
 /**
 * @brief handle the normale variable to expand such as $PATH, $USER, etc.
 */
-int	handle_var_normal(char *dst, char *var_name, int *index_dst, t_shell_data *shell_data)
+int	handle_var_normal(char *dst, char *var_name, int *index_dst,
+	t_shell_data *shell_data)
 {
 	char	*tmp_var_name;
 	char	*var_content;
@@ -79,7 +80,7 @@ int	handle_var_normal(char *dst, char *var_name, int *index_dst, t_shell_data *s
 /**
 * @brief helper function for "expander" to fill out the dst (expansion result)
 */
-int	expander_helper(char *src, char *dst, int exit_code,
+int	expander_helper(char *src, char *dst,
 		t_expander_index *index, t_shell_data *shell_data)
 {
 	char	*var_name;
@@ -93,7 +94,8 @@ int	expander_helper(char *src, char *dst, int exit_code,
 	{
 		if (!ft_strcmp(var_name, "$?"))
 		{
-			if (!handle_var_exit_code(exit_code, &index->dst, dst))
+			if (!handle_var_exit_code(shell_data->exit_status,
+					&index->dst, dst))
 				return (free(var_name), 0);
 		}
 	}
@@ -112,48 +114,42 @@ int	expander_helper(char *src, char *dst, int exit_code,
 * will be transformed as empty string as expansion output
 * EXCEPT $? will be expanded as exit code from last cmd line
 */
-char    *expander(char *src, int exit_code, t_shell_data *shell_data)
+char	*expander(char *src, t_shell_data *shell_data)
 {
-    char                *dst;
-    int                 len_dst;
-    t_expander_index    index;
-    char                next_char; // 用于预判的变量
+	char				*dst;
+	int					len_dst;
+	t_expander_index	index;
+	char				next_char;
 
-    len_dst = ft_strlen_expand(src, exit_code, shell_data);
-    if (len_dst == -1)
-        return (NULL);
-    dst = malloc(len_dst + 1);
-    if (!dst)
-        return (NULL);
-    index.src = 0;
-    index.dst = 0;
-    while (src[index.src])
-    {
-        // 核心修改点在这里
-        if (src[index.src] == '$')
-        {
-            // 向后看一个字符，进行预判
-            next_char = src[index.src + 1];
-            // 如果'$'是字符串的最后一个字符，或者其后的字符不是合法的变量字符
-            // (字母数字、下划线)也不是特殊变量'?'，那么就把它当作普通字符处理。
-            // 这就正确处理了 "$ "、"$/"、"$=" 等情况。
-			if (ft_isdigit(next_char) || next_char == '$' || next_char == '!' || next_char == '#' || next_char == '*' || next_char == '@' || next_char == '-') 
-				index.src += 2;
-            else if (next_char == '\0' || (!ft_isalnum(next_char) && next_char != '_' && next_char != '?'))
+	len_dst = ft_strlen_expand(src, shell_data);
+	if (len_dst == -1)
+		return (NULL);
+	dst = malloc(len_dst + 1);
+	if (!dst)
+		return (NULL);
+	index.src = 0;
+	index.dst = 0;
+	while (src[index.src])
+	{
+		if (src[index.src] == '$')
+		{
+			next_char = src[index.src + 1];
+			if (ft_isdigit(next_char) || next_char == '$'
+				|| next_char == '!' || next_char == '#'
+				|| next_char == '*' || next_char == '@' || next_char == '-')
+					index.src += 2;
+			else if (next_char == '\0' || (!ft_isalnum(next_char)
+					&& next_char != '_' && next_char != '?'))
+				ft_memcpy(&dst[index.dst++], &src[index.src++], 1);
+			else
 			{
-                // 只把 '$' 本身复制过去，然后继续处理下一个字符
-                ft_memcpy(&dst[index.dst++], &src[index.src++], 1);
-            }	
-            else
-            {
-                // 确认是一个需要展开的变量后，才调用辅助函数
-                if (!expander_helper(src, dst, exit_code, &index, shell_data))
-                    return (free(dst), NULL);
-            }
-        }
-        else
-            ft_memcpy(&dst[index.dst++], &src[index.src++], 1);
-    }
-    dst[index.dst] = '\0';
-    return (dst);
+				if (!expander_helper(src, dst, &index, shell_data))
+					return (free(dst), NULL);
+			}
+		}
+		else
+			ft_memcpy(&dst[index.dst++], &src[index.src++], 1);
+	}
+	dst[index.dst] = '\0';
+	return (dst);
 }

@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 18:23:18 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/15 20:46:21 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 21:01:01 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,7 +22,8 @@ int	ft_fnmatch(char *pattern, char *string)
 	match = NULL;
 	while (*string)
 	{
-		if (*pattern  == '\\' && *(pattern + 1) == '*' && *string == '*')
+		if (*pattern == '\\'
+			&& *(pattern + 1) == '*' && *string == '*')
 		{
 			pattern += 2;
 			string++;
@@ -48,7 +49,7 @@ int	ft_fnmatch(char *pattern, char *string)
 			return (0);
 	}
 	while (*pattern == '*')
-		pattern++;	
+		pattern++;
 	if (*pattern == '\0' && *string == '\0')
 		return (1);
 	return (0);
