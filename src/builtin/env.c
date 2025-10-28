@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 17:56:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 22:21:05 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 15:52:02 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@
 ** - Note: A full implementation would fork/execve for commands. This
 ** version simulates the failure case to match the required output.
 */
-int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data)
+int	builtin_env(t_ast_node *node, char **argv, t_exec_ctx *ctx)
 {
 	t_env	*cur;
 
@@ -36,7 +36,7 @@ int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data)
 	// for the mandatory part. It prints the environment.
 	if (argv[1] == NULL)
 	{
-		cur = shell_data->env_list;
+		cur = ctx->shell_data->env_list;
 		while (cur)
 		{
 			if (cur->key)
@@ -49,7 +49,8 @@ int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data)
 			cur = cur->next;
 		}
 		free_ast(node);
-		free_env_list(shell_data->env_list);
+		free_env_list(ctx->shell_data->env_list);
+		ft_lstclear(ctx->pid_list, NULL);
 		return (0); // Success
 	}
 
@@ -62,7 +63,8 @@ int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data)
 		ft_fprintf(2, "env: invalid option -- '%c'\n", argv[1][1]);
 		// Exit code 126 is often used for "Command invoked cannot execute".
 		free_ast(node);
-		free_env_list(shell_data->env_list);
+		free_env_list(ctx->shell_data->env_list);
+		ft_lstclear(ctx->pid_list, NULL);
 		return (126);
 	}
 
@@ -77,7 +79,8 @@ int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data)
 		ft_fprintf(2, "env: ‘%s’: No such file or directory\n", argv[1]);
 		// Exit code 127 is the standard for "command not found".
 		free_ast(node);
-		free_env_list(shell_data->env_list);
+		free_env_list(ctx->shell_data->env_list);
+		ft_lstclear(ctx->pid_list, NULL);
 		return (127);
 	}
 }
