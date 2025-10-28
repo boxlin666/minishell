@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:13:50 by helin             #+#    #+#             */
-/*   Updated: 2025/10/09 22:19:55 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/28 17:13:15 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,7 +99,7 @@ int	builtin_cd(char **argv, t_shell_data *shell_data)
 		return (1);
 	}
 	// 6. 更新 PWD 和 OLDPWD 环境变量
-	env_set(&shell_data->env_list, "OLDPWD", old_pwd);
-	env_set(&shell_data->env_list, "PWD", new_pwd);
+	env_set(&ctx->shell_data->env_list, "OLDPWD", old_pwd);
+	env_set(&ctx->shell_data->env_list, "PWD", new_pwd);
 	return (0);
 }

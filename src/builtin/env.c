@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 17:56:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 22:21:05 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/28 17:16:13 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@
 ** - Note: A full implementation would fork/execve for commands. This
 ** version simulates the failure case to match the required output.
 */
-int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data)
+int	builtin_env(char **argv, t_exec_ctx *ctx)
 {
 	t_env	*cur;
 
@@ -48,8 +48,6 @@ int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data)
 			}
 			cur = cur->next;
 		}
-		free_ast(node);
-		free_env_list(shell_data->env_list);
 		return (0); // Success
 	}
 
@@ -61,8 +59,6 @@ int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data)
 		// argv[1] contains the full option, e.g., "-a".
 		ft_fprintf(2, "env: invalid option -- '%c'\n", argv[1][1]);
 		// Exit code 126 is often used for "Command invoked cannot execute".
-		free_ast(node);
-		free_env_list(shell_data->env_list);
 		return (126);
 	}
 
@@ -76,8 +72,6 @@ int	builtin_env(t_ast_node *node, char **argv, t_shell_data *shell_data)
 		// because the command does not exist.
 		ft_fprintf(2, "env: ‘%s’: No such file or directory\n", argv[1]);
 		// Exit code 127 is the standard for "command not found".
-		free_ast(node);
-		free_env_list(shell_data->env_list);
 		return (127);
 	}
 }
