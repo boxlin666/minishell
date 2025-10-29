@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/28 19:22:02 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/29 18:15:14 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,11 +15,10 @@
 #include "libft.h"
 #include "minishell.h"
 #include "stdio.h"
-#include "xwarp.h"
 #include "signals.h"
 #include <errno.h>
 #include <sys/types.h>
-
+#include <sys/wait.h>
 /**
  * @brief Checks if a command is a builtin that must run in the parent process.
  *

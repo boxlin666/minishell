@@ -3,15 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   execute_node.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 22:14:01 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/29 18:14:29 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "executor.h"
-#include "xwarp.h"
 
 /**
  * @brief (修正版注释) AST 执行的调度器 (Dispatcher)

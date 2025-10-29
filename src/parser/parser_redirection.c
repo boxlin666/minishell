@@ -3,17 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   parser_redirection.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 20:02:51 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/29 18:15:41 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "parser.h"
 #include "lexer.h"
 #include "minishell.h"
-#include "xwarp.h"
 
 bool    is_redirection(t_token_type type)
 {
@@ -88,7 +87,7 @@ void    print_ambiguous_redirect(t_list *token)
 t_redir *create_redir_struct(t_list **tokens, t_token_type redir_type)
 {
 	t_redir *redir;
-	
+
 	redir = ft_calloc(1, sizeof(t_redir));
 	if (!redir)
 		return (NULL); // [!! 简化 !!] 失败时只返回 NULL，由调用者处理清理
@@ -150,4 +149,3 @@ int	add_redir_to_node(t_list **tokens, t_ast_node *node)
 	consume_token(tokens); // 消耗文件名
 	return (0);
 }
-

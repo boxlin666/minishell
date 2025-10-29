@@ -6,14 +6,13 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 09:54:40 by helin             #+#    #+#             */
-/*   Updated: 2025/09/20 18:50:18 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/29 18:16:10 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "libft.h"
 #include "minishell.h"
 #include "utils.h"
-#include "xwarp.h"
 #include <limits.h>
 
 void	free_split(char **str)
@@ -25,10 +24,10 @@ void	free_split(char **str)
 	i = 0;
 	while (str[i])
 	{
-		xfree(str[i]);
+		free(str[i]);
 		i++;
 	}
-	xfree(str);
+	free(str);
 }
 
 char	*ft_strjoin3(char *s1, char *s2, char *s3)
@@ -42,7 +41,7 @@ char	*ft_strjoin3(char *s1, char *s2, char *s3)
 }
 
 /**
- * @brief  Check a string whether it is a valid identifier  
+ * @brief  Check a string whether it is a valid identifier
  *
  * @param  : The string to check
  * @return Returns 1 if valid, otherwise 0.
@@ -67,7 +66,7 @@ int is_valid_exit_arg(const char *arg, long *value)
     long result = 0;
 
     if (!arg || !*arg)
-        return 0; 
+        return 0;
     if (*arg == '-' || *arg == '+')
     {
         if (*arg == '-')
@@ -88,7 +87,7 @@ int is_valid_exit_arg(const char *arg, long *value)
         if (sign == 1 && result > (LONG_MAX - digit) / 10)
             return 0;
         if (sign == -1 && -result < (LONG_MIN + digit) / 10)
-            return 0; 
+            return 0;
         result = result * 10 + digit;
         arg++;
     }

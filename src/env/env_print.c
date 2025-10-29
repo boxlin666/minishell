@@ -6,19 +6,19 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/16 13:19:03 by helin             #+#    #+#             */
-/*   Updated: 2025/09/04 15:56:45 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/29 18:12:44 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "env.h"
 #include "libft.h"
 #include "utils.h"
-#include "xwarp.h"
+#include <stdio.h>
 
 /**
  * @brief  sort env variables
  *
- * @param  env node list: 
+ * @param  env node list:
  * @param  n: numbers
  */
 static void bubble_sort_env(t_env **arr, int n)
@@ -42,7 +42,7 @@ static void bubble_sort_env(t_env **arr, int n)
             }
         }
         n--;
-    }       
+    }
 }
 
 void env_print_sorted(t_env *env_list)
@@ -58,14 +58,14 @@ void env_print_sorted(t_env *env_list)
     }
     if(count == 0)
         return;
-    t_env **arr = xmalloc(sizeof(t_env *) * count);
+    t_env **arr = ft_calloc(count, sizeof(t_env *));
     if(!arr)
         return;
     tmp = env_list;
     for(int i = 0; tmp; tmp = tmp->next)
         if (tmp->exported)
             arr[i++] = tmp;
-    
+
     bubble_sort_env(arr, count);
 
     for(int i = 0; i < count; i++)

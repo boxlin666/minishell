@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   loop.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/28 20:46:36 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/29 18:21:19 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,7 +110,7 @@ void	shell_loop(t_shell_data *shell_data)
 	char	*line;
 
 	line = NULL;
-	//setup_signal_interactive();
+	setup_signal_interactive();
 	while (1)
 	{
 		if(shell_data->is_interactive)
