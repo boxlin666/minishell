@@ -3,19 +3,17 @@
 /*                                                        :::      ::::::::   */
 /*   export.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:23:41 by helin             #+#    #+#             */
-/*   Updated: 2025/10/28 20:06:04 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/29 18:11:21 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "builtin.h"
 #include "libft.h"
 #include "stdio.h"
-#include "xwarp.h"
 #include "utils.h"
-#include "libft.h"
 
 /*
 * This function handles a single argument for the 'export' command.
@@ -72,7 +70,7 @@ static int process_export_argument(char *arg, t_shell_data *shell_data)
         if (value != NULL) // Only update value if one was provided ("VAR=" or "VAR=val")
         {
             free(existing_var->value);
-            existing_var->value = xstrdup(value); // xstrdup handles NULL if needed
+            existing_var->value = ft_strdup(value); // xstrdup handles NULL if needed
         }
         // If 'value' is NULL (from "export VAR"), we do nothing to the value,
         // just ensure it's marked for export.

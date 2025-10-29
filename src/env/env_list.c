@@ -3,35 +3,33 @@
 /*                                                        :::      ::::::::   */
 /*   env_list.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 11:51:57 by helin             #+#    #+#             */
-/*   Updated: 2025/10/28 20:05:37 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/29 18:13:39 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "env.h"
 #include "libft.h"
 #include "utils.h"
-#include "xwarp.h"
 
 t_env *env_new(char *key, char *value)
 {
-    t_env *node = xmalloc(sizeof(t_env));
+    t_env *node = ft_calloc(1, sizeof(t_env));
     if (!node)
         return NULL;
-    node->key = xstrdup(key);
+    node->key = ft_strdup(key);
     if(value)
-        node->value = xstrdup(value);
+        node->value = ft_strdup(value);
     else
         node->value = NULL;
     if (!node->key)
     {
-        // ?
-        xfree(node->key);
+        free(node->key);
         if(node->value)
-            xfree(node->value);
-        xfree(node);
+            free(node->value);
+        free(node);
         return NULL;
     }
     node->next = NULL;
@@ -199,7 +197,7 @@ void env_remove_key(t_env **head, char *key_to_remove)
 {
     if(!head || !*head || !key_to_remove)
         return;
-    
+
     t_env *current = *head;
     t_env *prev = NULL;
 
@@ -209,7 +207,7 @@ void env_remove_key(t_env **head, char *key_to_remove)
         free_env_node(current);
         return;
     }
-    
+
     while (current != NULL && ft_strcmp(current->key, key_to_remove) != 0)
     {
         prev = current;

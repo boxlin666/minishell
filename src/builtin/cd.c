@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   cd.c                                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:13:50 by helin             #+#    #+#             */
-/*   Updated: 2025/10/28 17:51:33 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/29 18:10:43 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 #include <stdio.h>
 #include <errno.h>
 #include <linux/limits.h>
-#include "xwarp.h"
 #include "libft.h"
 
 /*
