@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 09:54:40 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 18:16:10 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/29 22:00:07 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,58 +40,63 @@ char	*ft_strjoin3(char *s1, char *s2, char *s3)
 	return (res);
 }
 
-/**
- * @brief  Check a string whether it is a valid identifier
- *
- * @param  : The string to check
- * @return Returns 1 if valid, otherwise 0.
- */
-int is_valid_identifier(char *key)
+int	is_valid_identifier(char *key)
 {
-    if(!key || *key == '\0' || ((!ft_isalpha(*key) && *key != '_')))
-        return 0;
-    key++;
-    while(*key)
-    {
-        if(!ft_isalnum(*key) && *key != '_')
-            return 0;
-        key++;
-    }
-    return 1;
+	if (!key || *key == '\0' || ((!ft_isalpha(*key) && *key != '_')))
+		return (0);
+	key++;
+	while (*key)
+	{
+		if (!ft_isalnum(*key) && *key != '_')
+			return (0);
+		key++;
+	}
+	return (1);
 }
 
-int is_valid_exit_arg(const char *arg, long *value)
+static int	parse_digits_and_check_overflow(const char *arg, int sign,
+		long *result)
 {
-    int sign = 1;
-    long result = 0;
+	long	res_val;
+	int		digit;
 
-    if (!arg || !*arg)
-        return 0;
-    if (*arg == '-' || *arg == '+')
-    {
-        if (*arg == '-')
-            sign = -1;
-        arg++;
-    }
+	res_val = 0;
+	if (!*arg)
+		return (0);
+	while (*arg)
+	{
+		if (*arg < '0' || *arg > '9')
+			return (0);
+		digit = *arg - '0';
+		if (sign == 1 && res_val > (LONG_MAX - digit) / 10)
+			return (0);
+		if (sign == -1 && -1 * res_val < (LONG_MIN + digit) / 10)
+			return (0);
+		res_val = res_val * 10 + digit;
+		arg++;
+	}
+	*result = res_val * sign;
+	return (1);
+}
 
-    if (!*arg)
-        return 0;
+int	is_valid_exit_arg(const char *arg, long *value)
+{
+	int		sign;
+	long	result;
 
-    while (*arg)
-    {
-        if (*arg < '0' || *arg > '9')
-            return 0;
-
-        int digit = *arg - '0';
-
-        if (sign == 1 && result > (LONG_MAX - digit) / 10)
-            return 0;
-        if (sign == -1 && -result < (LONG_MIN + digit) / 10)
-            return 0;
-        result = result * 10 + digit;
-        arg++;
-    }
-    if (value)
-        *value = result * sign;
-    return 1;
+	sign = 1;
+	result = 0;
+	if (!arg || !*arg)
+		return (0);
+	if (*arg == '-' || *arg == '+')
+	{
+		if (*arg == '-')
+			sign = -1;
+		arg++;
+	}
+	if (!parse_digits_and_check_overflow(arg, sign, &result))
+		return (0);
+	if (value)
+		*value = result;
+	return (1);
 }

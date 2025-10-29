@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:23:41 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 18:11:21 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/29 20:40:53 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,118 +16,91 @@
 #include "utils.h"
 
 /*
-* This function handles a single argument for the 'export' command.
-* It must correctly distinguish between "VAR" (value=NULL) and "VAR=" (value="").
-* It must NOT modify the input 'arg' string.
-*
-* Returns 0 on success, 1 on invalid identifier.
-*/
-static int process_export_argument(char *arg, t_shell_data *shell_data)
+ * 将键值对应用到环境列表。
+ * 如果 'key' 已存在，则更新其 'value'（如果 'value' 不为 NULL）
+ * 并将其标记为 'exported'。
+ * 如果 'key' 不存在，则添加一个新的环境变量。
+ */
+static void	apply_export(t_shell_data *shell_data, char *key, char *value)
 {
-    char *key;
-    char *value;
-    char *eq_ptr;
-    t_env *existing_var;
-    int has_equal_sign;
+	t_env	*existing_var;
 
-    eq_ptr = ft_strchr(arg, '=');
-    has_equal_sign = (eq_ptr != NULL); // Store if '=' was found
-    value = NULL;
-    key = NULL;
+	existing_var = env_get(shell_data->env_list, key);
+	if (existing_var)
+	{
+		if (value != NULL)
+		{
+			free(existing_var->value);
+			existing_var->value = ft_strdup(value);
+		}
+		existing_var->exported = 1;
+	}
+	else
+		env_add_back(&shell_data->env_list, key, value);
+}
 
-    if (has_equal_sign)
-    {
-        // Case: "VAR=value" or "VAR="
-        // We must allocate a new string for the key to avoid modifying 'arg'.
-        key = ft_substr(arg, 0, eq_ptr - arg);
-        if (!key)
-            return (1); // Malloc error, treat as failure
-        value = eq_ptr + 1; // Value is everything after '=' (can be "")
-    }
-    else
-    {
-        // Case: "VAR"
-        // Key is the whole argument. No value is assigned.
-        key = arg;
-        value = NULL;
-    }
+static void	free_key_if_allocated(char *key, char *eq_ptr)
+{
+	if (eq_ptr != NULL)
+		free(key);
+}
 
-    // Now 'key' is set (either to 'arg' or a new string) and 'value' is set.
-    // We can proceed without mutating 'arg'.
-    if (!is_valid_identifier(key))
-    {
-        ft_fprintf(2, "minishell: export: `%s': not a valid identifier\n", arg);
-        if (has_equal_sign)
-            free(key); // Free the key we allocated with ft_substr
-        return (1);
-    }
+static int	process_export_argument(char *arg, t_shell_data *shell_data)
+{
+	char	*key;
+	char	*value;
+	char	*eq_ptr;
 
-    // The identifier is valid. Find if it already exists.
-    existing_var = env_get(shell_data->env_list, key);
-    if (existing_var)
-    {
-        // Variable exists: update it.
-        if (value != NULL) // Only update value if one was provided ("VAR=" or "VAR=val")
-        {
-            free(existing_var->value);
-            existing_var->value = ft_strdup(value); // xstrdup handles NULL if needed
-        }
-        // If 'value' is NULL (from "export VAR"), we do nothing to the value,
-        // just ensure it's marked for export.
-        existing_var->exported = 1;
-    }
-    else
-    {
-        // Variable does not exist: add it.
-        // We assume env_add_back STRDUPS both key and value internally.
-        // This function will correctly add:
-        // - "VAR" with value=NULL (if export VAR)
-        // - "VAR" with value=""  (if export VAR=)
-        env_add_back(&shell_data->env_list, key, value);
-    }
-
-    // Clean up the key if we allocated it
-    if (has_equal_sign)
-        free(key);
-
-    return (0);
+	eq_ptr = ft_strchr(arg, '=');
+	value = NULL;
+	if (eq_ptr != NULL)
+	{
+		key = ft_substr(arg, 0, eq_ptr - arg);
+		if (!key)
+			return (1);
+		value = eq_ptr + 1;
+	}
+	else
+		key = arg;
+	if (!is_valid_identifier(key))
+	{
+		ft_fprintf(2, "minishell: export: `%s': not a valid identifier\n", arg);
+		free_key_if_allocated(key, eq_ptr);
+		return (1);
+	}
+	apply_export(shell_data, key, value);
+	free_key_if_allocated(key, eq_ptr);
+	return (0);
 }
 
 /*
-* The builtin export command.
-* Handles exporting variables to the environment.
-* Returns 2 for an invalid option, 1 for an invalid identifier, and 0 for success.
-* (This function was already correct)
-*/
-int builtin_export(char **argv, t_shell_data *shell_data)
+ * The builtin export command.
+ * Handles exporting variables to the environment.
+ * Returns 2 for an invalid option, 1 for an invalid identifier,
+	and 0 for success.
+ */
+int	builtin_export(char **argv, t_shell_data *shell_data)
 {
-    int i;
-    int exit_status;
+	int	i;
+	int	exit_status;
 
-    i = 1;
-    exit_status = 0;
-    if (argv[i] == NULL)
-    {
-        // No arguments: print the sorted environment
-        env_print_sorted(shell_data->env_list);
-        return (0);
-    }
-    while (argv[i])
-    {
-        // First, check for invalid options (e.g., -a, -n)
-        // Bash doesn't accept any options for export, just variables.
-        if (argv[i][0] == '-' && argv[i][1] != '\0')
-        {
-            ft_fprintf(2, "minishell: export: %s: invalid option\n", argv[i]);
-            // Bash seems to print the whole arg, e.g., "export: -a: invalid option"
-            // It also sets status 2
-            return (2); // Invalid options immediately return 2
-        }
-
-        // If not an option, process it as a variable
-        if (process_export_argument(argv[i], shell_data) != 0)
-            exit_status = 1; // Set exit status to 1 on identifier error
-        i++;
-    }
-    return (exit_status);
+	i = 1;
+	exit_status = 0;
+	if (argv[i] == NULL)
+	{
+		env_print_sorted(shell_data->env_list);
+		return (0);
+	}
+	while (argv[i])
+	{
+		if (argv[i][0] == '-' && argv[i][1] != '\0')
+		{
+			ft_fprintf(2, "minishell: export: %s: invalid option\n", argv[i]);
+			return (2);
+		}
+		if (process_export_argument(argv[i], shell_data) != 0)
+			exit_status = 1;
+		i++;
+	}
+	return (exit_status);
 }
