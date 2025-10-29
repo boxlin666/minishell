@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/28 20:38:13 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/29 22:56:46 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,23 +17,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-
-/**
- * @brief detect if a string is ended with "$"
- * this is a helper function for function "assemble_segments"
- * in lexer_expander.c file
- */
-int	dollar_ended_str(char *str)
-{
-	int	last_index;
-
-	last_index = ft_strlen(str) - 1;
-	if (last_index < 0)
-		return (0);
-	if (str[last_index] == '$')
-		return (1);
-	return (0);
-}
 
 /**
  * @brief handle the special variable "$?" (exit code variable)
@@ -104,31 +87,11 @@ int	expander_helper(char *src, char *dst,
 	return (index->src += ft_strlen(var_name), free(var_name), 1);
 }
 
-/**
-* @brief the main expand function to expand variable
-* from each segment node content (src)
-* dst considered as result of expansion process.
-* used for function "expand_token_list"
-* @note ATTENTION: all the special variables such as
-* "$0-9 $$ $! $# $* $@ $-" will not be expanded and
-* will be transformed as empty string as expansion output
-* EXCEPT $? will be expanded as exit code from last cmd line
-*/
-char	*expander(char *src, t_shell_data *shell_data)
+bool	fill_dst(char *src, char *dst, t_expander_index index,
+		t_shell_data *shell_data)
 {
-	char				*dst;
-	int					len_dst;
-	t_expander_index	index;
-	char				next_char;
+	char	next_char;
 
-	len_dst = ft_strlen_expand(src, shell_data);
-	if (len_dst == -1)
-		return (NULL);
-	dst = malloc(len_dst + 1);
-	if (!dst)
-		return (NULL);
-	index.src = 0;
-	index.dst = 0;
 	while (src[index.src])
 	{
 		if (src[index.src] == '$')
@@ -144,12 +107,41 @@ char	*expander(char *src, t_shell_data *shell_data)
 			else
 			{
 				if (!expander_helper(src, dst, &index, shell_data))
-					return (free(dst), NULL);
+					return (free(dst), false);
 			}
 		}
 		else
 			ft_memcpy(&dst[index.dst++], &src[index.src++], 1);
 	}
 	dst[index.dst] = '\0';
+	return (true);
+}
+
+/**
+* @brief the main expand function to expand variable
+* from each segment node content (src)
+* dst considered as result of expansion process.
+* used for function "expand_token_list"
+* @note ATTENTION: all the special variables such as
+* "$0-9 $$ $! $# $* $@ $-" will not be expanded and
+* will be transformed as empty string as expansion output
+* EXCEPT $? will be expanded as exit code from last cmd line
+*/
+char	*expander(char *src, t_shell_data *shell_data)
+{
+	char				*dst;
+	int					len_dst;
+	t_expander_index	index;
+
+	len_dst = ft_strlen_expand(src, shell_data);
+	if (len_dst == -1)
+		return (NULL);
+	dst = malloc(len_dst + 1);
+	if (!dst)
+		return (NULL);
+	index.src = 0;
+	index.dst = 0;
+	if (fill_dst(src, dst, index, shell_data) == false)
+		return (NULL);
 	return (dst);
 }

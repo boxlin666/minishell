@@ -6,27 +6,17 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/21 19:46:12 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/28 20:36:30 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/29 23:04:56 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 #include "libft.h"
+#include "lexer.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-
-/**
-* @brief detect the special character for variable
-*/
-int	detect_special_var_c(char c)
-{
-	if (ft_isdigit(c) || c == '?' || c == '$' || c == '!'
-		|| c == '#' || c == '*' || c == '@' || c == '-')
-		return (1);
-	return (0);
-}
 
 /**
  * @brief detect the special variable : "$0-9 $? $$ $! $# $* $@ $-"
@@ -73,6 +63,19 @@ int	get_var_len(char *str)
 	return (var_len);
 }
 
+char	*get_var_content(t_shell_data *shell_data, char *tmp_var)
+{
+	t_env	*env_list;
+	char	*var_content;
+
+	env_list = env_get(shell_data->env_list, tmp_var);
+	if (env_list)
+		var_content = env_list->value;
+	else
+		return (NULL);
+	return (var_content);
+}
+
 /**
 * @brief update the length of str after expansion => len_str
 */
@@ -80,12 +83,9 @@ int	handle_dollar_expansion(char *str, int *i, int *len_str,
 		t_shell_data *shell_data)
 {
 	char	*var_name;
-	char	*var_content;
 	char	*tmp_var;
-	char	empty_str[1];
-	t_env	*env_list;
+	char	*var_content;
 
-	empty_str[0] = '\0';
 	var_name = ft_substr(str, 0, get_var_len(str));
 	if (!var_name)
 		return (0);
@@ -100,11 +100,7 @@ int	handle_dollar_expansion(char *str, int *i, int *len_str,
 		return ((*i) += 2, free(var_name), 1);
 	}
 	tmp_var = var_name + 1;
-	env_list = env_get(shell_data->env_list, tmp_var);
-	if (!env_list)
-		var_content = empty_str;
-	else
-		var_content = env_list->value;
+	var_content = get_var_content(shell_data, tmp_var);
 	if (var_content)
 		(*len_str) += ft_strlen(var_content);
 	(*i) += ft_strlen(var_name);
