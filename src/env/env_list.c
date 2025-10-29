@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 11:51:57 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 20:57:04 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/29 22:14:35 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,20 +37,6 @@ t_env	*env_new(char *key, char *value)
 	node->next = NULL;
 	node->exported = 1;
 	return (node);
-}
-
-void	env_print(t_env *env_list)
-{
-	while (env_list)
-	{
-		if (env_list->value && *env_list->value)
-		{
-			ft_putstr_fd(env_list->key, 1);
-			ft_putstr_fd("=", 1);
-			ft_putendl_fd(env_list->value, 1);
-		}
-		env_list = env_list->next;
-	}
 }
 
 void	env_clear(t_env **env_list)
