@@ -60,7 +60,7 @@ valgrind_lexer_test:
 	@echo "=======Running Valgrind on Lexer Test Runner...======="
 	@$(CC) $(CFLAGS) -o $(LEX_TEST_NAME) $(LEX_SRCS) $(LIBS)
 	@./tests/lexer_test/run_lexer_test.sh
-	rm -f ./$(LEX_TEST_NAME)
+	#rm -f ./$(LEX_TEST_NAME)
 
 valgrind_parser_test:
 	@echo "=======Running Valgrind on Lexer Test Runner...======="
