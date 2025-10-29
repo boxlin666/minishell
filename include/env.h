@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   env.h                                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 10:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/10/25 22:07:09 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/29 20:58:13 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,6 @@ int					env_set(t_env **env_list, const char *key,
 int					env_unset(t_env **env_list, const char *key);
 char				**env_to_envp(t_env *env_list);
 void				env_clear(t_env **env_list);
-void				env_print(t_env *env_list);
 void				env_print_sorted(t_env *env_list);
 void				free_env_node(t_env *node);
 void				env_remove_key(t_env **head, char *key_to_remove);
