@@ -6,15 +6,15 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 17:18:49 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/30 18:37:54 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #ifndef PARSER_H
-#define PARSER_H
+# define PARSER_H
 
 # include "lexer.h"
-#include <stdbool.h>
+# include <stdbool.h>
 # include <sys/types.h>
 
 /**
@@ -24,26 +24,27 @@
  */
 typedef enum e_redir_type
 {
-	REDIR_NONE,    /**< Should not be used in a list, signifies no redirection. */
-	REDIR_INPUT,   /**< Input redirection: < */
-	REDIR_OUTPUT,  /**< Output redirection (truncate): > */
-	REDIR_HEREDOC, /**< Here-document: << */
-	_REDIR_APPEND   /**< Output redirection (append): >> */
+	REDIR_NONE,
+	REDIR_INPUT,
+	REDIR_OUTPUT,
+	REDIR_HEREDOC,
+	_REDIR_APPEND
 }	t_redir_type;
 
 /**
  * @struct s_redir
  * @brief  Represents a single I/O redirection.
  * This struct is intended to be stored as the `content` of a t_list node.
+ * filename: < For <, >, >>: the file path.
+ * << for the delimite string.
+ * to_expand: <<: true if the delimiter was not quoted
  */
 typedef struct s_redir
 {
-	char			*filename;    /**< For <, >, >>: the file path.
-	                               * For <<: the delimiter string. */
-	t_redir_type	type;         /**< The type of redirection from e_redir_type. */
-	bool			to_expand;    /**< For <<: true if the delimiter was not quoted,
-	                               * meaning variables inside should be expanded. */
-	int				heredoc_fd;   /**< For <<: the read end of the heredoc pipe. */
+	char			*filename;
+	t_redir_type	type;
+	bool			to_expand;
+	int				heredoc_fd;
 }	t_redir;
 
 /**
@@ -52,35 +53,21 @@ typedef struct s_redir
  */
 typedef struct s_simple_cmd
 {
-	char	**argv; /**< 命令及其参数的数组，例如 {"ls", "-l", NULL} */
-
+	char	**argv;
 }	t_simple_cmd;
 
-/**
- * @struct s_exec_ctx
- * @brief 传递执行时状态的上下文（用于绕过 Norm 的4参数限制）
- *
- * 这个结构体在递归执行 AST 时，在栈上创建并传递。
- * 它携带了“当前”命令节点需要的所有运行时信息。
- */
 typedef struct s_exec_ctx
 {
-    int     in_fd;        // 当前命令应从哪里读取 (默认为 STDIN_FILENO)
-    int     out_fd;       // 当前命令应写到哪里 (默认为 STDOUT_FILENO)
-
-    t_env   *env_list;    // 环境变量
-    int     *last_status; // 指向 $? 的指针，以便修改它
-    t_list  **pid_list;   // 指向一个 pid 列表的指针，用于收集管道中的所有 pid
-    bool    is_pipe;      // (或其他标志) 标记当前是否在管道中
-
-    // 【关键修改】
-    // 移除 'int fd_to_close;'
-    // 替换为一个列表，用于追踪 *所有* 打开的 FD (pipe FDs, file FDs)
-    // 列表的 content 应该是 (int *)
-    t_list  *open_fds;
-	int setup_pipe;
-    t_shell_data    *shell_data;
-}   t_exec_ctx;
+	int				in_fd;
+	int				out_fd;
+	t_env			*env_list;
+	int				*last_status;
+	t_list			**pid_list;
+	bool			is_pipe;
+	t_list			*open_fds;
+	int				setup_pipe;
+	t_shell_data	*shell_data;
+}	t_exec_ctx;
 
 typedef enum e_node_type
 {
@@ -94,8 +81,8 @@ typedef enum e_node_type
 
 typedef struct s_ast_node
 {
-	t_node_type			type;
-	t_list *redirs;
+	t_node_type		type;
+	t_list		*redirs;
 	union
 	{
 		t_simple_cmd	*cmd_node;

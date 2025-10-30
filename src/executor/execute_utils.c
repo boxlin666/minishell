@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_utils.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 18:02:55 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 21:47:24 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 17:56:20 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,7 +47,7 @@ void	restore_node_io(t_exec_ctx *ctx, int original_fds[2])
 void	handle_special_signal(int sig)
 {
 	if (sig == SIGQUIT)
-		ft_fprintf(2, "(core dumped)\n");
+		ft_fprintf(2, "Quit (core dumped)\n");
 	else if (sig == SIGINT)
 		ft_fprintf(2, "\n");
 }

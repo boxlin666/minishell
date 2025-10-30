@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtin.h                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 15:29:06 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:56:29 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 18:01:33 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,12 +16,6 @@
 # include "minishell.h"
 # include "env.h"
 # include "parser.h"
-
-typedef struct s_builtin
-{
-    const char  *name;
-    int         (*func)(char **argv, t_shell_data *shell_data);
-}   t_builtin;
 
 /* echo - print parametres to stdout */
 int	builtin_echo(char **argv);
@@ -42,10 +36,12 @@ int	builtin_unset(char **argv, t_shell_data *shell_data);
 int	builtin_env(char **argv, t_exec_ctx *ctx);
 
 /* exit - exit minishell */
-int	builtin_exit(t_ast_node *node, char **argv, t_exec_ctx *ctx, int original_fds[2]);
+int	builtin_exit(t_ast_node *node, char **argv,
+		t_exec_ctx *ctx, int original_fds[2]);
 
-int is_builtin(const char *cmd);
+int	is_builtin(const char *cmd);
 
-int exec_builtin(t_ast_node *node, char **argv, t_exec_ctx *ctx, int original_fds[2]);
+int	exec_builtin(t_ast_node *node, char **argv,
+		t_exec_ctx *ctx, int original_fds[2]);
 
 #endif

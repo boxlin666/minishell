@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 12:35:34 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 17:34:41 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/30 17:47:31 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,15 +42,6 @@ static void	restore_io_context(t_exec_ctx *ctx, int original_io[3])
 	ctx->is_pipe = (bool)original_io[2];
 }
 
-// static int	handle_pipe_left_fail(t_exec_ctx *ctx, int pipe_fds[2],
-// 		int original_io[3], int status)
-// {
-// 	close(pipe_fds[1]);
-// 	close(pipe_fds[0]);
-// 	restore_io_context(ctx, original_io);
-// 	return (status);
-// }
-
 static int	run_pipe_execution(t_ast_node *root, t_ast_node *node,
 		t_exec_ctx *ctx, int pipe_fds[2])
 {
@@ -63,7 +54,6 @@ static int	run_pipe_execution(t_ast_node *root, t_ast_node *node,
 	ctx->out_fd = pipe_fds[1];
 	ctx->is_pipe = true;
 	execute_node(root, node->data.binary_op.left, ctx);
-	
 	close(pipe_fds[1]);
 	ctx->out_fd = original_io[1];
 	ctx->in_fd = pipe_fds[0];
