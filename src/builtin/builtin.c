@@ -6,13 +6,22 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:03:33 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 20:23:38 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 13:56:07 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "builtin.h"
 #include "libft.h"
 
+/**
+ * @brief Checks if a given command name is a shell builtin.
+ *
+ * This function performs a read-only check against a hardcoded
+ * list of builtin command strings.
+ *
+ * @param cmd The command string to check (e.g., "echo").
+ * @return 1 if the command is a builtin, 0 otherwise.
+ */
 int	is_builtin(const char *cmd)
 {
 	if (!cmd)
@@ -25,6 +34,18 @@ int	is_builtin(const char *cmd)
 	return (0);
 }
 
+/**
+ * @brief Dispatches and executes the appropriate builtin function.
+ *
+ * Based on argv[0], this function routes execution to the
+ * corresponding 'builtin_...' function, passing necessary context.
+ *
+ * @param root         The AST node (for 'exit' cleanup).
+ * @param argv         The argument vector for the builtin command.
+ * @param ctx          The execution context (containing shell data).
+ * @param original_fds The original std_in/std_out (for 'exit' cleanup).
+ * @return The exit status code of the executed builtin.
+ */
 int	exec_builtin(t_ast_node *root, char **argv, t_exec_ctx *ctx,
 		int original_fds[2])
 {
@@ -35,7 +56,7 @@ int	exec_builtin(t_ast_node *root, char **argv, t_exec_ctx *ctx,
 	else if (!ft_strcmp(argv[0], "cd"))
 		return (builtin_cd(argv, ctx->shell_data));
 	else if (!ft_strcmp(argv[0], "pwd"))
-		return (builtin_pwd(argv));
+		return (builtin_pwd());
 	else if (!ft_strcmp(argv[0], "export"))
 		return (builtin_export(argv, ctx->shell_data));
 	else if (!ft_strcmp(argv[0], "unset"))

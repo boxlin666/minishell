@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtin.h                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 15:29:06 by helin             #+#    #+#             */
-/*   Updated: 2025/10/28 17:16:54 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/30 13:56:29 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,8 +19,8 @@
 
 typedef struct s_builtin
 {
-    const char  *name;  
-    int         (*func)(char **argv, t_shell_data *shell_data); 
+    const char  *name;
+    int         (*func)(char **argv, t_shell_data *shell_data);
 }   t_builtin;
 
 /* echo - print parametres to stdout */
@@ -30,7 +30,7 @@ int	builtin_echo(char **argv);
 int	builtin_cd(char **argv, t_shell_data *shell_data);
 
 /* pwd - print current working_dir */
-int	builtin_pwd(char **argv);
+int	builtin_pwd(void);
 
 /* export - add or modify env variables */
 int	builtin_export(char **argv, t_shell_data *shell_data);

@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 20:31:18 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 13:58:16 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,6 +61,19 @@ static void	handle_exit_valid_arg(t_ast_node *node, t_exec_ctx *ctx,
 	exit(ctx->shell_data->exit_status);
 }
 
+/**
+ * @brief Executes the 'exit' builtin command.
+ *
+ * Handles shell termination, printing "exit" in interactive mode.
+ * It validates the exit argument (if provided) and calls specific
+ * helper functions (handle_exit_...) to perform the cleanup and exit.
+ *
+ * @param node         The AST root node (for cleanup).
+ * @param argv         The command's argument vector.
+ * @param ctx          The execution context (for cleanup).
+ * @param original_fds The original std_in/std_out (for cleanup).
+ * @return Does not return on success. Returns 1 on "too many arguments" error.
+ */
 int	builtin_exit(t_ast_node *node, char **argv, t_exec_ctx *ctx,
 		int original_fds[2])
 {

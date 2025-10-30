@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/16 13:19:03 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 20:56:25 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 14:38:49 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,9 +15,6 @@
 #include "utils.h"
 #include <stdio.h>
 
-/*
- * 使用冒泡排序算法，根据 'key' 字段对 t_env 指针数组进行排序。
- */
 static void	bubble_sort_env(t_env **arr, int n)
 {
 	int		swapped;
