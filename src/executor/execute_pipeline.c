@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_pipeline.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 12:35:34 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 22:42:36 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 17:19:46 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,14 +42,14 @@ static void	restore_io_context(t_exec_ctx *ctx, int original_io[3])
 	ctx->is_pipe = (bool)original_io[2];
 }
 
-static int	handle_pipe_left_fail(t_exec_ctx *ctx, int pipe_fds[2],
-		int original_io[3], int status)
-{
-	close(pipe_fds[1]);
-	close(pipe_fds[0]);
-	restore_io_context(ctx, original_io);
-	return (status);
-}
+// static int	handle_pipe_left_fail(t_exec_ctx *ctx, int pipe_fds[2],
+// 		int original_io[3], int status)
+// {
+// 	close(pipe_fds[1]);
+// 	close(pipe_fds[0]);
+// 	restore_io_context(ctx, original_io);
+// 	return (status);
+// }
 
 static int	run_pipe_execution(t_ast_node *root, t_ast_node *node,
 		t_exec_ctx *ctx, int pipe_fds[2])
@@ -64,11 +64,7 @@ static int	run_pipe_execution(t_ast_node *root, t_ast_node *node,
 	ctx->out_fd = pipe_fds[1];
 	ctx->is_pipe = true;
 	left_side_status = execute_node(root, node->data.binary_op.left, ctx);
-	if (left_side_status != 0)
-	{
-		return (handle_pipe_left_fail(ctx, pipe_fds, original_io,
-				left_side_status));
-	}
+	
 	close(pipe_fds[1]);
 	ctx->out_fd = original_io[1];
 	ctx->in_fd = pipe_fds[0];
@@ -86,6 +82,7 @@ int	execute_pipeline(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 	{
 		perror("pipe");
 		ctx->shell_data->exit_status = 1;
+		ctx->setup_pipe = 1;
 		return (1);
 	}
 	add_fd_to_close_list(ctx, pipe_fds[0]);

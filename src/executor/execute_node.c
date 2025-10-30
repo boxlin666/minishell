@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_node.c                                     :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:37:56 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 21:47:31 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 17:19:10 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,8 @@ int	execute_node(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 	int		setup_status;
 	t_list	**original_pid_list_ptr;
 
+	if(ctx->setup_pipe)
+		return 1;
 	setup_status = 0;
 	if (!node)
 		return (setup_status);
