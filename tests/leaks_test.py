@@ -22,7 +22,7 @@ class Colors:
         """Prints a colored message"""
         print(f"{color}{message}{Colors.END}")
 
-# --- 2. Configuration & Test Suites (MODIFIED) ---
+# --- 2. Configuration & Test Suites (No change needed) ---
 
 # Default configuration (can be overridden by command-line args)
 DEFAULT_MINISHELL_PATH = "./minishell"
@@ -69,7 +69,52 @@ TEST_SUITES = {
         "exit"
     ],
 
-    # --- (已修改) 针对 Bonus 部分添加了更多测试 ---
+    # --- (New Suite) Tests for built-in commands ---
+    "builtins": [
+        # Test echo (simple, -n flag, multiple flags, no args)
+        "echo hello world",
+        "echo -n no newline",
+        "echo -n -n -n multiple flags",
+        "echo", # Test no args
+
+        # Test cd and pwd (absolute, relative, errors, and HOME)
+        "pwd", # Initial directory
+        "mkdir -p /tmp/ms_test_dir", # Setup a test directory
+        "cd /tmp/ms_test_dir",
+        "pwd", # Should show /tmp/ms_test_dir
+        "cd ..",
+        "pwd", # Should show /tmp
+        "rmdir /tmp/ms_test_dir", # Cleanup
+        "cd /non/existent/path", # Error case
+        "pwd", # Should be unchanged
+        "cd", # Go home (if HOME is set)
+        "pwd", # Check home directory
+
+        # Test export and env
+        "export MY_VAR=Hello",
+        "export MY_VAR2=World",
+        "env | grep MY_VAR",
+        "env | grep MY_VAR2",
+        "export", # List all env vars (should be sorted)
+        "export A=1 B=2 C=3", # Multiple assignments
+        "env | grep A",
+        "export INVALID-VAR=test", # Invalid identifier
+        "export 1WRONG=test", # Invalid identifier (starts with number)
+        "env", # Show all
+
+        # Test unset
+        "export TO_DELETE=123",
+        "env | grep TO_DELETE", # Verify it exists
+        "unset TO_DELETE",
+        "env | grep TO_DELETE", # Verify it's gone
+        "unset 1WRONG", # Invalid identifier
+        "unset PATH", # Unset a critical variable
+        "env | grep PATH", # Should be gone
+
+        "exit" # End suite
+    ],
+    # --- (End of New Suite) ---
+
     "bonus": [
         # --- 1. 逻辑运算符 (&&, ||) ---
         "echo A && echo B",
@@ -117,7 +162,7 @@ TEST_SUITES = {
         "exit"
     ],
 
-    # --- (已修改) 'all' 套件现在也包含所有新的 bonus 测试 ---
+    # --- (已修改) 'all' 套件现在也包含所有新的 bonus 和 builtin 测试 ---
     "all": [
         # --- Mandatory part ---
         "ls -l",
@@ -144,42 +189,64 @@ TEST_SUITES = {
         "| ls",
         "echo >",
 
+        # --- (New) Added Built-in Tests ---
+        "echo hello world",
+        "echo -n no newline",
+        "echo -n -n -n multiple flags",
+        "echo",
+        "pwd",
+        "mkdir -p /tmp/ms_test_dir",
+        "cd /tmp/ms_test_dir",
+        "pwd",
+        "cd ..",
+        "pwd",
+        "rmdir /tmp/ms_test_dir",
+        # "cd /non/existent/path", # Note: Already in 'errors' section
+        "pwd", # Check that pwd after failed cd is unchanged
+        "cd",
+        "pwd",
+        "export MY_VAR=Hello",
+        "export MY_VAR2=World",
+        "env | grep MY_VAR",
+        "export",
+        "export A=1 B=2 C=3",
+        "env | grep A",
+        "export INVALID-VAR=test",
+        # "export 1WRONG=test", # Note: Already in 'errors' section as 'export 1VAR=fail'
+        "env",
+        "export TO_DELETE=123",
+        "env | grep TO_DELETE",
+        "unset TO_DELETE",
+        "env | grep TO_DELETE",
+        "unset 1WRONG", # Test unset with invalid identifier
+        "unset PATH",
+        "env | grep PATH",
+        # --- (End of New Built-in Tests) ---
+
         # --- Bonus part (包含新增的) ---
         "echo A && echo B",
         "/bin/false || echo C",
         "/bin/false && echo 'SHOULD_NOT_PRINT'",
         "echo 'SHOULD_PRINT' || echo 'SHOULD_NOT_PRINT'",
-
-        # (新增)
         "cd /no/such/dir && echo 'NOT_PRINTED'",
         "cd /no/such/dir || echo 'CD_FAILED'",
         "/bin/false && (ls | wc -l > outfile_bonus_leak)",
         "echo A > outfile_A && echo B > outfile_B",
-
         "(echo 'hello from subshell')",
         "(ls -l | wc -l)",
         "(echo 'subshell redir' > outfile_bonus)",
-
-        # (新增)
         "(export A=1; echo \"A is $A\") && echo \"A is $A\"",
         "(cd /tmp) && pwd",
         "( ( (echo 'deep nesting') ) )",
-
         "(echo A && (echo B || echo C))",
         "(/bin/false || echo A) | (grep A && echo B)",
-
         "echo A &&",
         "echo A || | echo B",
         "(echo A",
-
-        # (新增)
         "echo A && && echo B",
         ")",
         "((echo A)",
-
         "echo *",
-
-        # (新增)
         "echo \"*\"",
         "echo M*efile",
         "echo no_such_file*",
@@ -189,7 +256,7 @@ TEST_SUITES = {
         "exit"
     ]
 }
-# --- Helper Functions (Output translated) ---
+# --- Helper Functions (No change needed) ---
 
 def clean_logs(log_file):
     """Cleans up old log and test files before the test."""
@@ -292,13 +359,26 @@ def run_tests(minishell_path, log_file, timeout, commands):
         else:
             print("\n--- Process STDERR (Empty) ---")
 
-        # Write captured stderr (Valgrind report) to the file
+        # --- (已修改) ---
+        # Write captured stderr (Valgrind report) AND commands to the file
         try:
             with open(log_file, 'w', encoding='utf-8') as f:
+                # 在写入 Valgrind 报告前，先写入执行的命令
+                f.write("=" * 80 + "\n")
+                f.write(f" EXECUTED TEST SUITE COMMANDS (Suite: {sys.argv[sys.argv.index('-s') + 1] if '-s' in sys.argv else 'default'}):\n")
+                f.write("=" * 80 + "\n")
+                f.write(all_commands) # all_commands 已经包含了换行符
+                f.write("\n" + "=" * 80 + "\n")
+                f.write(" VALGRIND STDERR REPORT (see below):\n")
+                f.write("=" * 80 + "\n\n")
+
+                # 写入 Valgrind 的实际输出
                 f.write(stderr_data)
-            Colors.print(Colors.BLUE, f"   Valgrind report (from stderr) saved to '{log_file}'")
+
+            Colors.print(Colors.BLUE, f"   Commands and Valgrind report saved to '{log_file}'")
         except IOError as e:
             Colors.print(Colors.YELLOW, f"   Warning: Could not write Valgrind log file: {e}")
+        # --- (修改结束) ---
 
     return True
 
@@ -436,7 +516,7 @@ def analyze_report(log_file, minishell_path):
         return False
 
 
-# --- Main execution (Argparse help translated) ---
+# --- Main execution (No change needed) ---
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description="Run Minishell leak tests using Valgrind.",

@@ -6,21 +6,22 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 18:15:49 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 13:36:25 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "parser.h"
 #include "minishell.h"
+#include "parser.h"
 
-/**
- * [修改后]
- * 将 token 的内容复制一份，添加为 t_list 节点到 argv_list 的末尾。
- * * @param tokens    Token 列表的指针。
- * @param argv_list 临时 argv 列表的指针。
- * @return 1 (成功) 或 0 (失败, e.g., malloc 失败)。
+/*
+ * @brief Duplicates a token's content and appends it as a new
+ * node to the argv_list.
+ *
+ * @param tokens    A pointer to the token list.
+ * @param argv_list A pointer to the temporary argv list to append to.
+ * @return 1 on success, or 0 on failure (e.g., malloc failure).
  */
-int create_tmp_argv_list(t_list **tokens, t_list **argv_list)
+int	create_tmp_argv_list(t_list **tokens, t_list **argv_list)
 {
 	char	*content;
 	t_list	*new_argv;
@@ -29,20 +30,13 @@ int create_tmp_argv_list(t_list **tokens, t_list **argv_list)
 	if (!tokens || !*tokens)
 		return (0);
 	content = ((t_token *)(*tokens)->content)->result;
-
-	// [!! 关键修改 !!]
-	// 我们必须复制 (strdup) token 的内容。
-	// 原始的 token 列表在解析后可能会被释放，
-	// 我们需要为 AST (最终的 argv) 创建一个独立的副本。
 	content_copy = ft_strdup(content);
 	if (!content_copy)
 		return (0);
-
-	// 使用复制后的内容创建新节点
 	new_argv = ft_lstnew(content_copy);
 	if (!new_argv)
 	{
-		free(content_copy); // 释放刚才 strdup 的内存
+		free(content_copy);
 		return (0);
 	}
 	ft_lstadd_back(argv_list, new_argv);
@@ -50,12 +44,73 @@ int create_tmp_argv_list(t_list **tokens, t_list **argv_list)
 	return (1);
 }
 
-/**
- * [重构后] (合并了 parse_simple_command 和 parse_simple_command_helper)
- * 解析一个简单命令（包含单词和重定向）。
+/*
+ * @brief Processes the token loop for a simple command.
  *
- * @param tokens Token 列表的指针。
- * @return 成功时返回一个类型为 NODE_CMD 的 t_ast_node，失败时返回 NULL。
+ * Iterates while tokens are part of a simple command (WORD or REDIR).
+ * It populates the argv_list with words and adds redirections to the node.
+ *
+ * @param tokens     A pointer to the current position in the token list.
+ * @param node       The AST node (type NODE_CMD) to add redirections to.
+ * @param argv_list  A pointer to the list of arguments being built.
+ * @return 1 on success, 0 on failure (malloc error).
+ */
+static int	parse_simple_cmd_loop(t_list **tokens, t_ast_node *node,
+		t_list **argv_list)
+{
+	while (is_simple_cmd_start(*tokens))
+	{
+		if (peek_token_type(*tokens) == WORD)
+		{
+			if (!create_tmp_argv_list(tokens, argv_list))
+				return (0);
+		}
+		else if (is_redirection(peek_token_type(*tokens)))
+		{
+			if (add_redir_to_node(tokens, node) == -1)
+				return (0);
+		}
+	}
+	return (1);
+}
+
+/*
+ * @brief Finalizes the simple command node after parsing.
+ *
+ * This function checks if any tokens (argv or redirs) were parsed.
+ * If so, it converts the temporary argv_list into a char** array (cmd->argv).
+ * It handles all necessary cleanup in case of errors.
+ *
+ * @param node       The AST node being built.
+ * @param argv_list  The temporary list of arguments.
+ * @return The completed t_ast_node on success, or NULL on failure/syntax error.
+ */
+static t_ast_node	*finalize_simple_cmd(t_ast_node *node, t_list *argv_list)
+{
+	t_simple_cmd	*cmd;
+
+	cmd = node->data.cmd_node;
+	if (!argv_list && !node->redirs)
+		return (free_ast(node), NULL);
+	if (argv_list)
+	{
+		cmd->argv = convert_list_to_argv(argv_list);
+		free_list_nodes_only(&argv_list);
+		if (!cmd->argv)
+			return (free_ast(node), NULL);
+	}
+	return (node);
+}
+
+/*
+ * @brief Parses a simple command (containing words and redirections).
+ *
+ * Allocates the primary AST node (NODE_CMD) and its corresponding
+ * t_simple_cmd data structure. It then delegates to helpers to
+ * process tokens and finalize the node.
+ *
+ * @param tokens A pointer to the current position in the token list.
+ * @return A t_ast_node of type NODE_CMD on success, or NULL on failure.
  */
 t_ast_node	*parse_simple_command(t_list **tokens)
 {
@@ -63,52 +118,20 @@ t_ast_node	*parse_simple_command(t_list **tokens)
 	t_simple_cmd	*cmd;
 	t_list			*argv_list;
 
-	// [!! 关键修改 !!] 我们首先创建 AST 节点和 CMD 节点
 	node = ft_calloc(1, sizeof(t_ast_node));
 	if (!node)
 		return (NULL);
 	cmd = ft_calloc(1, sizeof(t_simple_cmd));
 	if (!cmd)
 		return (free(node), NULL);
-
-	// 立即将它们关联起来
 	node->type = NODE_CMD;
 	node->data.cmd_node = cmd;
 	argv_list = NULL;
-	// node->redirs 已经是 NULL (因为 calloc)
-
-	// 循环处理所有属于这个简单命令的 token
-	while (is_simple_cmd_start(*tokens))
+	if (!parse_simple_cmd_loop(tokens, node, &argv_list))
 	{
-		if (peek_token_type(*tokens) == WORD)
-		{
-			// 调用修改后的 create_tmp_argv_list
-			if (!create_tmp_argv_list(tokens, &argv_list))
-				return (free_list_nodes_only(&argv_list), free_ast(node), NULL);
-		}
-		else if (is_redirection(peek_token_type(*tokens)))
-		{
-			// [!! 关键修改 !!] 调用新的 add_redir_to_node
-			if (add_redir_to_node(tokens, node) == -1)
-				return (free_list_nodes_only(&argv_list), free_ast(node), NULL);
-		}
+		free_list_nodes_only(&argv_list);
+		free_ast(node);
+		return (NULL);
 	}
-
-	// [!! 关键修改 !!] (原 helper 的逻辑)
-	// 循环结束，处理收集到的 argv_list
-
-	// 检查是否至少解析到了一个东西（一个参数或一个重定向）
-	if (!argv_list && !node->redirs)
-		return (free_ast(node), NULL); // 这是一个空的解析单元，是语法错误
-
-	if (argv_list)
-	{
-		cmd->argv = convert_list_to_argv(argv_list);
-		free_list_nodes_only(&argv_list); // 释放临时列表结构
-		if (!cmd->argv)
-			return (free_ast(node), NULL); // convert 内部 malloc 失败
-	}
-	// 如果 argv_list 为 NULL，cmd->argv 保持为 NULL (calloc 所赐)，这是正确的
-
-	return (node); // 返回构造好的 AST 节点
+	return (finalize_simple_cmd(node, argv_list));
 }

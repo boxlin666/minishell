@@ -13,6 +13,8 @@
         "limits.h": "c",
         "stdlib.h": "c",
         "lexer.h": "c",
-        "readline.h": "c"
+        "readline.h": "c",
+        "random": "c",
+        "functional": "c"
     }
 }

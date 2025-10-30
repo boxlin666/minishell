@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 17:56:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 20:25:39 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 13:55:46 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,20 +14,17 @@
 #include "libft.h"
 #include <stdio.h>
 
-/*
-** builtin_env: Implements the "env" built-in with extended error handling.
-**
-** @param argv: The command arguments. argv[0] is "env".
-** @param shell_data: Your main struct containing the environment list.
-** @return: 0 on success, or a specific error code on failure.
-**
-** Extended Behavior:
-** - Handles `env` with no arguments (prints the environment).
-** - Handles invalid options like `env -a` (returns 126).
-** - Handles non-existent commands like `env what` (returns 127).
-** - Note: A full implementation would fork/execve for commands. This
-** version simulates the failure case to match the required output.
-*/
+/**
+ * @brief Executes the 'env' builtin command.
+ *
+ * Prints the current environment list if no arguments are given.
+ * Handles invalid options (e.g., 'env -a') and non-existent
+ * command arguments, returning specific error codes.
+ *
+ * @param argv The command's argument vector.
+ * @param ctx  The execution context (containing shell data).
+ * @return 0 on success, 126 for invalid options, 127 for other errors.
+ */
 int	builtin_env(char **argv, t_exec_ctx *ctx)
 {
 	t_env	*cur;

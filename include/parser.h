@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/10/26 15:57:15 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 13:35:41 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -114,9 +114,6 @@ t_ast_node	*parse_and_or(t_list **tokens);
 t_ast_node	*parse_pipeline(t_list **tokens);
 t_ast_node	*parse_unit(t_list **tokens);
 bool	is_command_boundary_ok(t_list *tokens);
-
-//print_ast.c
-void	print_ast(t_ast_node *root);
 
 //parser_cleanup.c
 void	delete_redirection(void *content);

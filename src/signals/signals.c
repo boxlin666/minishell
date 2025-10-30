@@ -3,29 +3,29 @@
 /*                                                        :::      ::::::::   */
 /*   signals.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 10:10:05 by helin             #+#    #+#             */
-/*   Updated: 2025/10/23 16:11:20 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/30 15:56:24 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
+#include "signals.h"
 #include <readline/readline.h>
 #include <signal.h>
 #include <unistd.h>
-#include "signals.h"
 
-volatile sig_atomic_t g_signal = 0;
+volatile sig_atomic_t	g_signal = 0;
 
 /** @brief Handle SIGINT (Ctrl C) in interactive mode.
-* @details This handler is active when the shell is waiting for user input via
-* readline. It prevents the shell from exiting.
-* Furthermore, it cancels the current input line,
-* moves to a new line, and instructs readline to
-* reprint a new prompt.
-* It also sets the global exit status to 130.
-*/
-void handle_sigint_interactive(int sig)
+ * @details This handler is active when the shell is waiting for user input via
+ * readline. It prevents the shell from exiting.
+ * Furthermore, it cancels the current input line,
+ * moves to a new line, and instructs readline to
+ * reprint a new prompt.
+ * It also sets the global exit status to 130.
+ */
+void	handle_sigint_interactive(int sig)
 {
 	(void)sig;
 	g_signal = SIGINT;
@@ -34,24 +34,26 @@ void handle_sigint_interactive(int sig)
 	rl_on_new_line();
 	rl_redisplay();
 }
+
 /** @brief Handles SIGINT (Ctrl+C) in non-interactive mode.
  *  This handler is active when the shell is waiting for child
  * processes to complete. It does nothing visually but
  * only to capture SIGINT and prevent parent shell from terminating.
-*/
-void handle_sigint_non_interactive(int sig)
+ */
+void	handle_sigint_non_interactive(int sig)
 {
-    (void)sig;
-	g_signal =SIGINT;
+	(void)sig;
+	g_signal = SIGINT;
 }
+
 /** @brief Handles SIGQUIT (Ctrl+ \) in non-interactive mode.
  *  This handler is active when the shell is waiting for child
  * processes to complete. It does nothing but only to prevent
  * parent shell from terminating.
  * */
-void handle_sigquit_non_interactive(int sig)
+void	handle_sigquit_non_interactive(int sig)
 {
-    (void)sig;
+	(void)sig;
 	g_signal = SIGQUIT;
 }
 
@@ -61,16 +63,16 @@ void handle_sigquit_non_interactive(int sig)
  * processes (ex: before calling waitpid). It sets SIGINT and SIGQUIT to
  * be caught by empty handlers.
  */
-void setup_signal_non_interactive(void)
+void	setup_signal_non_interactive(void)
 {
-    struct sigaction sa;
+	struct sigaction	sa;
 
-    sigemptyset(&sa.sa_mask);
-    sa.sa_flags = 0;
-    sa.sa_handler = handle_sigint_non_interactive;
-    sigaction(SIGINT, &sa, NULL);
-    sa.sa_handler = handle_sigquit_non_interactive;
-    sigaction(SIGQUIT, &sa, NULL);
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = 0;
+	sa.sa_handler = handle_sigint_non_interactive;
+	sigaction(SIGINT, &sa, NULL);
+	sa.sa_handler = handle_sigquit_non_interactive;
+	sigaction(SIGQUIT, &sa, NULL);
 }
 
 /**
@@ -79,9 +81,9 @@ void setup_signal_non_interactive(void)
  * for user input via readline. It sets SIGINT to refresh a new prompt and
  * sets SIGQUIT to be ignored (SIG_IGN).
  */
-void    setup_signal_interactive(void)
+void	setup_signal_interactive(void)
 {
-	struct  sigaction sa;
+	struct sigaction	sa;
 
 	sigemptyset(&sa.sa_mask);
 	sa.sa_flags = 0;
@@ -95,9 +97,9 @@ void    setup_signal_interactive(void)
  * redefine the SIGINT SIGQUIT, so the children process could
  * be interrupted or quit sucessfully by hitting Ctrl+C / Ctrl +/
  */
-void    setup_signal_child(void)
+void	setup_signal_child(void)
 {
-	struct  sigaction sa;
+	struct sigaction	sa;
 
 	sigemptyset(&sa.sa_mask);
 	sa.sa_flags = 0;

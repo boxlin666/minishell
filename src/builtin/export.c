@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:23:41 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 20:40:53 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 13:55:18 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,11 +16,16 @@
 #include "utils.h"
 
 /*
- * 将键值对应用到环境列表。
- * 如果 'key' 已存在，则更新其 'value'（如果 'value' 不为 NULL）
- * 并将其标记为 'exported'。
- * 如果 'key' 不存在，则添加一个新的环境变量。
- */
+* @brief Applies a key-value pair to the environment list.
+*
+* If 'key' exists, its 'value' is updated (if 'value' is not NULL)
+* and it is marked as 'exported'.
+* If 'key' does not exist, a new environment variable is added.
+*
+* @param shell_data The main shell data struct containing the env list.
+* @param key        The variable key to export.
+* @param value      The value to assign (can be NULL).
+*/
 static void	apply_export(t_shell_data *shell_data, char *key, char *value)
 {
 	t_env	*existing_var;
@@ -39,12 +44,30 @@ static void	apply_export(t_shell_data *shell_data, char *key, char *value)
 		env_add_back(&shell_data->env_list, key, value);
 }
 
+/*
+* @brief Frees the 'key' pointer only if it was allocated by ft_substr.
+*
+* This is determined by checking if 'eq_ptr' was non-NULL.
+*
+* @param key    The key string pointer (which may or may not be allocated).
+* @param eq_ptr A pointer to the '=' char, or NULL if no '=' was found.
+*/
 static void	free_key_if_allocated(char *key, char *eq_ptr)
 {
 	if (eq_ptr != NULL)
 		free(key);
 }
 
+/*
+* @brief Processes a single argument string for the 'export' command.
+*
+* Parses the "KEY=value" or "KEY" format, validates the identifier,
+* and applies the change to the environment list.
+*
+* @param arg          The argument string (e.g., "USER=test").
+* @param shell_data   The main shell data struct.
+* @return 0 on success, 1 on failure (e.g., invalid identifier).
+*/
 static int	process_export_argument(char *arg, t_shell_data *shell_data)
 {
 	char	*key;
@@ -74,11 +97,16 @@ static int	process_export_argument(char *arg, t_shell_data *shell_data)
 }
 
 /*
- * The builtin export command.
- * Handles exporting variables to the environment.
- * Returns 2 for an invalid option, 1 for an invalid identifier,
-	and 0 for success.
- */
+* @brief Executes the 'export' builtin command.
+*
+* Handles exporting variables to the environment. If no arguments are
+* given, it prints the sorted environment.
+*
+* @param argv         The command's argument vector.
+* @param shell_data   The main shell data struct.
+* @return 0 on success, 1 if any identifier was invalid, 2 for an
+* invalid option.
+*/
 int	builtin_export(char **argv, t_shell_data *shell_data)
 {
 	int	i;

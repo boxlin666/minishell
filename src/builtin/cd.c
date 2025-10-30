@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:13:50 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 20:24:49 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 13:53:29 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,12 +17,31 @@
 #include <stdio.h>
 #include <unistd.h>
 
+/**
+ * @brief Prints a standardized 'cd' error message to stderr.
+ *
+ * Uses strerror(errno) to provide a specific OS error message.
+ *
+ * @param path The path that 'cd' failed to change to.
+ * @return Always returns 1 (failure status).
+ */
 static int	cd_error(char *path)
 {
 	ft_fprintf(2, "minishell: cd: %s: %s\n", path, strerror(errno));
 	return (1);
 }
 
+/**
+ * @brief Determines the target directory path for 'cd'.
+ *
+ * Handles special cases: no argument or "~" (maps to HOME),
+ * and "-" (maps to OLDPWD). If OLDPWD is used, it prints
+ * the path to stdout.
+ *
+ * @param argv         The command's argument vector.
+ * @param shell_data   Pointer to shell data (for env list).
+ * @return The target path string, or NULL on error (e.g., HOME not set).
+ */
 static char	*get_target_path(char **argv, t_shell_data *shell_data)
 {
 	t_env	*env_var;
@@ -51,6 +70,17 @@ static char	*get_target_path(char **argv, t_shell_data *shell_data)
 	return (argv[1]);
 }
 
+/**
+ * @brief Executes the 'cd' (change directory) builtin command.
+ *
+ * Gets the current directory as "OLDPWD", determines the target path,
+ * changes the directory, gets the new "PWD", and updates the
+ * environment variables accordingly.
+ *
+ * @param argv         The command's argument vector.
+ * @param shell_data   Pointer to shell data (for updating env).
+ * @return 0 on success, 1 on failure.
+ */
 int	builtin_cd(char **argv, t_shell_data *shell_data)
 {
 	char	old_pwd[PATH_MAX];

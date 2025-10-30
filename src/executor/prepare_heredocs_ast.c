@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 21:47:13 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 13:21:38 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,6 @@
 #include "lexer.h"
 #include "signals.h"
 #include <minishell.h>
-#include <readline/readline.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 
