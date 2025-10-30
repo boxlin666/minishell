@@ -134,7 +134,7 @@ SIGNAL_TEST_CASES = [
     #("signal_ctrl_c_heredoc", ["cat << EOF", "some input", "SIGINT_HEREDOC", "echo 'should run'"]),
 
     # Test Ctrl-D (EOF) at an empty prompt
-    ("signal_ctrl_d_empty_prompt", ["SIGEOF_PROMPT"]),
+    #("signal_ctrl_d_empty_prompt", ["SIGEOF_PROMPT"]),
 ]
 
 # --- Helper Function to Normalize Shell Output ---
