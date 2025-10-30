@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/11 14:41:32 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:35:41 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/30 17:18:49 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -78,7 +78,7 @@ typedef struct s_exec_ctx
     // 替换为一个列表，用于追踪 *所有* 打开的 FD (pipe FDs, file FDs)
     // 列表的 content 应该是 (int *)
     t_list  *open_fds;
-
+	int setup_pipe;
     t_shell_data    *shell_data;
 }   t_exec_ctx;
 
