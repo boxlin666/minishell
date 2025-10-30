@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/17 20:53:48 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/29 23:15:24 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/30 17:43:02 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -243,8 +243,5 @@ int			ft_fnmatch(char *pattern, char *string);
 //globbing_check.c
 char		*add_backlash(char *str);
 bool		should_be_expand(t_list *token_list);
-
-//print_lexer.c
-void		print_token_list(t_list *list);
 
 #endif
