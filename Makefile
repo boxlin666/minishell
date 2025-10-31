@@ -1,6 +1,6 @@
 NAME = minishell
 CC = cc
-CFLAGS = -Wall -Wextra -Werror -Iinclude -Ilibft -g #-fsanitize=address
+CFLAGS = -Iinclude -Ilibft -g -Wall -Wextra -Werror   #-fsanitize=address
 DEPFLAGS=-MMD -MP
 
 MAIN_SRC = minishell.c

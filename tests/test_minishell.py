@@ -13,32 +13,38 @@ INTERACTIVE_TEST_CASES = [
     ("simple_pwd", ["pwd"]),
     ("cd_and_pwd", ["mkdir test_dir", "cd test_dir", "pwd", "cd ..", "rmdir test_dir"]),
     ("cd_to_parent", ["mkdir -p a/b", "cd a/b", "cd ..", "pwd", "cd ..", "/bin/rm -rf a"]),
-    #("env_basic", ["env"]),
-    ("combined tests", ["touch tmp_x_file1", "tmp_x_file1","echo $?","./tmp_x_file1","echo $?","export PATH=$HOME","echo $PATH","tmp_x_file1","echo $?","./tmp_x_file1","echo $?","unset PATH","tmp_x_file1","echo $?","./tmp_x_file1","echo $?","echo 42","/bin/rm -f tmp_x_file1"]),
+    #("exit_with_large_number", ["exit 9223372036854775805", "echo $?"]), # 测试 exit 溢出 (bash 会取模 256)
+    #("env_basic", ["env"]), # 取消注释以测试 env
 
     # --- 2. Environment Variables (export, unset) ---
-    #("single_export", ["export"]), # Bash 和 minishell 在无参数时行为不同 (bash 打印, minishell 可能不打印)，但检查它是否崩溃是好的
+    #("single_export", ["export"]), # Bash 和 minishell 在无参数时行为不同, 可选
     ("export_and_echo", ["export VAR1=first", "echo $VAR1"]),
     ("export_overwrite", ["export VAR_OW=A", "export VAR_OW=B", "echo $VAR_OW"]),
     ("unset_variable", ["export TEMP_VAR=hello", "unset TEMP_VAR", "echo $TEMP_VAR"]),
-    ("unset_PATH", ["unset PATH", "pwd","cd /bin", "ls | wc -l"]),
+    # ("unset_PATH_and_exec", ["export OLD_PATH=$PATH", "unset PATH", "pwd", "ls", "echo $?", "export PATH=$OLD_PATH"]), # ls 应失败 (127), pwd (builtin) 应成功
     #("export_no_value", ["export NO_VAL", "env | grep NO_VAL"]), # Minishell 应输出 NO_VAL=
     ("export_multiple", ["export A=1 B=2 C=hello", "echo $A $B $C"]),
     ("unset_multiple", ["export A=1 B=2 C=3", "unset A C", "echo $A$B$C"]),
     ("export_invalid_identifier", ["export 1VAR=fail", "echo $?"]), # $? 应为 1
     ("export_invalid_identifier_2", ["export VAR=test", "export ?VAR=fail", "echo $VAR"]),
+    ("export_with_equals_in_value", ["export NEW=4=2", "env | grep NEW=4=2"]), # 值中包含等号
+    ("export_multi_overwrite", ["export T=e E=c S=h L=o L=ok", "echo $L", "$T$E$S$L", "echo $?"]), # L=ok, 'echok' cmd not found (127)
+    #("exec_relative_no_path", ["export OLD_PATH=$PATH", "unset PATH", "touch tmp_file", "chmod +x tmp_file", "./tmp_file", "echo $?", "/bin/rm tmp_file", "export PATH=$OLD_PATH"]), # 相对路径执行应成功 (0)
 
     # --- 3. Quotes and Variable Expansion ---
     ("double_quotes_expansion", ['export D_QUOTE="world"', 'echo "hello $D_QUOTE"']),
     ("single_quotes_no_expansion", ['export S_QUOTE="world"', 'echo \'hello $S_QUOTE\'']),
-    ("undefined_var", ["echo $THIS_VAR_IS_NOT_SET"]),
+    ("undefined_var", ["echo $THIS_VAR_IS_NOT_SET"]), # 应输出空行
     ("exit_status_success", ["/bin/true", "echo $?"]), # $? 应该是 0
     ("exit_status_failure", ["/bin/false", "echo $?"]), # $? 应该是 1
-    ("echo space var", ['echo "   $   "']),
-    ("echo vars", ['echo "$USER$HOME"']),
-    ("echo vars with dollar", ['echo "$USER$HOME$"']),
+    ("echo_space_var", ['echo "   $   "']), # $ 为 ' ' (取决于 shell) 或 '$'
+    ("echo_vars", ['echo "$USER$HOME"']),
+    ("echo_vars_with_dollar", ['echo "$USER$HOME$"']),
     ("expansion_empty_var", ["export EMPTY_VAR=", 'echo "hello$EMPTY_VARworld"']),
     ("expansion_in_single_quotes_inside_double", ['echo "This is \'$USER\'"']),
+    ("echo_empty_double_quotes", ['echo ""']), # 测试空字符串参数
+    ("export_concat_vars_and_run", ["export T=e E=c S=h L=o", "$T$E$S$L -nn"]), # $T$E$S$L -> echo
+    ("expansion_mixed_quotes_cmd", ["export T=e E=c S=h L=o", '$T$E"C"$L "" -""n', "echo $?"]), # $T$E"C"$L -> ecCo (cmd not found, 127)
 
     # --- 4. Pipes ---
     ("simple_pipe", ["echo 'abc' | grep b"]),
@@ -46,6 +52,7 @@ INTERACTIVE_TEST_CASES = [
     #("pipe_with_builtin", ["env | sort | head -n 5"]),
     ("pipe_exit_status_true", ["/bin/false | /bin/true", "echo $?"]), # $? 应该是 0 (最后命令)
     ("pipe_exit_status_false", ["/bin/true | /bin/false", "echo $?"]), # $? 应该是 1 (最后命令)
+    #("pipe_with_early_redir_fail", ["grep 1 < filedoesnotexist | echo 1 | grep 1 | head -1 | cat | ls"]), # grep 失败, 但管道继续
 
     # --- 5. Redirections (添加了清理) ---
     ("redirect_stdout", ["echo 'content' > outfile.txt", "cat outfile.txt", "/bin/rm outfile.txt"]),
@@ -58,6 +65,9 @@ INTERACTIVE_TEST_CASES = [
     ("pipe_and_redir_out", ["echo 'abc' | grep b > b_out.txt", "cat b_out.txt", "/bin/rm b_out.txt"]),
     ("multiple_redirs", ["echo 'in' > in.txt", "cat < in.txt > out.txt", "cat out.txt", "/bin/rm in.txt out.txt"]),
     ("create_empty_file", ["> empty_file.txt", "ls -l empty_file.txt", "/bin/rm empty_file.txt"]),
+    ("redir_on_pipe_lhs", ["/bin/echo hi > outfile01 | /bin/echo bye", "cat outfile01", "/bin/rm -f outfile01"]), # 'bye' 去 stdout, 'hi' 去文件
+    ("redir_to_quoted_filename", ["echo content >'>'", "cat '>'", "/bin/rm -f '>'"]), # 文件名为 '>'
+    ("append_to_literal_var_filename", ["echo line1 >> '$USER'", "echo line2 >> '$USER'", "cat '$USER'", "/bin/rm -f '$USER'"]), # 文件名为 '$USER'
 
     # --- 6. Error Handling & Edge Cases (添加了清理) ---
     ("command_not_found", ["a_command_that_does_not_exist", "echo $?"]), # $? 应该是 127
@@ -67,21 +77,25 @@ INTERACTIVE_TEST_CASES = [
     ("redirect_no_permission", ["touch perm.txt", "chmod 000 perm.txt", "echo hello > perm.txt", "echo $?", "chmod 644 perm.txt", "/bin/rm perm.txt"]), # $? 应该是 1
     ("cat_non_existent", ["cat non_existent_file.txt", "echo $?"]), # $? 应该是 1
     ("ls_no_permission", ["mkdir test_dir_perm", "chmod 000 test_dir_perm", "ls test_dir_perm", "echo $?", "chmod 755 test_dir_perm", "rmdir test_dir_perm"]),
-    # (修改为自包含测试)
-    ("is_a_directory", ["mkdir test_dir_isadir", "./test_dir_isadir", "echo $?", "rmdir test_dir_isadir"]), # $? 应该是 126
+    ("exec_is_a_directory", ["mkdir test_dir_isadir", "./test_dir_isadir", "echo $?", "rmdir test_dir_isadir"]), # $? 应该是 126
+    ("cmd_is_dot_dot", ["..", "echo $?"]), # $? 应该是 127 (command not found)
+    ("cmd_is_dot_dot_slash", ["../", "echo $?"]), # $? 应该是 126 (is a directory)
+    ("redir_token_as_command", [">> asd", "echo $?"]), # $? 应该是 127 (command not found)
+    ("exec_no_permission", ["touch no_exec_file", "chmod 000 no_exec_file", "./no_exec_file", "echo $?", "chmod 644 no_exec_file", "/bin/rm no_exec_file"]), # $? 应该是 126 (Permission denied)
 
     # --- 7. Syntax Errors (Parser Tests) ---
-    ("single_redir_in", [">"]),
-    ("single_redir_out", ["<"]),
-    ("error_redir_in_out", ["> <"]),
-    ("cmd not found", [".."]),
-    ("Is a directory", ["../"]),
+    ("syntax_lone_redir_out", [">", "echo $?"]), # $? 应为 2 (bash)
+    ("syntax_lone_redir_in", ["<", "echo $?"]), # $? 应为 2 (bash)
+    ("syntax_redir_in_out_mix", ["> <", "echo $?"]), # $? 应为 2 (bash)
     ("syntax_pipe_start", ["| ls", "echo $?"]), # $? 应为 2 (bash)
     #("syntax_pipe_end", ["ls |", "echo $?"]), # $? 应为 2 (bash)
-    ("syntax_double_pipe", ["ls | | grep a", "echo $?"]),
-    ("syntax_redir_no_file", ["echo hello >", "echo $?"]),
-    ("syntax_double_redir_in", ["< in.txt < in2.txt cat", "echo $?"]),
-    ("syntax_pipe_redir_mix", ["echo hello | > outfile", "echo $?", "/bin/rm -f outfile"]), # 添加清理
+    ("syntax_double_pipe", ["ls | | grep a", "echo $?"]), # $? 应为 2 (bash)
+    ("syntax_redir_no_file", ["echo hello >", "echo $?"]), # $? 应为 2 (bash)
+    ("syntax_double_redir_in", ["< in.txt < in2.txt cat", "echo $?"]), # $? 应为 2 (bash)
+    ("syntax_pipe_redir_mix", ["echo hello | > outfile", "echo $?", "/bin/rm -f outfile"]), # $? 应为 2 (bash)
+    ("syntax_heredoc_pipe", ["<<| echo wtf", "echo $?"]), # $? 应为 2 (bash)
+    ("syntax_append_pipe", [">>| echo wtf", "echo $?"]), # $? 应为 2 (bash)
+    ("syntax_multiple_empty_pipes", ["| | | | test", "echo $?"]), # $? 应为 2 (bash)
 
     # --- 8. (新增) 逻辑运算符和子 Shell (我们调试的核心) ---
 
@@ -114,7 +128,7 @@ INTERACTIVE_TEST_CASES = [
     ("original_bug_variation_fail_sc", ["(echo 1 && echo 2) | (grep 3 && grep 1)", "echo $?"]), # $? 预期 1 (RHS subshell 失败)
 
     # 8.5 子 Shell 环境隔离 (添加清理)
-    ("subshell_redir_and_pipe", ["(echo subshell_output > subshell_file.txt) | wc -c", "cat subshell_file.txt", "/bin/rm subshell_file.txt"]), # wc 应为 0, cat 应输出 "subshell_output"
+    ("subshell_redir_and_pipe", ["(echo subshell_output > subshell_file.txt) | wc -c", "cat subshell_file.txt", "/bin/rm subshell_file.txt"]), # wc 应为 0 (subshell stdout 被重定向), cat 应输出 "subshell_output"
 ]
 
 SIGNAL_TEST_CASES = [

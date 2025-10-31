@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 17:59:19 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 21:47:37 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/31 14:46:48 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,7 @@ static void	subshell_routine(t_ast_node *root, t_ast_node *node,
 	signal(SIGINT, SIG_DFL);
 	signal(SIGQUIT, SIG_DFL);
 	signal(SIGPIPE, SIG_DFL);
-	setup_status = execute_node(root, node->data.group_node, ctx);
+	setup_status = execute_node(root, node->u_data.group_node, ctx);
 	subshell_final_status = get_subshell_status(setup_status, ctx,
 			subshell_pid_list);
 	free_ast(root);
