@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   str_utils.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 09:54:40 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 22:00:07 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/31 18:41:07 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,6 +37,7 @@ char	*ft_strjoin3(char *s1, char *s2, char *s3)
 
 	tmp = ft_strjoin(s1, s2);
 	res = ft_strjoin(tmp, s3);
+	free(tmp);
 	return (res);
 }
 
