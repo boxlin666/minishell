@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:44:35 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/31 14:49:02 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,8 +53,8 @@ t_ast_node	*create_binary_op_node(t_node_type type, t_ast_node *left,
 	if (!node)
 		return (NULL);
 	node->type = type;
-	node->data.binary_op.left = left;
-	node->data.binary_op.right = right;
+	node->u_data.s_binary_op.left = left;
+	node->u_data.s_binary_op.right = right;
 	return (node);
 }
 

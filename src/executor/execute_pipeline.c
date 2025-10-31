@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_pipeline.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 12:35:34 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 17:47:31 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/31 14:48:43 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,11 +53,11 @@ static int	run_pipe_execution(t_ast_node *root, t_ast_node *node,
 	original_io[2] = (int)ctx->is_pipe;
 	ctx->out_fd = pipe_fds[1];
 	ctx->is_pipe = true;
-	execute_node(root, node->data.binary_op.left, ctx);
+	execute_node(root, node->u_data.s_binary_op.left, ctx);
 	close(pipe_fds[1]);
 	ctx->out_fd = original_io[1];
 	ctx->in_fd = pipe_fds[0];
-	right_side_status = execute_node(root, node->data.binary_op.right, ctx);
+	right_side_status = execute_node(root, node->u_data.s_binary_op.right, ctx);
 	close(pipe_fds[0]);
 	restore_io_context(ctx, original_io);
 	return (right_side_status);

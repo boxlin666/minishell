@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:40:26 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/31 14:49:42 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,6 +113,6 @@ t_ast_node	*create_group_node(t_ast_node *sub_ast)
 		return (NULL);
 	group_node->type = NODE_GROUP;
 	group_node->redirs = NULL;
-	group_node->data.group_node = sub_ast;
+	group_node->u_data.group_node = sub_ast;
 	return (group_node);
 }

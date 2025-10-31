@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:44:32 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/31 14:45:15 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 #include "minishell.h"
 #include "parser.h"
 
-t_redir_type	convert_token_type_to_redir_type(t_token_type type)
+t_redir_type	convert_token_to_redir(t_token_type type)
 {
 	if (type == REDIR_IN)
 		return (REDIR_INPUT);
@@ -91,7 +91,7 @@ t_redir	*create_redir_struct(t_list **tokens, t_token_type redir_type)
 	redir = ft_calloc(1, sizeof(t_redir));
 	if (!redir)
 		return (NULL);
-	redir->type = convert_token_type_to_redir_type(redir_type);
+	redir->type = convert_token_to_redir(redir_type);
 	redir->filename = ft_strdup(((t_token *)(*tokens)->content)->result);
 	if (!redir->filename)
 		return (free(redir), NULL);

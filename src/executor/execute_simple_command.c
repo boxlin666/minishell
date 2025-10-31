@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 14:39:42 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/31 14:47:57 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,7 +68,7 @@ int	execute_simple_command(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 	t_simple_cmd	*cmd;
 	int				original_fds[2];
 
-	cmd = node->data.cmd_node;
+	cmd = node->u_data.cmd_node;
 	original_fds[0] = -1;
 	original_fds[1] = -1;
 	if (setup_node_io(node, ctx) != 0)

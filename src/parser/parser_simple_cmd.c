@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:36:25 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/31 14:49:36 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,7 +89,7 @@ static t_ast_node	*finalize_simple_cmd(t_ast_node *node, t_list *argv_list)
 {
 	t_simple_cmd	*cmd;
 
-	cmd = node->data.cmd_node;
+	cmd = node->u_data.cmd_node;
 	if (!argv_list && !node->redirs)
 		return (free_ast(node), NULL);
 	if (argv_list)
@@ -125,7 +125,7 @@ t_ast_node	*parse_simple_command(t_list **tokens)
 	if (!cmd)
 		return (free(node), NULL);
 	node->type = NODE_CMD;
-	node->data.cmd_node = cmd;
+	node->u_data.cmd_node = cmd;
 	argv_list = NULL;
 	if (!parse_simple_cmd_loop(tokens, node, &argv_list))
 	{

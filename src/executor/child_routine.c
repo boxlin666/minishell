@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   child_routine.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 16:55:14 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/31 17:02:16 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,11 +20,10 @@
 
 int			setup_redirections(t_simple_cmd *cmd);
 
-static void	handle_exec_error(char *path, char **argv, char **envp)
+static void	handle_exec_error(char *path)
 {
-	ft_fprintf(2, "minishell: %s: %s\n", argv[0], strerror(errno));
+	ft_fprintf(2, "minishell: %s: %s\n", path, strerror(errno));
 	free(path);
-	(void)envp;
 	if (errno == ENOENT)
 		exit(CMD_NOT_FOUND);
 	if (errno == EACCES)
@@ -46,11 +45,6 @@ static int	validate_path(const char *path, const char *cmd_name)
 		ft_fprintf(2, "minishell: %s: Is a directory\n", cmd_name);
 		return (126);
 	}
-	if (access(path, X_OK) != 0)
-	{
-		ft_fprintf(2, "minishell: %s: Permission denied\n", cmd_name);
-		return (126);
-	}
 	return (0);
 }
 
@@ -60,10 +54,14 @@ static char	*get_and_validate_path(t_ast_node *node, t_simple_cmd *cmd,
 	char	*path;
 	int		exit_code;
 
-	if (ft_strchr(cmd->argv[0], '/'))
-		path = ft_strdup(cmd->argv[0]);
-	else
-		path = find_cmd_path(cmd->argv[0], ctx->shell_data->env_list);
+	path = find_cmd_path(cmd->argv[0], ctx->shell_data->env_list);
+	if (!path && !env_get(ctx->shell_data->env_list, "PATH"))
+	{
+		ft_fprintf(2, "minishell: %s: No such file or directory\n",
+			cmd->argv[0]);
+		clean_up_inherited_ressource(node, ctx);
+		exit(CMD_NOT_FOUND);
+	}
 	if (!path || ft_strcmp(cmd->argv[0], ".") == 0 || ft_strcmp(cmd->argv[0],
 			"..") == 0)
 	{
@@ -100,7 +98,7 @@ static void	prepare_and_execute(t_ast_node *node, t_simple_cmd *cmd,
 	}
 	execve(path, cmd->argv, envp);
 	clean_up_inherited_ressource(node, ctx);
-	handle_exec_error(path, cmd->argv, envp);
+	handle_exec_error(path);
 }
 
 void	child_routine(t_ast_node *node, t_simple_cmd *cmd, t_exec_ctx *ctx,

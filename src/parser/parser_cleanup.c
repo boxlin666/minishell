@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 20:09:39 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:36:06 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/31 14:49:18 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,17 +83,17 @@ void	free_ast(t_ast_node *root)
 	ft_lstclear(&root->redirs, delete_redirection);
 	if (root->type == NODE_CMD)
 	{
-		free_simple_cmd(root->data.cmd_node);
+		free_simple_cmd(root->u_data.cmd_node);
 	}
 	else if (root->type == NODE_GROUP)
 	{
-		free_ast(root->data.group_node);
+		free_ast(root->u_data.group_node);
 	}
 	else if (root->type == NODE_PIPE || root->type == NODE_AND
 		|| root->type == NODE_OR)
 	{
-		free_ast(root->data.binary_op.left);
-		free_ast(root->data.binary_op.right);
+		free_ast(root->u_data.s_binary_op.left);
+		free_ast(root->u_data.s_binary_op.right);
 	}
 	free(root);
 }

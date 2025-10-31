@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/22 17:57:50 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 21:47:34 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/31 14:47:41 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ static int	execute_right_branch(t_ast_node *root, t_ast_node *node,
 
 	right_pids = NULL;
 	ctx->pid_list = &right_pids;
-	setup_status = execute_node(root, node->data.binary_op.right, ctx);
+	setup_status = execute_node(root, node->u_data.s_binary_op.right, ctx);
 	if (setup_status != 0)
 	{
 		ft_lstclear(&right_pids, NULL);
@@ -41,7 +41,7 @@ int	execute_logical_op(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 
 	left_pids = NULL;
 	ctx->pid_list = &left_pids;
-	setup_status = execute_node(root, node->data.binary_op.left, ctx);
+	setup_status = execute_node(root, node->u_data.s_binary_op.left, ctx);
 	if (setup_status != 0)
 	{
 		ft_lstclear(&left_pids, NULL);
