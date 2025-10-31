@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   child_routine.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/31 17:02:16 by helin            ###   ########.fr       */
+/*   Updated: 2025/10/31 18:21:50 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -98,6 +98,7 @@ static void	prepare_and_execute(t_ast_node *node, t_simple_cmd *cmd,
 	}
 	execve(path, cmd->argv, envp);
 	clean_up_inherited_ressource(node, ctx);
+	free_envp(envp);
 	handle_exec_error(path);
 }
 

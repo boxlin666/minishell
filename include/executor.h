@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 16:29:41 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/10/31 18:21:43 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,4 +45,6 @@ void	restore_terminal_for_child(void);
 void	run_heredoc_loop(t_ast_node *node, int pipe_write_fd, t_redir *redir,
 			t_shell_data *shell_data);
 void	clean_up_inherited_ressource(t_ast_node *node, t_exec_ctx *ctx);
+void	free_envp(char **envp);
+
 #endif
