@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/10/31 18:21:50 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/01 22:42:24 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,11 +71,7 @@ static char	*get_and_validate_path(t_ast_node *node, t_simple_cmd *cmd,
 	}
 	exit_code = validate_path(path, cmd->argv[0]);
 	if (exit_code != 0)
-	{
-		free(path);
-		clean_up_inherited_ressource(node, ctx);
-		exit(exit_code);
-	}
+		handle_non_zero_exit_code(exit_code, path, node, ctx);
 	return (path);
 }
 

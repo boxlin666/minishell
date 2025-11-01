@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/11/01 18:45:27 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/01 22:45:54 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -108,9 +108,11 @@ int	prepare_heredocs_ast(t_ast_node *node, t_shell_data *shell_data)
 	if (node->type == NODE_PIPE || node->type == NODE_AND
 		|| node->type == NODE_OR)
 	{
-		if (prepare_heredocs_ast(node->u_data.s_binary_op.left, shell_data) != 0)
+		if (prepare_heredocs_ast(node->u_data.s_binary_op.left,
+				shell_data) != 0)
 			return (1);
-		if (prepare_heredocs_ast(node->u_data.s_binary_op.right, shell_data) != 0)
+		if (prepare_heredocs_ast(node->u_data.s_binary_op.right,
+				shell_data) != 0)
 			return (1);
 	}
 	else if (node->type == NODE_GROUP)

@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/30 16:20:52 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/31 18:21:24 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/01 22:41:34 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,4 +34,12 @@ void	free_envp(char **envp)
 		i++;
 	}
 	free(envp);
+}
+
+void	handle_non_zero_exit_code(int exit_code, char *path,
+			t_ast_node *node, t_exec_ctx *ctx)
+{
+	free(path);
+	clean_up_inherited_ressource(node, ctx);
+	exit(exit_code);
 }

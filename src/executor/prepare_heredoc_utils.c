@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/29 21:43:24 by helin             #+#    #+#             */
-/*   Updated: 2025/11/01 18:44:07 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/01 22:31:44 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -76,8 +76,6 @@ void	run_heredoc_loop(t_ast_node *node, int pipe_write_fd, t_redir *redir,
 		if (process_heredoc_line(redir, pipe_write_fd, line, shell_data) == 0)
 			break ;
 	}
-	if (line)
-		free(line);
 	close(pipe_write_fd);
 	free_ast(node);
 	free_env_list(shell_data->env_list);
