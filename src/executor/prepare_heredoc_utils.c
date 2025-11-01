@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   prepare_heredoc_utils.c                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/29 21:43:24 by helin             #+#    #+#             */
-/*   Updated: 2025/10/29 21:48:47 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/01 22:31:44 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,16 +58,25 @@ void	run_heredoc_loop(t_ast_node *node, int pipe_write_fd, t_redir *redir,
 {
 	char	*line;
 
+	line = NULL;
 	while (1)
 	{
 		line = readline("> ");
 		if (!line)
 			break ;
+		if (g_signal == SIGINT)
+		{
+			if (line)
+				free(line);
+			close(pipe_write_fd);
+			free_ast(node);
+			free_env_list(shell_data->env_list);
+			return ;
+		}	
 		if (process_heredoc_line(redir, pipe_write_fd, line, shell_data) == 0)
 			break ;
 	}
 	close(pipe_write_fd);
 	free_ast(node);
 	free_env_list(shell_data->env_list);
-	exit(0);
 }

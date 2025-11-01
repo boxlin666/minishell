@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   prepare_heredocs_ast.c                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/10/31 14:48:22 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/01 22:45:54 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 #include <minishell.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <readline/readline.h>
 
 static void	heredoc_child_process(t_ast_node *node, t_redir *redir,
 		t_shell_data *data, int pipe_fds[2])
@@ -24,6 +25,8 @@ static void	heredoc_child_process(t_ast_node *node, t_redir *redir,
 	setup_signal_heredoc();
 	close(pipe_fds[0]);
 	run_heredoc_loop(node, pipe_fds[1], redir, data);
+	if (g_signal == SIGINT)
+		exit(130);
 	exit(0);
 }
 
@@ -31,12 +34,12 @@ static int	heredoc_parent_process(pid_t pid, t_redir *redir, int pipe_fds[2])
 {
 	int	status;
 
+	status = 0;
 	close(pipe_fds[1]);
 	waitpid(pid, &status, 0);
 	setup_signal_interactive();
 	if (WIFSIGNALED(status) && WTERMSIG(status) == SIGINT)
 	{
-		write(1, "\n", 1);
 		close(pipe_fds[0]);
 		return (-1);
 	}
@@ -105,9 +108,11 @@ int	prepare_heredocs_ast(t_ast_node *node, t_shell_data *shell_data)
 	if (node->type == NODE_PIPE || node->type == NODE_AND
 		|| node->type == NODE_OR)
 	{
-		if (prepare_heredocs_ast(node->u_data.s_binary_op.left, shell_data) != 0)
+		if (prepare_heredocs_ast(node->u_data.s_binary_op.left,
+				shell_data) != 0)
 			return (1);
-		if (prepare_heredocs_ast(node->u_data.s_binary_op.right, shell_data) != 0)
+		if (prepare_heredocs_ast(node->u_data.s_binary_op.right,
+				shell_data) != 0)
 			return (1);
 	}
 	else if (node->type == NODE_GROUP)
