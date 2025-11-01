@@ -6,28 +6,12 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/29 21:43:24 by helin             #+#    #+#             */
-/*   Updated: 2025/11/01 22:31:44 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/01 22:57:56 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "executor.h"
-#include <termios.h>
 #include <readline/readline.h>
-
-void	restore_terminal_for_child(void)
-{
-	struct termios	term_attrs;
-
-	if (tcgetattr(STDIN_FILENO, &term_attrs) == -1)
-	{
-		perror("tcgetattr");
-		return ;
-	}
-	term_attrs.c_lflag |= ISIG;
-	term_attrs.c_lflag &= ~ECHOCTL;
-	if (tcsetattr(STDIN_FILENO, TCSANOW, &term_attrs) == -1)
-		perror("tcsetattr");
-}
 
 static int	process_heredoc_line(t_redir *redir, int pipe_fd, char *line,
 		t_shell_data *shell_data)

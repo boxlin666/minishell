@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/11/01 22:44:28 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/01 22:57:46 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,6 @@ char	*find_cmd_path(char *cmd, t_env *env_list);
 int		is_parent_builtin(t_simple_cmd *cmd_node);
 void	add_fd_to_close_list(t_exec_ctx *ctx, int fd);
 void	close_all_fds(t_exec_ctx *ctx);
-void	restore_terminal_for_child(void);
 void	run_heredoc_loop(t_ast_node *node, int pipe_write_fd, t_redir *redir,
 			t_shell_data *shell_data);
 void	clean_up_inherited_ressource(t_ast_node *node, t_exec_ctx *ctx);
