@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/11/01 22:45:54 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/01 22:58:01 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,6 @@
 static void	heredoc_child_process(t_ast_node *node, t_redir *redir,
 		t_shell_data *data, int pipe_fds[2])
 {
-	restore_terminal_for_child();
 	setup_signal_heredoc();
 	close(pipe_fds[0]);
 	run_heredoc_loop(node, pipe_fds[1], redir, data);
