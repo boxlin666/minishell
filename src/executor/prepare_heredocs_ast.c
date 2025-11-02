@@ -3,20 +3,21 @@
 /*                                                        :::      ::::::::   */
 /*   prepare_heredocs_ast.c                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:44:31 by helin             #+#    #+#             */
-/*   Updated: 2025/11/01 22:58:01 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/02 15:35:28 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "executor.h"
 #include "lexer.h"
 #include "signals.h"
+#include <errno.h>
 #include <minishell.h>
+#include <readline/readline.h>
 #include <sys/types.h>
 #include <sys/wait.h>
-#include <readline/readline.h>
 
 static void	heredoc_child_process(t_ast_node *node, t_redir *redir,
 		t_shell_data *data, int pipe_fds[2])
@@ -25,17 +26,20 @@ static void	heredoc_child_process(t_ast_node *node, t_redir *redir,
 	close(pipe_fds[0]);
 	run_heredoc_loop(node, pipe_fds[1], redir, data);
 	if (g_signal == SIGINT)
-		exit(130);
+		exit(1);
 	exit(0);
 }
 
 static int	heredoc_parent_process(pid_t pid, t_redir *redir, int pipe_fds[2])
 {
 	int	status;
+	int	wait_ret;
 
 	status = 0;
 	close(pipe_fds[1]);
-	waitpid(pid, &status, 0);
+	wait_ret = waitpid(pid, &status, 0);
+	while (wait_ret == -1 && errno == EINTR)
+		wait_ret = waitpid(pid, &status, 0);
 	setup_signal_interactive();
 	if (WIFSIGNALED(status) && WTERMSIG(status) == SIGINT)
 	{
