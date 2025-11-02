@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_unit.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/30 13:42:07 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:42:48 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/02 19:59:08 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ static t_ast_node	*parse_grouped_command(t_list **tokens)
 		return (free_ast(sub_ast), NULL);
 	while (is_redirection(peek_token_type(*tokens)))
 	{
-		if (!add_redir_to_node(tokens, group_node))
+		if (add_redir_to_node(tokens, group_node) == -1)
 		{
 			free_ast(group_node);
 			return (parser_error(*tokens));
