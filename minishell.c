@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/11/02 17:38:47 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/02 19:22:26 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,8 @@ int	main(int argc, char **argv, char **envp)
 	t_shell_data	shell_data;
 	char			*line;
 
+	if (isatty(STDIN_FILENO) == false || isatty(STDOUT_FILENO) == false)
+		return (ft_putstr_fd("no valid command\n", 2), 2);
 	shell_data.env_list = env_from_envp(envp);
 	shell_data.exit_status = 0;
 	if (argc > 1 && ft_strcmp(argv[1], "-c") == 0)
