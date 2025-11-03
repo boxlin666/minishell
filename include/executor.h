@@ -48,5 +48,5 @@ void	clean_up_inherited_ressource(t_ast_node *node, t_exec_ctx *ctx);
 void	free_envp(char **envp);
 void	handle_non_zero_exit_code(int exit_code, char *path, t_ast_node *node,
 			t_exec_ctx *ctx);
-
+void	close_ast_root_fds(t_ast_node *root);
 #endif
