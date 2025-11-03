@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/30 15:30:29 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 16:49:52 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/03 14:46:53 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,7 +58,7 @@ int	execute_command(char *line, t_shell_data *shell_data)
 	ft_lstclear(&content_list, delete_token);
 	if (ast_root)
 	{
-		if (prepare_heredocs_ast(ast_root, shell_data) != 0)
+		if (prepare_heredocs_ast(ast_root, ast_root, shell_data) != 0)
 			return (free_ast(ast_root), 130);
 	}
 	else
