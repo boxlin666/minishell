@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/11/02 19:07:00 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/03 15:53:15 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,6 +105,7 @@ void	child_routine(t_ast_node *node, t_simple_cmd *cmd, t_exec_ctx *ctx,
 
 	if (!cmd->argv || !cmd->argv[0])
 	{
+		ft_lstclear(ctx->pid_list, NULL);
 		free_ast(node);
 		free_env_list(ctx->shell_data->env_list);
 		exit(0);
