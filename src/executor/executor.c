@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 19:28:58 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 17:19:28 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/03 14:44:54 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -83,7 +83,7 @@ int	executor(t_ast_node *ast_root, t_ast_node *node, t_shell_data *shell_data)
 	if (!ast_root)
 		return (0);
 	setup_signal_non_interactive();
-	setup_status = prepare_heredocs_ast(ast_root, shell_data);
+	setup_status = prepare_heredocs_ast(ast_root, node, shell_data);
 	if (setup_status != 0)
 	{
 		if (shell_data->is_interactive)

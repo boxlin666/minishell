@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/06 16:45:10 by helin             #+#    #+#             */
-/*   Updated: 2025/11/01 22:57:46 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/03 15:24:59 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,8 @@ int		execute_group(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx);
 void	child_routine(t_ast_node *root, t_simple_cmd *cmd, t_exec_ctx *ctx,
 			int original_fds[2]);
 int		wait_for_children(t_list *pid_list);
-int		prepare_heredocs_ast(t_ast_node *node, t_shell_data *shell_data);
+int		prepare_heredocs_ast(t_ast_node *ast_root,
+			t_ast_node *node, t_shell_data *shell_data);
 int		setup_node_io(t_ast_node *node, t_exec_ctx *ctx);
 void	restore_node_io(t_exec_ctx *ctx, int original_fds[2]);
 int		apply_io_to_process(t_exec_ctx *ctx);
