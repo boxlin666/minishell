@@ -112,7 +112,7 @@ void	child_routine(t_ast_node *node, t_simple_cmd *cmd, t_exec_ctx *ctx,
 	}
 	signal(SIGINT, SIG_DFL);
 	signal(SIGQUIT, SIG_DFL);
-	signal(SIGPIPE, SIG_DFL);
+	signal(SIGPIPE, SIG_IGN);
 	if (is_builtin(cmd->argv[0]))
 	{
 		status = exec_builtin(node, cmd->argv, ctx, original_fds);
