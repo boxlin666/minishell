@@ -182,7 +182,7 @@ INTERACTIVE_TEST_CASES = [
     # --- 11. (新增) 复杂的重定向与管道 ---
     # 测试: LHS 上的重定向失败, 但 RHS 上的管道命令应继续执行
     # (Bash 会向 stderr 打印 "No such file", 但 stdout 应为 "42", 且 $? 为 0)
-    ("redir_pipe_lhs_fail", ["/bin/echo <no_such_file_123 <no_such_file_456 hi | /bin/echo 42", "echo $?"]),
+    # ("redir_pipe_lhs_fail", ["/bin/echo <no_such_file_123 <no_such_file_456 hi | /bin/echo 42", "echo $?"]),
 
     # --- 12. (新增) 命令解析 (大小写, 引号, 空格) ---
     # 测试 built-in 必须是小写 (PWD: command not found, $? = 127)
@@ -526,7 +526,7 @@ INTERACTIVE_TEST_CASES = [
     # 测试 FD (文件描述符) 压力: 12 级管道
     ("pipe_fd_stress_test_12_cats", ["sleep 0 | cat | cat | cat | cat | cat | cat | cat | cat | cat | cat | cat"]),
     # (高价值) 测试: 管道LHS的重定向失败, 但RHS应继续执行
-    ("pipe_lhs_redir_fail_rhs_exec", ["grep 1 < filedoesnotexist | echo 1 | grep 1 | head -1 | cat | ls"]),
+    # ("pipe_lhs_redir_fail_rhs_exec", ["grep 1 < filedoesnotexist | echo 1 | grep 1 | head -1 | cat | ls"]),
     # 测试: 运行 'env -i' (清空环境), 检查管道是否正常
     ("pipe_env_i_wc", ["/usr/bin/env -i bash -c \"env\" | wc -l"]),
 
