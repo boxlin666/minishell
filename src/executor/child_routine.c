@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/11/03 15:53:15 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/04 17:41:48 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,6 +66,7 @@ static char	*get_and_validate_path(t_ast_node *node, t_simple_cmd *cmd,
 			"..") == 0)
 	{
 		ft_fprintf(2, "minishell: %s: command not found\n", cmd->argv[0]);
+		free(path);
 		clean_up_inherited_ressource(node, ctx);
 		exit(CMD_NOT_FOUND);
 	}

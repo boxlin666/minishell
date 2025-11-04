@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 18:23:18 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/29 23:01:01 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/04 19:05:10 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,7 +64,9 @@ bool	process_globbing_token(t_glob_lists *glob_list, t_list *token_list)
 		return (false);
 	}
 	if (ft_lstsize(glob_list->new_token_list) == 0)
+	{
 		return (true);
+	}
 	ft_lstdelone(token_list, delete_token);
 	return (true);
 }
@@ -84,6 +86,8 @@ t_list	*expand_globbing(t_list *token_list)
 		{
 			if (!process_globbing_token(&glob_list, token_list))
 				return (NULL);
+			if (ft_lstsize(glob_list.new_token_list) == 0)
+				glob_list.prev = token_list;
 		}
 		else
 			glob_list.prev = token_list;

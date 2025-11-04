@@ -6,7 +6,7 @@
 /*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/30 15:30:29 by helin             #+#    #+#             */
-/*   Updated: 2025/11/03 14:46:53 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/04 17:19:51 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,7 @@ int	execute_command(char *line, t_shell_data *shell_data)
 	if (!token_list)
 		return (2);
 	if (get_content_list(token_list, &content_list, shell_data) != 0)
-		return (ft_lstclear(&token_list, delete_token), 2);
+		return (2);
 	if (is_empty_cmd_line(content_list))
 		return (ft_lstclear(&content_list, delete_token), 0);
 	ast_root = build_ast(content_list);
