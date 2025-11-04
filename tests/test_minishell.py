@@ -591,7 +591,7 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
     """
     Cleans the raw output for accurate comparison.
     (Fixed version to handle minishell's prefixed output, bash's heredoc echo,
-    and PTY command echo)
+    and PTY command echo from bash:)
     """
     # Detect if this is a heredoc test
     is_heredoc_test = any("<<" in cmd for cmd in commands)
@@ -603,11 +603,11 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
     result_lines = []
     prompts_to_ignore = ["minishell$", "bash-test-prompt$"]
 
-    # --- [新修改 1] ---
+    # --- [修改 1] ---
     # 创建一个 commands 的 set，用于 O(1) 复杂度的快速查找。
-    # 这是为了过滤掉 PTY（伪终端）的命令回显。
     command_set = set(cmd.strip() for cmd in commands)
     # --- [修改结束] ---
+
 
     for line in clean_output.splitlines():
         # 过滤 "Broken pipe"
@@ -616,11 +616,10 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
 
         stripped_line = line.strip()
 
-        # --- [新修改 2] ---
-        # 过滤掉 PTY（伪终端）的命令回显。
-        # 当测试器“键入”一个命令时，PTY 会先把它回显出来。
-        if stripped_line in command_set:
-            continue
+        # --- [修改 2 - 移除] ---
+        # 我们不再在这里检查 command_set，因为 bash 的回显可能带有 "bash: " 前缀
+        # if stripped_line in command_set:
+        #     continue
         # --- [修改结束] ---
 
         if not stripped_line:
@@ -629,7 +628,7 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
         if stripped_line == "exit":
             continue
 
-        # (...后续逻辑保持不变...)
+        # 检查是否是提示符行 (e.g., "minishell$ echo hi")
         is_prompt_line = False
         for p in prompts_to_ignore:
             if stripped_line.startswith(p):
@@ -638,7 +637,7 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
         if is_prompt_line:
             continue
 
-        # Handle output followed by a prompt (e.g., "no newlineminishell$...")
+        # 处理行尾的提示符 (e.g., "outputminishell$")
         output_part = stripped_line
         prompt_index = -1
         for p in prompts_to_ignore:
@@ -649,28 +648,33 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
         if prompt_index != -1:
             output_part = stripped_line[:prompt_index]
 
-        # --- NEW LOGIC [PART 1] ---
-        # Strip all leading '>' and spaces from every line.
+        # 剥离 heredoc 的 `>` 字符
         final_line = output_part.lstrip('> ').strip()
-        # --- END NEW LOGIC ---
 
         if not final_line:
             continue
 
-        # Clean error messages (same as before)
+        # 清理错误信息或 PTY 回显的前缀
         if final_line.startswith("bash: "):
             final_line = final_line[6:]
         elif final_line.startswith("minishell: "):
             final_line = final_line[11:]
 
+        # --- [修改 3 - 新增] ---
+        # 在剥离了 "bash: " 或 "minishell: " (如果有的话) 之后
+        # 我们才检查这一行是否是 PTY 的命令回显
+        # 我们需要再次 .strip() 因为 final_line[6:] 之后可能
+        # (虽然不太可能) 有前导空格
+        if final_line.strip() in command_set:
+            continue
+        # --- [修改结束] ---
+
         final_line = final_line.replace('`', "'")
         result_lines.append(final_line)
 
-    # --- NEW LOGIC [PART 2] ---
-    # (heredoc 逻辑保持不变)
+    # --- Heredoc 逻辑 (保持不变) ---
     if is_heredoc_test and len(result_lines) > 1:
-        # --- 健壮性修改 ---
-        delimiter_to_find = "EOF" # 默认值
+        delimiter_to_find = "EOF"
         for cmd in commands:
             if "<<" in cmd:
                 try:
@@ -691,6 +695,7 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
             return result_lines[eof_index + 1]
 
         if len(result_lines) > 0:
+             # Fallback
             return result_lines[-1]
 
     return "\n".join(result_lines)
