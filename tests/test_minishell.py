@@ -277,8 +277,6 @@ INTERACTIVE_TEST_CASES = [
     ("builtin_export_invalid_id_4", ["export ?=hallo"]), # $? = 1
     # 测试 'export' 有效标识符 (以下划线开头)
     ("builtin_export_valid_id_1", ["export _TEST=123", "echo $_TEST"]),
-    # 测试 'export' 追加 (+=) 语法
-    # ("builtin_export_append", ["export A=1", "export A+=2", "echo $A"]), # A=12
     # 测试 'export' 在管道中的作用域 (不应影响父 shell)
     ("builtin_export_in_pipe_scope", ["export EXP_PIPE=aaa", "export EXP_PIPE=bbb | echo pipe", "echo $EXP_PIPE"]),
 
@@ -348,7 +346,7 @@ INTERACTIVE_TEST_CASES = [
     # 测试 LHS 的 stdout 被重定向到文件, *不*进入管道
     ("redir_pipe_lhs_out_stealing", ["mkdir -p ./outfiles","echo hi > ./outfiles/outfileA | echo bye", "cat ./outfiles/outfileA", "/bin/rm -f ./outfiles/outfileA"]),
     # 测试 RHS 的 stdin 优先级: 文件重定向 (inB) > 管道
-    # ("redir_pipe_stdin_precedence", ["mkdir -p ./outfiles", "echo 'pipe_in' > ./outfiles/inA.txt", "echo 'file_in' > ./outfiles/inB.txt", "cat < ./outfiles/inA.txt | cat < ./outfiles/inB.txt", "/bin/rm -f ./outfiles/inA.txt ./outfiles/inB.txt"]),
+    ("redir_pipe_stdin_precedence", ["mkdir -p ./outfiles", "echo 'pipe_in' > ./outfiles/inA.txt", "echo 'file_in' > ./outfiles/inB.txt", "cat < ./outfiles/inA.txt | cat < ./outfiles/inB.txt", "/bin/rm -f ./outfiles/inA.txt ./outfiles/inB.txt"]),
     # 测试 LHS 的 stdin 被重定向 (echo 忽略 stdin, 只将 'hi' 写入管道)
     ("redir_pipe_lhs_in", ["echo 'hello' > ./outfiles/in.txt", "echo hi < ./outfiles/in.txt | cat", "/bin/rm -f ./outfiles/in.txt"]),
 
@@ -589,11 +587,11 @@ SIGNAL_TEST_CASES = [
     #("signal_ctrl_d_empty_prompt", ["SIGEOF_PROMPT"]),
 ]
 
-# --- Helper Function to Normalize Shell Output ---
 def _normalize_output(raw_output: str, commands: list[str]) -> str:
     """
     Cleans the raw output for accurate comparison.
-    (Fixed version to handle minishell's prefixed output and bash's heredoc echo)
+    (Fixed version to handle minishell's prefixed output, bash's heredoc echo,
+    and PTY command echo)
     """
     # Detect if this is a heredoc test
     is_heredoc_test = any("<<" in cmd for cmd in commands)
@@ -605,15 +603,25 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
     result_lines = []
     prompts_to_ignore = ["minishell$", "bash-test-prompt$"]
 
+    # --- [新修改 1] ---
+    # 创建一个 commands 的 set，用于 O(1) 复杂度的快速查找。
+    # 这是为了过滤掉 PTY（伪终端）的命令回显。
+    command_set = set(cmd.strip() for cmd in commands)
+    # --- [修改结束] ---
+
     for line in clean_output.splitlines():
-        # --- [新修改] ---
-        # 过滤掉 "Broken pipe" 错误
-        # 这种错误通常不反映 minishell 的逻辑问题，而是管道读取/写入时序所致
+        # 过滤 "Broken pipe"
         if "Broken pipe" in line:
             continue
-        # --- [修改结束] ---
 
         stripped_line = line.strip()
+
+        # --- [新修改 2] ---
+        # 过滤掉 PTY（伪终端）的命令回显。
+        # 当测试器“键入”一个命令时，PTY 会先把它回显出来。
+        if stripped_line in command_set:
+            continue
+        # --- [修改结束] ---
 
         if not stripped_line:
             continue
@@ -621,6 +629,7 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
         if stripped_line == "exit":
             continue
 
+        # (...后续逻辑保持不变...)
         is_prompt_line = False
         for p in prompts_to_ignore:
             if stripped_line.startswith(p):
@@ -658,11 +667,9 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
         result_lines.append(final_line)
 
     # --- NEW LOGIC [PART 2] ---
-    # This is the crucial part.
+    # (heredoc 逻辑保持不变)
     if is_heredoc_test and len(result_lines) > 1:
         # --- 健壮性修改 ---
-        # 我们不再硬编码 "EOF"，而是动态地在命令列表中找到分隔符
-        # (注意：这仍然是一个简化，它假设测试用例中只有一个 heredoc)
         delimiter_to_find = "EOF" # 默认值
         for cmd in commands:
             if "<<" in cmd:
@@ -670,24 +677,20 @@ def _normalize_output(raw_output: str, commands: list[str]) -> str:
                     part_after = cmd.split("<<", 1)[1]
                     delimiter_word = re.split(r'[\s|<>]+', part_after.lstrip())[0]
                     delimiter_to_find = delimiter_word.replace("'", "").replace("\"", "")
-                    break # 找到第一个 heredoc 就行
+                    break
                 except (IndexError, AttributeError):
-                    pass # 使用默认的 "EOF"
+                    pass
 
         eof_index = -1
         try:
-            # Find the line that is
             eof_index = result_lines.index(delimiter_to_find)
         except ValueError:
             pass # Not found
 
         if eof_index != -1 and eof_index + 1 < len(result_lines):
-            # If we found the delimiter and there is a line *after* it,
-            # then THAT line is the *only* real output we care about.
             return result_lines[eof_index + 1]
 
         if len(result_lines) > 0:
-             # Fallback
             return result_lines[-1]
 
     return "\n".join(result_lines)
