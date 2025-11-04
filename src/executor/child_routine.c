@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   child_routine.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/17 21:50:45 by helin             #+#    #+#             */
-/*   Updated: 2025/11/03 15:53:15 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/04 17:49:24 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,8 @@ static char	*get_and_validate_path(t_ast_node *node, t_simple_cmd *cmd,
 	int		exit_code;
 
 	path = find_cmd_path(cmd->argv[0], ctx->shell_data->env_list);
-	if (!path && !env_get(ctx->shell_data->env_list, "PATH"))
+	if (!path && (!env_get(ctx->shell_data->env_list, "PATH")
+			|| env_get(ctx->shell_data->env_list, "PATH")->value[0] == 0))
 	{
 		ft_fprintf(2, "minishell: %s: No such file or directory\n",
 			cmd->argv[0]);
@@ -112,15 +113,16 @@ void	child_routine(t_ast_node *node, t_simple_cmd *cmd, t_exec_ctx *ctx,
 	}
 	signal(SIGINT, SIG_DFL);
 	signal(SIGQUIT, SIG_DFL);
-	signal(SIGPIPE, SIG_IGN);
 	if (is_builtin(cmd->argv[0]))
 	{
+		signal(SIGPIPE, SIG_IGN);
 		status = exec_builtin(node, cmd->argv, ctx, original_fds);
 		clean_up_inherited_ressource(node, ctx);
 		exit(status);
 	}
 	else
 	{
+		signal(SIGPIPE, SIG_DFL);
 		prepare_and_execute(node, cmd, ctx);
 		exit(127);
 	}
