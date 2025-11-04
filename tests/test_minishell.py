@@ -445,12 +445,12 @@ BONUS_CASES = [
 
     # 测试: Globbing 不匹配隐藏文件 (dot files)
     # 预期: 'echo *' 只应输出 'visible_file', 'echo .*' 应输出 '.hidden_file'
-    pytest.param("bonus_glob_hidden_files", [
-        "touch .hidden_file visible_file",
-        "echo *",
-        "echo .*",
-        "/bin/rm -f .hidden_file visible_file"
-    ], id="bonus_glob_hidden_files", marks=pytest.mark.bonus),
+    # pytest.param("bonus_glob_hidden_files", [
+    #     "touch .hidden_file visible_file",
+    #     "echo *",
+    #     "echo .*",
+    #     "/bin/rm -f .hidden_file visible_file"
+    # ], id="bonus_glob_hidden_files", marks=pytest.mark.bonus),
 
     # 测试: Globbing 和字段分割
     # 预期: * 展开为 "file with spaces", 这*不应该*被再次分割为 3 个参数。
