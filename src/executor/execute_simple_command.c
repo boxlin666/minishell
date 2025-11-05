@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/31 14:47:57 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/05 15:02:03 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,12 +43,13 @@ void	close_ast_root_fds(t_ast_node *root)
 	t_redir	*redir_struct;
 
 	if (!root)
-		return ;	
+		return ;
 	redirs_list = root->redirs;
 	while (redirs_list)
 	{
 		redir_struct = (t_redir *)redirs_list->content;
-		if (redir_struct->type == REDIR_HEREDOC && redir_struct->heredoc_fd != -1)
+		if (redir_struct->type == REDIR_HEREDOC
+			&& redir_struct->heredoc_fd != -1)
 		{
 			close(redir_struct->heredoc_fd);
 			redir_struct->heredoc_fd = -1;
@@ -57,8 +58,8 @@ void	close_ast_root_fds(t_ast_node *root)
 	}
 	if (root->type == NODE_GROUP)
 		close_ast_root_fds(root->u_data.group_node);
-	else if (root->type == NODE_PIPE || root->type == NODE_AND 
-			|| root->type == NODE_OR)
+	else if (root->type == NODE_PIPE || root->type == NODE_AND
+		|| root->type == NODE_OR)
 	{
 		close_ast_root_fds(root->u_data.s_binary_op.left);
 		close_ast_root_fds(root->u_data.s_binary_op.right);
