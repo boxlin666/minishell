@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/19 21:40:12 by helin             #+#    #+#             */
-/*   Updated: 2025/11/05 15:02:03 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/05 16:47:25 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,21 +93,40 @@ static int	fork_and_execute(t_ast_node *root, t_simple_cmd *cmd,
 	}
 }
 
+/**
+ * @brief Executes a simple command node (t_simple_cmd).
+ *
+ * This function manages I/O redirection, executes parent builtins
+ * directly (if not in a pipe), or forks to execute external
+ * commands or child builtins.
+ *
+ * @param root  The root of the AST.
+ * @param node  The simple command node to execute.
+ * @param ctx   The execution context, holding I/O fds and shell state.
+ *
+ * @return int  Returns 0 on setup success. The command's execution
+ * result is stored in ctx->shell_data->exit_status.
+ * Returns 1 on setup failure (e.g., I/O redirect error, fork error).
+ */
 int	execute_simple_command(t_ast_node *root, t_ast_node *node, t_exec_ctx *ctx)
 {
 	t_simple_cmd	*cmd;
 	int				original_fds[2];
+	int				exec_status;
 
 	cmd = node->u_data.cmd_node;
 	original_fds[0] = -1;
 	original_fds[1] = -1;
 	if (setup_node_io(node, ctx) != 0)
 	{
+		ctx->shell_data->exit_status = 1;
 		return (1);
 	}
 	if (!ctx->is_pipe && is_parent_builtin(cmd))
 	{
-		return (execute_parent_builtin(root, cmd, ctx, original_fds));
+		exec_status = execute_parent_builtin(root, cmd, ctx, original_fds);
+		ctx->shell_data->exit_status = exec_status;
+		return (0);
 	}
 	else
 	{
