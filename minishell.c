@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.c                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/11/02 19:22:26 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/05 20:31:20 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,6 @@ int	main(int argc, char **argv, char **envp)
 				(2, "minishell: -c: option requires an argument\n"), 2);
 		line = join_argv(argc, argv);
 		shell_data.exit_status = execute_command(line, &shell_data);
-		free(line);
 		free_env_list(shell_data.env_list);
 		return (shell_data.exit_status);
 	}

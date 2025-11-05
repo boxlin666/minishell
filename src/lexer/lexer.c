@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/07 18:41:15 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/09 20:39:35 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/05 20:32:07 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,6 +95,8 @@ t_list	*refine_token_list(char *cmd_line)
 		}
 		current_token_node = current_token_node->next;
 	}
+	free(cmd_line);
+	cmd_line = NULL;
 	return (token_list_head);
 }
 

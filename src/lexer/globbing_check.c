@@ -3,15 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   globbing_check.c                                   :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/09 18:23:18 by yanzhao           #+#    #+#             */
-/*   Updated: 2025/10/28 20:50:26 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/05 20:36:47 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lexer.h"
 #include <dirent.h>
+#include "libft.h"
 
 int	count_wd(char *str)
 {
@@ -35,7 +36,7 @@ char	*add_backlash(char *str)
 	char	*result;
 
 	nbr_wd = count_wd(str);
-	result = malloc(strlen(str) + nbr_wd + 1);
+	result = malloc(ft_strlen(str) + nbr_wd + 1);
 	if (!result)
 		return (NULL);
 	i = 0;

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/11/05 18:02:57 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/05 20:37:29 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,7 @@ static void	handle_exit_no_args(t_ast_node *node, t_exec_ctx *ctx,
 	free_ast(node);
 	free_env_list(ctx->shell_data->env_list);
 	ft_lstclear(ctx->pid_list, NULL);
-	clear_history();
+	rl_clear_history();
 	exit(ctx->shell_data->exit_status);
 }
 
@@ -52,7 +52,7 @@ static void	handle_exit_invalid_arg(t_ast_node *node, t_exec_ctx *ctx,
 	free_ast(node);
 	free_env_list(ctx->shell_data->env_list);
 	ft_lstclear(ctx->pid_list, NULL);
-	clear_history();
+	rl_clear_history();
 	exit(2);
 }
 
@@ -64,7 +64,7 @@ static void	handle_exit_valid_arg(t_ast_node *node, t_exec_ctx *ctx,
 	free_ast(node);
 	free_env_list(ctx->shell_data->env_list);
 	ft_lstclear(ctx->pid_list, NULL);
-	clear_history();
+	rl_clear_history();
 	exit(ctx->shell_data->exit_status);
 }
 

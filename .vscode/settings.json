@@ -22,6 +22,9 @@
         "ranges": "c",
         "tuple": "c",
         "type_traits": "c",
-        "utility": "c"
+        "utility": "c",
+        "utils.h": "c",
+        "libft.h": "c",
+        "string.h": "c"
     }
 }
