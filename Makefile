@@ -64,7 +64,8 @@ SRCS = src/builtin/builtin.c \
 	   src/signals/signal_heredoc.c \
 	   src/signals/signals.c \
 	   src/utils/join_argv.c \
-	   src/utils/str_utils.c
+	   src/utils/str_utils.c \
+	   src/utils/check_exit_args.c \
 
 ALL_SRCS = $(SRCS) $(MAIN_SRC)
 
