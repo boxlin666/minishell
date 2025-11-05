@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   execute_command.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/30 15:30:29 by helin             #+#    #+#             */
-/*   Updated: 2025/11/05 17:25:52 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/05 20:32:17 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,8 +48,6 @@ int	execute_command(char *line, t_shell_data *shell_data)
 
 	status = 0;
 	token_list = refine_token_list(line);
-	free(line);
-	line = NULL;
 	if (!token_list)
 		return (2);
 	if (get_content_list(token_list, &content_list, shell_data) != 0)

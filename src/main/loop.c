@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   loop.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
+/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/11/05 17:23:30 by yanzhao          ###   ########.fr       */
+/*   Updated: 2025/11/05 20:37:33 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,8 +88,6 @@ static int	process_shell_iteration(t_shell_data *shell_data)
 	if (!line)
 		return (0);
 	shell_data->exit_status = execute_command(line, shell_data);
-	//free(line);
-	//line = NULL;
 	return (1);
 }
 
@@ -112,5 +110,5 @@ void	shell_loop(t_shell_data *shell_data)
 	}
 	env_clear(&shell_data->env_list);
 	if (shell_data->is_interactive)
-		clear_history();
+		rl_clear_history();
 }
