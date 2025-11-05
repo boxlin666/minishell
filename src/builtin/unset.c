@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   unset.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:25:12 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:57:21 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/04 23:11:59 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,7 +36,7 @@ int	builtin_unset(char **argv, t_shell_data *shell_data)
 	{
 		if (argv[i][0] == '-' && argv[i][1] != '\0')
 		{
-			ft_fprintf(2, "minishell: export: -%c: invalid option\n",
+			ft_fprintf(2, "minishell: unset: -%c: invalid option\n",
 				argv[i][1]);
 			return (2);
 		}

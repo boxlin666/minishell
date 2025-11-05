@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   exit.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
+/*   By: yanzhao <yanzhao@student.42.fr>            +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:58:16 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/05 13:45:07 by yanzhao          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@ static void	handle_exit_invalid_arg(t_ast_node *node, t_exec_ctx *ctx,
 	ft_fprintf(2, "minishell: exit: %s: numeric argument required\n", arg);
 	free_ast(node);
 	free_env_list(ctx->shell_data->env_list);
+	ft_lstclear(ctx->pid_list, NULL);
 	exit(2);
 }
 
@@ -58,6 +59,7 @@ static void	handle_exit_valid_arg(t_ast_node *node, t_exec_ctx *ctx,
 	ctx->shell_data->exit_status = (unsigned char)exit_code;
 	free_ast(node);
 	free_env_list(ctx->shell_data->env_list);
+	ft_lstclear(ctx->pid_list, NULL);
 	exit(ctx->shell_data->exit_status);
 }
 
