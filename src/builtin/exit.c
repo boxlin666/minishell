@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:22:01 by helin             #+#    #+#             */
-/*   Updated: 2025/11/05 20:37:29 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/06 21:08:01 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,10 +14,10 @@
 #include "libft.h"
 #include "signals.h"
 #include "utils.h"
-#include <stdio.h>
-#include <stdlib.h>
 #include <readline/history.h>
 #include <readline/readline.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 int			is_valid_exit_arg(const char *arg, long *value);
 
@@ -41,6 +41,8 @@ static void	handle_exit_no_args(t_ast_node *node, t_exec_ctx *ctx,
 	free_env_list(ctx->shell_data->env_list);
 	ft_lstclear(ctx->pid_list, NULL);
 	rl_clear_history();
+	if (ctx->shell_data->current_pwd)
+		free(ctx->shell_data->current_pwd);
 	exit(ctx->shell_data->exit_status);
 }
 
@@ -53,6 +55,8 @@ static void	handle_exit_invalid_arg(t_ast_node *node, t_exec_ctx *ctx,
 	free_env_list(ctx->shell_data->env_list);
 	ft_lstclear(ctx->pid_list, NULL);
 	rl_clear_history();
+	if (ctx->shell_data->current_pwd)
+		free(ctx->shell_data->current_pwd);
 	exit(2);
 }
 
@@ -65,6 +69,8 @@ static void	handle_exit_valid_arg(t_ast_node *node, t_exec_ctx *ctx,
 	free_env_list(ctx->shell_data->env_list);
 	ft_lstclear(ctx->pid_list, NULL);
 	rl_clear_history();
+	if (ctx->shell_data->current_pwd)
+		free(ctx->shell_data->current_pwd);
 	exit(ctx->shell_data->exit_status);
 }
 

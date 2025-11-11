@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/09/25 21:54:51 by helin             #+#    #+#             */
-/*   Updated: 2025/11/05 20:29:20 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/05 21:12:04 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,21 +27,13 @@ char	*join_argv(int argc, char **argv)
 		return (NULL);
 	i = 3;
 	while (i < argc)
-    {
-        // 1. Create the new joined string
-        temp_result = ft_strjoin3(result, " ", argv[i]);
-
-        // 2. Free the *old* string that result was pointing to.
-        //    This is the crucial step to prevent the leak.
-        free(result);
-
-        // 3. Check if the new allocation failed
-        if (!temp_result)
-            return (NULL);
-
-        // 4. Update result to point to the new, larger string
-        result = temp_result;
-        i++;
-    }
+	{
+		temp_result = ft_strjoin3(result, " ", argv[i]);
+		free(result);
+		if (!temp_result)
+			return (NULL);
+		result = temp_result;
+		i++;
+	}
 	return (result);
 }

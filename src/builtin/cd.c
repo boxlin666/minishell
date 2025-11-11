@@ -6,30 +6,15 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:13:50 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:53:29 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/06 20:49:30 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "builtin.h"
 #include "libft.h"
 #include <errno.h>
-#include <linux/limits.h>
 #include <stdio.h>
 #include <unistd.h>
-
-/**
- * @brief Prints a standardized 'cd' error message to stderr.
- *
- * Uses strerror(errno) to provide a specific OS error message.
- *
- * @param path The path that 'cd' failed to change to.
- * @return Always returns 1 (failure status).
- */
-static int	cd_error(char *path)
-{
-	ft_fprintf(2, "minishell: cd: %s: %s\n", path, strerror(errno));
-	return (1);
-}
 
 /**
  * @brief Determines the target directory path for 'cd'.
@@ -73,32 +58,29 @@ static char	*get_target_path(char **argv, t_shell_data *shell_data)
 /**
  * @brief Executes the 'cd' (change directory) builtin command.
  *
- * Gets the current directory as "OLDPWD", determines the target path,
- * changes the directory, gets the new "PWD", and updates the
- * environment variables accordingly.
+ * Implements logic to correctly handle $PWD and $OLDPWD, even
+ * when getcwd() fails after a successful chdir.
  *
- * @param argv         The command's argument vector.
- * @param shell_data   Pointer to shell data (for updating env).
- * @return 0 on success, 1 on failure.
+ * @param argv          The command arguments (argv[1] is the target path).
+ * @param shell_data    The main shell data structure.
+ * @return int          Returns 0 on success, 1 on failure (e.g., chdir
+ * failed, too many args, or get_old_pwd_source failed).
  */
 int	builtin_cd(char **argv, t_shell_data *shell_data)
 {
-	char	old_pwd[PATH_MAX];
-	char	new_pwd[PATH_MAX];
+	char	*old_pwd_val;
 	char	*target_path;
 
 	if (argv[1] && argv[2])
 		return (ft_fprintf(2, "minishell: cd: too many arguments\n"), 1);
-	if (getcwd(old_pwd, sizeof(old_pwd)) == NULL)
-		return (perror("minishell: cd: getcwd"), 1);
+	old_pwd_val = get_old_pwd_source(shell_data);
+	if (old_pwd_val == NULL)
+		return (1);
 	target_path = get_target_path(argv, shell_data);
 	if (target_path == NULL)
 		return (1);
 	if (chdir(target_path) != 0)
-		return (cd_error(target_path));
-	if (getcwd(new_pwd, sizeof(new_pwd)) == NULL)
-		return (perror("minishell: cd: getcwd"), 1);
-	env_set(&shell_data->env_list, "OLDPWD", old_pwd);
-	env_set(&shell_data->env_list, "PWD", new_pwd);
-	return (0);
+		return (ft_fprintf(2, "minishell: cd: %s: %s\n", target_path,
+				strerror(errno)), 1);
+	return (update_env_after_cd(shell_data, old_pwd_val, target_path));
 }
