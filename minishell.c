@@ -6,19 +6,32 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 15:27:51 by helin             #+#    #+#             */
-/*   Updated: 2025/11/05 20:31:20 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/11 16:49:49 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "env.h"
 #include "executor.h"
-#include "minishell.h"
 #include "lexer.h"
+#include "libft.h"
+#include "minishell.h"
 #include "parser.h"
 #include "signals.h"
-#include "libft.h"
 #include "utils.h"
-#include "signals.h"
+#include <linux/limits.h>
+
+int	init_shell_data(t_shell_data *shell_data, char **envp)
+{
+	shell_data->current_pwd = getcwd(NULL, 0);
+	if (shell_data->current_pwd == NULL)
+	{
+		perror("minishell: init: getcwd error");
+		return (1);
+	}
+	shell_data->env_list = env_from_envp(envp);
+	shell_data->exit_status = 0;
+	return (0);
+}
 
 int	main(int argc, char **argv, char **envp)
 {
@@ -27,8 +40,8 @@ int	main(int argc, char **argv, char **envp)
 
 	if (isatty(STDIN_FILENO) == false || isatty(STDOUT_FILENO) == false)
 		return (ft_putstr_fd("no valid command\n", 2), 2);
-	shell_data.env_list = env_from_envp(envp);
-	shell_data.exit_status = 0;
+	if (init_shell_data(&shell_data, envp))
+		return (1);
 	if (argc > 1 && ft_strcmp(argv[1], "-c") == 0)
 	{
 		shell_data.is_interactive = false;

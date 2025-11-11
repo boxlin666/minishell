@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/05 17:04:05 by helin             #+#    #+#             */
-/*   Updated: 2025/11/05 20:37:33 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/06 21:02:51 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -111,4 +111,6 @@ void	shell_loop(t_shell_data *shell_data)
 	env_clear(&shell_data->env_list);
 	if (shell_data->is_interactive)
 		rl_clear_history();
+	if (shell_data->current_pwd)
+		free(shell_data->current_pwd);
 }

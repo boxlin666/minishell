@@ -421,7 +421,7 @@ BONUS_CASES = [
     ], id="bonus_pipe_read_and_grep_fail", marks=pytest.mark.bonus),
 
     pytest.param("bonus_pipe_or_short_circuit", [
-        "/bin/echo 42 | /bin/echo 42 || (/bin/echo 42)"
+        "/bin/echo 42 | /bin/echo 42 < nofile || (/bin/echo 42)"
     ], id="bonus_pipe_or_short_circuit", marks=pytest.mark.bonus),
 
     pytest.param("bonus_pipe_and_exec", [

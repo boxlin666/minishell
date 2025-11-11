@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:23:41 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:55:18 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/06 21:20:27 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 #include "stdio.h"
 #include "utils.h"
 
-/*
+/**
 * @brief Applies a key-value pair to the environment list.
 *
 * If 'key' exists, its 'value' is updated (if 'value' is not NULL)
@@ -44,7 +44,7 @@ static void	apply_export(t_shell_data *shell_data, char *key, char *value)
 		env_add_back(&shell_data->env_list, key, value);
 }
 
-/*
+/**
 * @brief Frees the 'key' pointer only if it was allocated by ft_substr.
 *
 * This is determined by checking if 'eq_ptr' was non-NULL.
@@ -58,7 +58,7 @@ static void	free_key_if_allocated(char *key, char *eq_ptr)
 		free(key);
 }
 
-/*
+/**
 * @brief Processes a single argument string for the 'export' command.
 *
 * Parses the "KEY=value" or "KEY" format, validates the identifier,
@@ -96,7 +96,7 @@ static int	process_export_argument(char *arg, t_shell_data *shell_data)
 	return (0);
 }
 
-/*
+/**
 * @brief Executes the 'export' builtin command.
 *
 * Handles exporting variables to the environment. If no arguments are

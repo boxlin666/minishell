@@ -6,7 +6,7 @@
 /*   By: helin <helin@student.42.fr>                +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/08/12 18:03:33 by helin             #+#    #+#             */
-/*   Updated: 2025/10/30 13:56:07 by helin            ###   ########.fr       */
+/*   Updated: 2025/11/06 19:16:33 by helin            ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ int	exec_builtin(t_ast_node *root, char **argv, t_exec_ctx *ctx,
 	else if (!ft_strcmp(argv[0], "cd"))
 		return (builtin_cd(argv, ctx->shell_data));
 	else if (!ft_strcmp(argv[0], "pwd"))
-		return (builtin_pwd());
+		return (builtin_pwd(ctx->shell_data));
 	else if (!ft_strcmp(argv[0], "export"))
 		return (builtin_export(argv, ctx->shell_data));
 	else if (!ft_strcmp(argv[0], "unset"))

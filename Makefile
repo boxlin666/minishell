@@ -1,12 +1,13 @@
 NAME = minishell
 CC = cc
-CFLAGS = -Iinclude -Ilibft -g -Wall -Wextra -Werror   #-fsanitize=address
+CFLAGS = -Iinclude -Ilibft -g -Wall -Wextra -Werror
 DEPFLAGS=-MMD -MP
 
 MAIN_SRC = minishell.c
 
 SRCS = src/builtin/builtin.c \
 	   src/builtin/cd.c \
+	   src/builtin/cd_util.c \
 	   src/builtin/echo.c \
 	   src/builtin/env.c \
 	   src/builtin/exit.c \
@@ -77,27 +78,6 @@ LIBFT_DIR = libft
 LIBFT_A = $(LIBFT_DIR)/libft.a
 LIBS = -lreadline -L$(LIBFT_DIR) -lft
 
-UNIT_TEST_NAME = unit_test
-
-UNIT_TEST_SRC = tests/unit_test/example.c \
-				tests/unit_test/lexer_test.c \
-				tests/unit_test/lexer_test_utils.c \
-				tests/unit_test/main.c \
-				tests/unit_test/system.c \
-				testkit/testkit.c
-
-SYSTEM_TEST_NAME = system_test
-
-SYSTEM_TEST_SRC = testkit/testkit.c
-
-LEX_TEST_NAME = lexer_test
-
-LEX_SRCS = $(SRCS) ./tests/lexer_test/lexer_test.c
-
-PARSE_TEST_NAME = parser_test
-
-PARSE_SRCS = $(SRCS) ./tests/parser_test/parser_test.c
-
 all: $(NAME)
 
 -include $(DEPS)
@@ -115,31 +95,11 @@ $(OBJS_PATH)/%.o:%.c
 clean:
 	rm -rf $(OBJS_PATH)
 	$(MAKE) -C $(LIBFT_DIR) clean
-	@rm -rf ./tests/lexer_test/valgrind*
-	@rm -rf ./tests/parser_test/valgrind*
 
 fclean: clean
-	rm -f $(NAME) $(UNIT_TEST_NAME) $(LEX_TEST_NAME) $(PARSE_TEST_NAME)
+	rm -f $(NAME)
 	$(MAKE) -C $(LIBFT_DIR) fclean
-
-unit_test: $(LIBFT_A)
-	$(CC) $(CFLAGS) -o $(UNIT_TEST_NAME) $(UNIT_TEST_SRC) $(SRCS) $(LIBS)
-	@TK_RUN=1 TK_VERBOSE=1 ./$(UNIT_TEST_NAME)
-	rm -f ./$(UNIT_TEST_NAME)
-
-valgrind_lexer_test:
-	@echo "=======Running Valgrind on Lexer Test Runner...======="
-	@$(CC) $(CFLAGS) -o $(LEX_TEST_NAME) $(LEX_SRCS) $(LIBS)
-	@./tests/lexer_test/run_lexer_test.sh
-	#rm -f ./$(LEX_TEST_NAME)
-
-valgrind_parser_test:
-	@echo "=======Running Valgrind on Lexer Test Runner...======="
-	@$(CC) $(CFLAGS) -o $(PARSE_TEST_NAME) $(PARSE_SRCS) $(LIBS)
-	@./tests/parser_test/run_parser_test.sh
-	rm -rf ./$(PARSE_TEST_NAME)
-
 
 re: fclean all
 
-.PHONY: all clean fclean re test
+.PHONY: all clean fclean re
